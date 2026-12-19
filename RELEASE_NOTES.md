@@ -1,14 +1,18 @@
-<!-- version: 0.1.0 -->
-Première version jouable : l'**Alpha** de My Hel Game arrive dans le Grenier.
-
+<!-- version: 0.2.0 -->
 ### Nouveautés
-- **Tu diriges ton propre MMORPG**, et c'est toi qui lui donnes son nom (modifiable à tout moment en cliquant dessus en haut de l'écran). Pendant une année de jeu, chaque semaine, tu règles le jeu et tu déploies ton patch.
-- **8 classes** à équilibrer, avec trois spés chacune (tank, dégâts ou soins, au choix), leurs sorts et leurs arbres de talents, tout modifiable : ajouter, supprimer, renommer.
-- **Races et factions** : la Couronne d'Ardent contre le Pacte de Cendre, huit races avec leurs passifs et leurs compétences.
-- **Raids** avec un serveur de test pour voir le combat, **leveling** du niveau 1 à 60, **production** de nouveaux contenus.
-- **L'Atelier de classes** pour inventer tes propres classes et les sortir en jeu.
-- **Le forum** te dit ce que les joueurs pensent de ton patch. (Spoiler : le jeu est mort.)
 
-### À savoir
-- C'est une Alpha : il reste des choses à équilibrer et le **mode Histoire** n'est pas encore là (seul le Bac à sable est jouable).
-- **F11** passe en plein écran.
+- **Les donjons arrivent !** Un nouvel onglet **Donjons** permet de gérer les donjons à 5 joueurs de ton MMORPG, en plus des raids.
+  - Chaque donjon a trois boss à régler : points de vie, dégâts sur le groupe, enrage et frappe sur le tank.
+  - Le nombre de groupes de monstres règle la durée du donjon.
+  - L'objectif : que 45 à 90 % des groupes aléatoires aillent au bout, en 20 à 40 minutes.
+- **Chaque donjon a un niveau.** Un donjon de leveling (niveaux 10 à 59) couvre 6 niveaux : il comble les trous de quêtes et raccourcit le leveling. Un donjon de niveau 60 occupe les joueurs en fin de jeu. Les joueurs attendent au moins un donjon entre les niveaux 10–24, 25–39 et 40–59, et un au niveau 60 : chaque tranche vide fait baisser la satisfaction. Quand tu changes le niveau d'un donjon, ses boss s'adaptent à la puissance des joueurs de ce niveau.
+- **Serveur de test pour les donjons** : envoie un groupe de 5 (maladroit, moyen ou rodé) sur un boss et regarde le combat.
+- **Deux donjons au lancement** : les Mines de Brisefer (niveaux 18–23), et le Sanctuaire noyé (niveau 60), beaucoup trop long avec un boss final impitoyable. À toi de le corriger, et de combler les niveaux sans donjon.
+- **Le projet « Nouveau donjon »**, dans Production, ouvre un donjon inédit avec trois nouveaux boss à équilibrer, placé dans la première tranche de niveaux qui en manque.
+
+### Améliorations
+
+- Les donjons comptent dans la satisfaction des joueurs. Un donjon trop dur, trop facile ou interminable fait réagir les forums.
+- Tes réglages de donjons apparaissent dans les notes de patch.
+- L'onglet Leveling & quêtes montre les donjons de leveling, et les niveaux qu'ils sont seuls à couvrir (en doré).
+- Ta partie en cours est conservée : elle reçoit les deux donjons de départ.

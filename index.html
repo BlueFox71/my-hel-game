@@ -405,17 +405,25 @@ const BN=[["Ossegriffe","#c9b28a"],["Valdris l'Écorché","#e46a6a"],["Mère des
 // Donjons à 5 joueurs : 1 tank, 1 soigneur, 3 dégâts, en groupe aléatoire.
 const DN=["Catacombes de Sombrelame","Bastion des Hurlevents","Grottes de Givrecroc","Temple englouti de Xal","Forteresse de Brisecendre","Nécropole d'Ombreval","Serres de la Reine-Ronce","Puits de Malcendre"];
 const DBN=[["Grimace le Geôlier","#c9b28a"],["Sœur Morvenne","#ff8fd1"],["Le Rongeur d'os","#d9b36b"],["Kessra la Venimeuse","#7ee0b0"],["Brann Cœur-de-Forge","#d9773b"],["L'Écho glacé","#7fc8d9"],["Archiviste Tholl","#ffe08a"],["Vorgal l'Enchaîné","#e46a6a"],["La Chose dans le puits","#a98bff"],["Capitaine Sel-Noir","#9fb6ff"]];
+// Puissance d'un groupe de niveau l par rapport au niveau 60 ; au niveau 60, c'est l'équipement qui compte.
+const PW=l=>.15+.85*(Math.min(60,l)/60)**1.5,djPow=d=>d.lv>=60?gear():PW(d.lv);
+// Tranches où les joueurs attendent au moins un donjon pendant le leveling ; un donjon de leveling couvre 6 niveaux.
+const DBR=[[10,24],[25,39],[40,59]],djCov=(d,l)=>d.lv<60&&l>=d.lv&&l<=d.lv+5;
+function djLevels(){const L=S.donj.filter(d=>d.lv<60),iss=[];
+  DBR.forEach(([a,b])=>{if(!L.some(d=>d.lv>=a&&d.lv<=b))iss.push(['br',a,b])});
+  if(!S.donj.some(d=>d.lv>=60))iss.push(['end']);
+  return{iss,pen:iss.reduce((a,i)=>a+(i[0]=='end'?20:10),0)}}
 function donj0(){return[
-  {n:'Mines de Brisefer',packs:12,b:[
-    {n:'Contremaître Grak',col:'#d9b36b',shape:0,hp:2.2e5,dmg:330,enr:240,hit:1800},
-    {n:'Golem de rouille',col:'#9fb6ff',shape:1,hp:3e5,dmg:380,enr:240,hit:2200},
-    {n:'Vexa la Mineuse d’âmes',col:'#a98bff',shape:2,hp:3.6e5,dmg:430,enr:270,hit:2600}]},
-  {n:'Sanctuaire noyé',packs:22,b:[
+  {n:'Mines de Brisefer',lv:18,packs:12,b:[
+    {n:'Contremaître Grak',col:'#d9b36b',shape:0,hp:64000,dmg:96,enr:240,hit:520},
+    {n:'Golem de rouille',col:'#9fb6ff',shape:1,hp:87000,dmg:110,enr:240,hit:640},
+    {n:'Vexa la Mineuse d’âmes',col:'#a98bff',shape:2,hp:104000,dmg:125,enr:270,hit:750}]},
+  {n:'Sanctuaire noyé',lv:60,packs:22,b:[
     {n:'Ondine corrompue',col:'#7fc8d9',shape:1,hp:2.6e5,dmg:350,enr:240,hit:2000},
     {n:'Le Gardien des marées',col:'#5ce1e6',shape:0,hp:3.4e5,dmg:400,enr:240,hit:2400},
     {n:'Néréa, Voix des abysses',col:'#ff8fd1',shape:2,hp:5.2e5,dmg:560,enr:270,hit:3600}]}]}
-function newDonj(t){const k=1.3**(t-1),used=new Set(S.donj.map(d=>d.n)),sh=[...DBN].sort(()=>Math.random()-.5).slice(0,3);
-  return{n:DN.find(n=>!used.has(n))||'Donjon oublié '+(S.donj.length+1),packs:Math.round(rnd(9,24)),b:sh.map(([n,col],i)=>({n,col,shape:i,hp:Math.round((2.2e5+i*.7e5)*k*rnd(.75,1.3)/1e4)*1e4,dmg:Math.round((330+i*50)*k*rnd(.8,1.2)/10)*10,enr:Math.round(rnd(22,28))*10,hit:Math.round((1800+i*400)*k*rnd(.8,1.3)/100)*100}))}}
+function newDonj(t){const miss=djLevels().iss.find(i=>i[0]=='br'),lv=miss?Math.round((miss[1]+miss[2]-5)/2):60,k=lv>=60?1.3**(t-1):PW(lv),used=new Set(S.donj.map(d=>d.n)),sh=[...DBN].sort(()=>Math.random()-.5).slice(0,3);
+  return{n:DN.find(n=>!used.has(n))||'Donjon oublié '+(S.donj.length+1),lv,packs:Math.round(rnd(9,24)),b:sh.map(([n,col],i)=>({n,col,shape:i,hp:Math.round((2.2e5+i*.7e5)*k*rnd(.75,1.3)/1e3)*1e3,dmg:Math.max(10,Math.round((330+i*50)*k*rnd(.8,1.2))),enr:Math.round(rnd(22,28))*10,hit:Math.round((1800+i*400)*k*rnd(.8,1.3)/100)*100}))}}
 const ZN=["Landes de Brisecœur","Marais de Gris-Saule","Côte des Naufrageurs","Steppes d'Orvane","Hauts de Cendreciel","Jungle de Tsal'Kor"];
 const PROJ=[
   {k:'zone',n:'Nouvelle zone',c:40,f:16,d:'Comble le premier trou de quêtes, sinon zone de fin de jeu.'},
@@ -439,7 +447,8 @@ function newGame(mode){const s={mode:mode||'sandbox',week:1,players:800000,sat:6
 
 let S,M,SC;
 const get=p=>p.split('.').reduce((o,k)=>o[k],S);
-const set=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],S)[l]=v};
+const set=(p,v)=>{const m=/^donj\.(\d+)\.lv$/.exec(p);if(m){const di=+m[1],d=S.donj[di],k=djPow({lv:+v})/djPow(d);d.b.forEach((b,j)=>{b.hp=Math.max(1e4,Math.round(b.hp*k/1e3)*1e3);b.dmg=Math.max(10,Math.round(b.dmg*k));b.hit=Math.max(100,Math.round(b.hit*k/10)*10);['hp','dmg','hit'].forEach(q=>{const e=document.getElementById(`i-donj-${di}-b-${j}-${q}`);if(e){e.value=b[q];e.nextElementSibling.textContent=fv(b[q])}})})}
+  const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],S)[l]=v};
 
 /* ---------- simulation ---------- */
 const RK={tank:'do',dps:'do',heal:'hr'},ROT='dohr';
@@ -507,8 +516,8 @@ function meta(){
   MS.forEach(s=>s.rcs.forEach(q=>{RD.by[q.r.id]+=s.share*q.p;RD.fac[q.r.f]+=s.share*q.p;RD.fr[q.r.f][s.role]+=s.share*q.p}));
   return R}
 let RD={by:{},fac:[.5,.5],fr:[]};
-function lvl(){const s=S.sys,o=[];for(let l=1;l<60;l++){const cv=S.zones.some(z=>l>=z.a&&l<=z.b);o.push({l,gap:!cv,h:40*l**s.xpExp/(l*(s.qxp*4*(cv?1:.3)+s.mxp*40))})}return o}
-function gaps(){const r=[];let a=0;for(let l=1;l<=60;l++){const cv=S.zones.some(z=>l>=z.a&&l<=z.b);if(!cv&&!a)a=l;if((cv||l==60)&&a){r.push([a,cv?l-1:l]);a=0}}return r}
+function lvl(){const s=S.sys,o=[];for(let l=1;l<60;l++){const cv=S.zones.some(z=>l>=z.a&&l<=z.b),dc=!cv&&S.donj.some(d=>djCov(d,l));o.push({l,gap:!cv&&!dc,dj:dc,h:40*l**s.xpExp/(l*(s.qxp*4*(cv?1:dc?.7:.3)+s.mxp*40))})}return o}
+function gaps(){const r=[];let a=0;for(let l=1;l<=60;l++){const cv=S.zones.some(z=>l>=z.a&&l<=z.b)||S.donj.some(d=>djCov(d,l));if(!cv&&!a)a=l;if((cv||l==60)&&a){r.push([a,cv?l-1:l]);a=0}}return r}
 const gear=()=>(1+Math.min(.3,S.raid.age*.03))*1.25**(S.raid.tier-1);
 const roleAv=r=>{const L=MS.filter(x=>x.role==r),s=L.reduce((a,x)=>a+x.share,0)||1;return k=>L.reduce((a,x)=>a+x.share/s*x.st[k],0)};
 function raidStats(R){
@@ -518,16 +527,16 @@ function raidStats(R){
 function groupStats(){
   const t=roleAv('tank'),d=roleAv('dps'),h=roleAv('heal');
   return{dps:3*d('out')+t('out'),hps:h('out'),pool:t('php')+3*d('php')+h('php'),ehp:t('ehp')}}
-function fight(b,R,sk){const g=gear(),d=R.dps*sk*g,h=R.hps*sk*g,ttk=b.hp/d,def=b.dmg-h,wt=def>0?R.pool*g/def:1e9,tk=R.ehp*g>=b.hit*3;
+function fight(b,R,sk,g=gear()){const d=R.dps*sk*g,h=R.hps*sk*g,ttk=b.hp/d,def=b.dmg-h,wt=def>0?R.pool*g/def:1e9,tk=R.ehp*g>=b.hit*3;
   let res='win',t=ttk;
   if(!tk){res='tank';t=Math.min(ttk,15+20*sk)}else if(wt<ttk&&wt<b.enr){res='heal';t=wt}else if(ttk>b.enr){res='enrage';t=b.enr}
   return{res,t,d,h,def,pool:R.pool*g}}
-function clear(b,R,lo=.55,hi=1.05){let n=0;for(let i=0;i<100;i++)if(fight(b,R,lo+(hi-lo)*i/99).res=='win')n++;return n}
+function clear(b,R,lo=.55,hi=1.05,g=gear()){let n=0;for(let i=0;i<100;i++)if(fight(b,R,lo+(hi-lo)*i/99,g).res=='win')n++;return n}
 // Durée d'un donjon (min) pour un groupe de niveau sk : boss, groupes de monstres (30 % des PV moyens d'un boss + 25 s de marche) et 2 min de mise en route.
-function djDur(d,G,sk){const ds=G.dps*sk*gear(),ph=d.b.reduce((a,b)=>a+b.hp,0)/d.b.length*.3;return(d.b.reduce((a,b)=>a+b.hp/ds,0)+d.packs*(ph/ds+25)+120)/60}
+function djDur(d,G,sk){const ds=G.dps*sk*djPow(d),ph=d.b.reduce((a,b)=>a+b.hp,0)/d.b.length*.3;return(d.b.reduce((a,b)=>a+b.hp/ds,0)+d.packs*(ph/ds+25)+120)/60}
 // Groupes aléatoires de niveau .5 à 1 : part de ceux qui tuent les trois boss.
-function djEval(d,G){let n=0;for(let i=0;i<100;i++){const sk=.5+.5*i/99;if(d.b.every(b=>fight(b,G,sk).res=='win'))n++}
-  const dur=djDur(d,G,.8),br=d.b.map(b=>clear(b,G,.5,1));
+function djEval(d,G){const g=djPow(d);let n=0;for(let i=0;i<100;i++){const sk=.5+.5*i/99;if(d.b.every(b=>fight(b,G,sk,g).res=='win'))n++}
+  const dur=djDur(d,G,.8),br=d.b.map(b=>clear(b,G,.5,1,g));
   return{rate:n,dur,br,pen:(n<45?45-n:n>90?n-90:0)+(dur<20?(20-dur)*2.5:dur>40?(dur-40)*2.5:0)}}
 const SW=[['bal','Équilibre des classes',.15],['tal','Diversité des spés',.08],['kit','Richesse des sorts',.06],['fac','Factions & races',.08],['pvp','JcJ',.08],['lv','Leveling',.08],['eco','Économie',.09],['raid','Raids',.1],['dj','Donjons',.08],['fresh','Contenu & butin',.12],['stab','Stabilité',.08]];
 // Factions & races : factions à égalité, chaque race jouée, chaque faction capable de monter un raid, aucune classe sans race.
@@ -558,11 +567,11 @@ function scores(R){
   const eco=cl(100-Math.abs(S.infl-1)*150-Math.max(0,s.repair-60)*.8-Math.max(0,s.tax-15)*3-Math.max(0,3-s.gold)*10,0,100);
   const RS=raidStats(R),rates=S.raid.b.map(b=>clear(b,RS));
   const raid=cl(100-rates.reduce((a,r)=>a+(r<20?20-r:r>75?r-75:0),0)/rates.length*1.3,0,100);
-  const G=groupStats(),dd=S.donj.map(d=>djEval(d,G)),dj=dd.length?cl(100-dd.reduce((a,x)=>a+x.pen,0)/dd.length*1.3,0,100):30;
+  const G=groupStats(),dd=S.donj.map(d=>djEval(d,G)),DL=djLevels(),dj=dd.length?cl(100-dd.reduce((a,x)=>a+x.pen,0)/dd.length*1.3-DL.pen,0,100):30;
   const fresh=cl(S.fresh-Math.max(0,8-s.loot)*6,0,100);
   const stab=cl(100-S.bugs*4,0,100);
   const F=facScore();
-  const o={fac:F.fac,fa:F.fa,fiss:F.iss,bal,tal,kit,cm,pvp,lv,eco,raid,fresh,stab,ttk,br,bc,bs,H,ng,net,R:RS,rates,G,dd,dj};
+  const o={fac:F.fac,fa:F.fa,fiss:F.iss,bal,tal,kit,cm,pvp,lv,eco,raid,fresh,stab,ttk,br,bc,bs,H,ng,net,R:RS,rates,G,dd,dj,DL};
   o.tgt=cl(SW.reduce((a,[k,,w])=>a+o[k]*w,0)-S.anger,0,100);
   return o}
 
@@ -699,12 +708,12 @@ function oSys(){
 
 function rLvl(){
   $('#main').innerHTML=`<div class="g2"><div class="card"><h2>Rythme de progression</h2><p class="mu">Cible : 25 à 45 heures du niveau 1 au niveau 60.</p>${sl('sys.xpExp',SYS.xpExp[0],1.2,2.4,.05)}${sl('sys.qxp',SYS.qxp[0],20,400,5)}${sl('sys.mxp',SYS.mxp[0],1,30,1)}<div id="lv-o"></div></div>
-  <div class="card"><h2>Heures par niveau</h2><p class="mu">En rouge : niveaux sans zone de quêtes, les joueurs doivent farmer des monstres.</p><div id="lv-c"></div><h3>Zones</h3><div id="zones"></div></div></div>`;oLvl()}
+  <div class="card"><h2>Heures par niveau</h2><p class="mu">En rouge : niveaux sans zone de quêtes, les joueurs doivent farmer des monstres. En doré : niveaux couverts seulement par un donjon.</p><div id="lv-c"></div><h3>Zones</h3><div id="zones"></div></div></div>`;oLvl()}
 function oLvl(){
   const L=lvl(),mx=Math.max(...L.map(x=>x.h));
   $('#lv-o').innerHTML=`<div class="row" style="margin-top:12px"><div><div class="big">${Math.round(SC.H)} h</div><small class="mu">pour atteindre le niveau 60</small></div></div><div class="note ${SC.lv>=70?'ok':SC.lv>=50?'warn':'bad'}">${SC.H>45?'Trop long : les nouveaux joueurs décrochent.':SC.H<25?'Trop court : niveau max en un week-end.':'Durée idéale.'}${SC.ng?` ${SC.ng} niveaux sans quêtes.`:''}</div>`;
-  $('#lv-c').innerHTML=`<div class="lchart">${L.map(x=>`<i class="${x.gap?'gap':''}" style="height:${x.h/mx*100}%" title="Niveau ${x.l} : ${x.h.toFixed(1)} h"></i>`).join('')}</div><div class="ax"><span>1</span><span>20</span><span>40</span><span>60</span></div>`;
-  $('#zones').innerHTML=S.zones.slice().sort((a,b)=>a.a-b.a).map(z=>`<div class="zone"><span>${esc(z.n)}</span><span class="zt"><i style="left:${(z.a-1)/60*100}%;width:${(z.b-z.a+1)/60*100}%"></i></span></div>`).join('')+gaps().map(([a,b])=>`<div class="zone"><span class="dn">Trou ${a}–${b}</span><span class="zt"><i class="gap" style="left:${(a-1)/60*100}%;width:${(b-a+1)/60*100}%"></i></span></div>`).join('')}
+  $('#lv-c').innerHTML=`<div class="lchart">${L.map(x=>`<i class="${x.gap?'gap':''}" style="height:${x.h/mx*100}%${x.dj?';background:#ffd166':''}" title="Niveau ${x.l} : ${x.h.toFixed(1)} h"></i>`).join('')}</div><div class="ax"><span>1</span><span>20</span><span>40</span><span>60</span></div>`;
+  $('#zones').innerHTML=S.zones.slice().sort((a,b)=>a.a-b.a).map(z=>`<div class="zone"><span>${esc(z.n)}</span><span class="zt"><i style="left:${(z.a-1)/60*100}%;width:${(z.b-z.a+1)/60*100}%"></i></span></div>`).join('')+S.donj.filter(d=>d.lv<60).map(d=>`<div class="zone"><span style="color:#ffd166">Donjon : ${esc(d.n)}</span><span class="zt"><i style="left:${(d.lv-1)/60*100}%;width:${6/60*100}%;background:#ffd166"></i></span></div>`).join('')+gaps().map(([a,b])=>`<div class="zone"><span class="dn">Trou ${a}–${b}</span><span class="zt"><i class="gap" style="left:${(a-1)/60*100}%;width:${(b-a+1)/60*100}%"></i></span></div>`).join('')}
 
 function rRaid(){
   const r=S.raid;
@@ -720,25 +729,29 @@ function oRaid(){S.raid.b.forEach((b,i)=>{const r=SC.rates[i],f=fight(b,SC.R,.8)
 
 function rDonj(){
   const L=S.donj;if(!L[S.dsel])S.dsel=0;const di=S.dsel,d=L[di];
-  $('#main').innerHTML=`<div class="g2"><div><h2>Donjons à 5 joueurs</h2><p class="mu">Des groupes formés au hasard : 1 tank, 1 soigneur, 3 dégâts. Cible : 45 à 90 % des groupes vont au bout, en 20 à 40 minutes. Les donjons deviennent plus faciles à mesure que l’équipement progresse.</p>
-  <div class="dlist">${L.map((x,i)=>`<button class="dj${i==di?' on':''}" data-dsel="${i}" type="button"><b>${esc(x.n)}</b><small id="dl-${i}"></small></button>`).join('')}</div>
+  $('#main').innerHTML=`<div class="g2"><div><h2>Donjons à 5 joueurs</h2><p class="mu">Des groupes formés au hasard : 1 tank, 1 soigneur, 3 dégâts. Cible : 45 à 90 % des groupes vont au bout, en 20 à 40 minutes. Les donjons de leveling comblent les trous de quêtes (6 niveaux chacun) ; ceux de niveau 60 deviennent plus faciles à mesure que l’équipement progresse.</p>
+  <div class="row" id="dcov" style="gap:6px;flex-wrap:wrap"></div>
+  <div class="dlist">${L.map((x,i)=>`<button class="dj${i==di?' on':''}" data-dsel="${i}" type="button"><b>${esc(x.n)}</b><small>${x.lv>=60?'Niveau 60 · fin de jeu':'Niveaux '+x.lv+'–'+Math.min(59,x.lv+5)}</small><small id="dl-${i}"></small></button>`).join('')}</div>
   ${d?`<div class="card" style="margin:12px 0"><h3 style="margin:0 0 6px;color:var(--ink)">${esc(d.n)}</h3><div class="dgs">
    <div><small class="mu">Groupes qui vont au bout</small><div class="gauge"><span class="z" style="left:45%;width:45%"></span><i id="dg-r"></i></div><small class="mu" id="dt-r"></small></div>
    <div><small class="mu">Durée (groupe moyen)</small><div class="gauge"><span class="z" style="left:33.33%;width:33.33%"></span><i id="dg-t"></i></div><small class="mu" id="dt-t"></small></div></div>
-   <div class="sls" style="margin-top:8px">${sl(`donj.${di}.packs`,'Groupes de monstres',4,30,1)}</div></div>
+   <div class="sls" style="margin-top:8px">${sl(`donj.${di}.lv`,'Niveau (60 = fin de jeu)',10,60,1)}${sl(`donj.${di}.packs`,'Groupes de monstres',4,30,1)}</div></div>
   ${d.b.map((b,i)=>`<div class="card" style="margin-bottom:12px"><div class="boss">${bossSVG(b,52)}<div style="flex:1"><h3 style="margin:0;color:var(--ink)">${esc(b.n)}</h3><div class="gauge"><span class="z" style="left:45%;width:55%"></span><i id="dbg-${i}"></i></div><small class="mu" id="dbr-${i}"></small></div></div>
-  <div class="sls">${sl(`donj.${di}.b.${i}.hp`,'Points de vie',5e4,3e6,1e4)}${sl(`donj.${di}.b.${i}.dmg`,'Dégâts de groupe /s',50,3000,10)}${sl(`donj.${di}.b.${i}.enr`,'Enrage (s)',60,600,10)}${sl(`donj.${di}.b.${i}.hit`,'Frappe sur le tank',300,15000,100)}</div></div>`).join('')}`:'<div class="note">Aucun donjon ouvert : lancez-en un dans Production.</div>'}</div>
+  <div class="sls">${sl(`donj.${di}.b.${i}.hp`,'Points de vie',1e4,3e6,1e3)}${sl(`donj.${di}.b.${i}.dmg`,'Dégâts de groupe /s',10,3000,1)}${sl(`donj.${di}.b.${i}.enr`,'Enrage (s)',60,600,10)}${sl(`donj.${di}.b.${i}.hit`,'Frappe sur le tank',100,15000,10)}</div></div>`).join('')}`:'<div class="note">Aucun donjon ouvert : lancez-en un dans Production.</div>'}</div>
   <div class="card" style="align-self:start"><h2>Serveur de test</h2><p class="mu">Envoyez un groupe sur un boss du donjon choisi.</p>
   ${d?`<div class="row"><select id="fb" aria-label="Boss">${d.b.map((b,i)=>`<option value="${i}">${esc(b.n)}</option>`).join('')}</select><select id="fs" aria-label="Niveau du groupe"><option value=".6">Groupe aléatoire maladroit</option><option value=".8" selected>Groupe aléatoire moyen</option><option value="1">Groupe d’amis rodé</option></select><button class="btn" data-act="fight">Lancer le combat</button></div>
   <canvas id="fcv" style="margin-top:12px"></canvas><div class="note" id="fres">Groupe : 1 tank, 1 soigneur, 3 dégâts, selon la popularité des classes.</div>`:''}</div></div>`;
   oDonj();if(d)drawFight(null,0)}
-function oDonj(){S.donj.forEach((d,i)=>{const e=SC.dd[i],l=$('#dl-'+i);if(l)l.innerHTML=`<span class="${e.pen>0?'dn':'up'}">${e.rate} % · ${Math.round(e.dur)} min</span>`});
-  const d=S.donj[S.dsel],e=SC.dd[S.dsel];if(!d||!$('#dg-r'))return;const G=SC.G,bad=r=>r<45||r>90;
+function oDonj(){const cv=$('#dcov');if(cv){const ok=(c,l)=>`<span class="note ${c?'ok':'bad'}" style="margin:0;padding:4px 10px">${c?'✓':'✗'} ${l}</span>`;
+    cv.innerHTML='<small class="mu" style="align-self:center">Couverture :</small>'+DBR.map(([a,b])=>ok(!SC.DL.iss.some(i=>i[1]==a),`niveaux ${a}–${b}`)).join('')+ok(!SC.DL.iss.some(i=>i[0]=='end'),'niveau 60')}
+  S.donj.forEach((d,i)=>{const l=document.querySelector(`[data-dsel="${i}"] small`);if(l)l.textContent=d.lv>=60?'Niveau 60 · fin de jeu':'Niveaux '+d.lv+'–'+Math.min(59,d.lv+5)});
+  S.donj.forEach((d,i)=>{const e=SC.dd[i],l=$('#dl-'+i);if(l)l.innerHTML=`<span class="${e.pen>0?'dn':'up'}">${e.rate} % · ${Math.round(e.dur)} min</span>`});
+  const d=S.donj[S.dsel],e=SC.dd[S.dsel];if(!d||!$('#dg-r'))return;const G=SC.G,gp=djPow(d),bad=r=>r<45||r>90;
   const gr=$('#dg-r');gr.style.left=e.rate+'%';gr.style.background=bad(e.rate)?'var(--bad)':'var(--ac)';
   $('#dt-r').innerHTML=`<b class="${bad(e.rate)?'dn':'up'}">${e.rate} %</b> ${e.rate<45?'· trop dur pour des groupes aléatoires':e.rate>90?'· trop facile, aucun défi':'· bon défi'}`;
   const gt=$('#dg-t'),dt=e.dur<20||e.dur>40;gt.style.left=Math.min(100,e.dur/60*100)+'%';gt.style.background=dt?'var(--bad)':'var(--ac)';
   $('#dt-t').innerHTML=`<b class="${dt?'dn':'up'}">${Math.round(e.dur)} min</b> ${e.dur>40?'· trop long, les joueurs abandonnent':e.dur<20?'· expédié, le butin tombe trop vite':'· durée idéale'}`;
-  d.b.forEach((b,i)=>{const r=e.br[i],f=fight(b,G,.8),g=$('#dbg-'+i);if(!g)return;const wb=r<45;g.style.left=r+'%';g.style.background=wb?'var(--bad)':'var(--ac)';
+  d.b.forEach((b,i)=>{const r=e.br[i],f=fight(b,G,.8,gp),g=$('#dbg-'+i);if(!g)return;const wb=r<45;g.style.left=r+'%';g.style.background=wb?'var(--bad)':'var(--ac)';
     $('#dbr-'+i).innerHTML=`<b class="${wb?'dn':'up'}">${r} %</b> des groupes · `+({win:`groupe moyen : victoire en ${mmss(f.t)}`,enrage:'mur de dégâts : enrage atteint',heal:`mur de soins : groupe mort à ${mmss(f.t)}`,tank:'le tank meurt en trois coups'})[f.res]})}
 function groupComp(){
   const o=[],pickR=r=>{const L=MS.filter(x=>x.role==r);return L.length?L.slice().sort((a,b)=>b.share-a.share):[]};
@@ -787,7 +800,7 @@ function raidComp(){
   fill('heal',4,(i,w,h)=>[w*(.06+(i%2)*.05),h*(.6+Math.floor(i/2)*.17)]);
   return o}
 function runFight(){
-  const D=S.tab=='donj',i=+$('#fb').value,sk=+$('#fs').value,b=D?S.donj[S.dsel].b[i]:S.raid.b[i],f=fight(b,D?SC.G:SC.R,sk),st={f},t0=performance.now();cancelAnimationFrame(fAnim);
+  const D=S.tab=='donj',i=+$('#fb').value,sk=+$('#fs').value,b=D?S.donj[S.dsel].b[i]:S.raid.b[i],f=fight(b,D?SC.G:SC.R,sk,D?djPow(S.donj[S.dsel]):gear()),st={f},t0=performance.now();cancelAnimationFrame(fAnim);
   $('#fres').className='note';$('#fres').textContent='Combat en cours…';
   const step=now=>{const p=RM?1:Math.min(1,(now-t0)/5000);drawFight(st,p);if(p<1)fAnim=requestAnimationFrame(step);else{
     $('#fres').className='note '+(f.res=='win'?'ok':'bad');
@@ -977,7 +990,7 @@ function diff(){const P=S.prev,o=[];if(!P)return o;
   S.classes.forEach(c=>{const p=P.classes.find(x=>x.id==c.id);if(!p||!p.rc)return;S.races.forEach(r=>{const a=p.rc.includes(r.id),b=c.rc.includes(r.id);if(a!=b&&P.races?.some(x=>x.id==r.id))o.push({c:r.col,t:`${r.n} ${b?'peut désormais':'ne peut plus'} jouer ${c.n}`})});if(p.ms&&p.ms!=c.ms)o.push({c:c.col,t:`${c.n} — statistique principale : ${STN[p.ms]} → ${STN[c.ms]}`})});
   Object.keys(SYS).forEach(k=>{if(P.sys[k]!=S.sys[k])o.push({c:'#5ce1e6',t:`${SYS[k][0]} : ${fv(P.sys[k])} → ${fv(S.sys[k])}`})});
   if(P.raid.n==S.raid.n)S.raid.b.forEach((b,i)=>{const q=P.raid.b[i];[['hp','PV'],['dmg','dégâts de raid'],['enr','enrage'],['hit','frappe sur le tank']].forEach(([k,l])=>{if(q[k]!=b[k])o.push({c:b.col,t:`${b.n} — ${l} : ${fv(q[k])} → ${fv(b[k])}`})})});
-  (P.donj||[]).forEach(q=>{const d=S.donj.find(x=>x.n==q.n);if(!d)return;if(q.packs!=d.packs)o.push({c:'#ffd166',t:`${d.n} — groupes de monstres : ${q.packs} → ${d.packs}`});
+  (P.donj||[]).forEach(q=>{const d=S.donj.find(x=>x.n==q.n);if(!d)return;if(q.lv!=null&&q.lv!=d.lv)o.push({c:'#ffd166',t:`${d.n} — niveau : ${q.lv} → ${d.lv}`});if(q.packs!=d.packs)o.push({c:'#ffd166',t:`${d.n} — groupes de monstres : ${q.packs} → ${d.packs}`});
     d.b.forEach((b,i)=>{const z=q.b[i];if(z)[['hp','PV'],['dmg','dégâts de groupe'],['enr','enrage'],['hit','frappe sur le tank']].forEach(([k,l])=>{if(z[k]!=b[k])o.push({c:b.col,t:`${d.n}, ${b.n} — ${l} : ${fv(z[k])} → ${fv(b[k])}`})})})});
   return o}
 function snap(){S.prev=clone({classes:S.classes,sys:S.sys,raid:S.raid,races:S.races,donj:S.donj});S.prevOut={};S.prevShare={};Object.values(M).forEach(x=>{S.prevOut[x.c.id]=x.st.out;S.prevShare[x.c.id]=x.share})}
@@ -1033,6 +1046,7 @@ function forum(R,X2,nerfed){
     else if(e.rate>96)add(`${d.n} trop facile`,'On le fait en regardant une série, aucun intérêt.',350);
     if(e.dur>45)add(`${d.n} interminable`,`${Math.round(e.dur)} minutes pour un donjon, la moitié du groupe part avant la fin.`,620);
     else if(e.dur<15)add(`${d.n} expédié en ${Math.round(e.dur)} minutes`,'On l’enchaîne en boucle, le butin ne vaut plus rien.',350)});
+  X2.DL.iss.forEach(i=>i[0]=='end'?add('Rien à faire au niveau 60','Aucun donjon de fin de jeu, on tourne en rond en attendant le raid.',620):add(`Aucun donjon entre les niveaux ${i[1]} et ${i[2]}`,'On monte en quêtant tout seul, où sont les donjons ?',450));
   if(S.bugs>12)add('Le jeu est truffé de bugs',`${Math.round(S.bugs)} bugs connus, ça devient n’importe quoi.`,700);
   if(S.fresh<35)add('Plus rien à faire','J’ai tout fini, je pense arrêter mon abonnement.',650);
   nerfed.forEach(([c,d])=>add(`Pourquoi ce nerf de ${c.n} ?`,`−${Math.round(d*100)} % de dégâts d’un coup, je résilie.`,900,c));
@@ -1090,7 +1104,7 @@ function start(d){
   const oldDraft=c=>{c.tr.forEach(t=>{t.role=t.role||c.role||'dps';t.hp=t.hp||0;t.ar=t.ar||0});if(c.role=='heal')c.sp.forEach(s=>{if(s.k=='d')s.k='h';if(s.k=='o')s.k='r'});if(c.role=='tank'){c.tr.forEach(t=>t.ar=c.armor);c.armor=0}delete c.role};
   if(!S.classes[0].tr||!S.classes[0].tr[0].role){const all=[...classes0(),...RESERVE()];S.classes=S.classes.map(c=>{const n=all.find(x=>x.id==c.id);if(!n){if(c.tr)oldDraft(c);return c}n.hype=c.hype||1;return n}).filter(c=>c.tr);S.prev=null}
   (S.drafts||[]).forEach(d=>{if(!d.tr[0].role)oldDraft(d)});
-  if(!S.races){S.races=races0();S.prev=null}if(!S.donj){S.donj=donj0();S.dsel=0;if(S.prev)S.prev.donj=clone(S.donj)}S.classes.forEach(ensureC);(S.drafts||[]).forEach(ensureC);
+  if(!S.races){S.races=races0();S.prev=null}if(!S.donj){S.donj=donj0();S.dsel=0;if(S.prev)S.prev.donj=clone(S.donj)}S.donj.forEach(d=>{if(d.lv==null)d.lv=60});S.classes.forEach(ensureC);(S.drafts||[]).forEach(ensureC);
   M=meta();SC=scores(M);if(!S.prev)snap();populate();render();refresh();
   if(RM)drawWorld();else requestAnimationFrame(drawWorld);
   window.claude?.hot?.snapshot?.(()=>({S}));
