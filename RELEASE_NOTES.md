@@ -14,10 +14,16 @@
 - **Sortie anticipée** : plus besoin d'attendre qu'un projet soit fini. Dans la production, « Sortir au prochain patch » le publie dans son état. Plus il est incomplet, plus il coûte cher : bugs en plus, boss ou sorts mal réglés à rééquilibrer, quêtes à moitié vides, moins de fraîcheur, joueurs déçus et plaintes sur les forums. Le travail restant devient un projet de finitions, qui rend la fraîcheur perdue et retire les bugs de la sortie bâclée. Le coût est affiché avant de confirmer.
 - **Passer plusieurs semaines d'un coup** : sous le bouton de déploiement, choisis 2, 4 ou 8 semaines. Ton patch sort la première semaine, puis le jeu tourne tout seul. Un seul bilan à la fin résume la période : abonnés, satisfaction, contenu sorti et événements, semaine par semaine.
 - **Le leveling se calcule pour chaque faction.** Une zone réservée à la Couronne ne sert à rien au Pacte. Un trou de quêtes chez une seule faction fait réagir ses joueurs sur les forums, et une faction qui a nettement moins de zones que l'autre fait baisser le score Factions & races.
+- **L'équilibre n'est jamais acquis** : la méta bouge toute seule. Les joueurs découvrent de meilleures rotations au fil des semaines, et chaque spé profite plus ou moins de l'équipement : une classe parfaitement réglée aujourd'hui peut devenir trop forte dans quelques semaines. L'onglet Classes explique d'où vient l'écart.
+- **Trois communautés aux attentes opposées** : les occasionnels veulent des raids et des donjons accessibles, les hardcore du défi et un équilibre parfait, les joueurs JcJ des combats justes. La satisfaction mélange les trois, et une communauté mécontente fond au profit des autres.
+- **Équilibre JcJ** : chaque spé a sa puissance en JcJ, calculée avec les mêmes sorts qu'en raid. Renforcer une spé en raid la renforce aussi en arène.
+- **Objectifs de l'éditeur** : toutes les 8 semaines, un objectif (abonnés, satisfaction d'une communauté, bugs, équilibre…). Réussi : deux développeurs de plus. Raté : deux de moins. Au troisième échec, tu es remplacé.
+- **Crises** : duplication d'or, invasion de bots, MMO concurrent, panne, exploit de boss… Chaque crise propose plusieurs réponses, toutes avec un prix.
 
 ### Améliorations
 
 - **Une interface plus reposante pour les yeux** : fond gris sombre au lieu du bleu violet, couleurs adoucies partout (décor, barres, alertes) et textes plus grands.
+- **Le contenu s'use moins vite** : la fraîcheur baisse plus lentement, pour laisser plus de place à l'équilibrage.
 - **Économie, Butin et JcJ ont chacun leur onglet**, à la place de l'onglet Systèmes, pour accueillir plus de réglages à l'avenir. L'Économie détaille l'or créé et détruit par monstre. Le Butin indique combien de semaines il reste avant que les joueurs n'aient plus rien à faire. Le JcJ liste toutes les spés avec leur temps de contrôle et leur coup le plus fort.
 
 - Les donjons comptent dans la satisfaction des joueurs. Un donjon trop dur, trop facile ou interminable fait réagir les forums.

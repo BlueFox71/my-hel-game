@@ -25,6 +25,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .st span{display:block;font-size:15px;color:var(--mu)}.st b{font-size:18px;white-space:nowrap}.st em{font-style:normal;font-size:15px;margin-left:4px}
 .up{color:var(--ac)}.dn{color:var(--bad)}
 .go{background:var(--ac);color:#0d1a24;border:0;border-radius:10px;padding:0 20px;min-height:48px;font-weight:700}
+.goal{display:flex;flex-direction:column;gap:2px;margin:6px 0 12px;padding:10px 14px;border:1px solid var(--warn);border-radius:10px;background:#d6b36e12}.goal b{color:var(--warn)}
+.crs{display:grid;gap:8px;margin-top:10px}.crs .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 14px;gap:2px}.crs small{color:var(--mu);font-size:15px}
 .dep{display:flex;flex-direction:column;gap:4px;align-items:stretch}.dep select{min-height:30px;padding:0 8px;font-size:14px}.dep .go{min-height:40px}
 .go:hover{filter:brightness(1.1)}
 #world{display:block;filter:saturate(.75) brightness(.95);width:100%;height:clamp(170px,26vw,260px)}
@@ -438,7 +440,7 @@ const PROJ=[
   {k:'classe',n:'Nouvelle classe',c:90,f:30,d:'Une classe de la réserve ou créée dans l’Atelier. Gros regain d’intérêt, mais une classe de plus à équilibrer.'},
   {k:'fix',n:'Campagne de correctifs',c:10,f:0,d:'Supprime une dizaine de bugs.'}];
 
-function newGame(mode){const s={mode:mode||'sandbox',week:1,players:800000,sat:66,team:10,bugs:6,fresh:65,infl:1,anger:0,drafts:[],races:races0(),
+function newGame(mode){const s={mode:mode||'sandbox',week:1,players:800000,sat:66,team:10,bugs:6,fresh:65,infl:1,anger:0,seg:{cas:.6,hc:.25,pvp:.15},mast:{},fails:0,drafts:[],races:races0(),
   classes:classes0().map(ensureC),sys:{xpExp:1.75,qxp:120,mxp:8,gold:6,repair:30,tax:5,loot:12,pvp:1},
   zones:[{n:"Vallée d'Ambrelune",a:1,b:12},{n:'Marches de Cendrefer',a:10,b:24},{n:'Forêt de Sylvemort',a:22,b:36},{n:'Désert de Khaar',a:34,b:44},{n:'Pics de Givrecroc',a:52,b:60}],
   raid:{n:"Forge d'Obsidienne",tier:1,age:0,b:[
@@ -501,6 +503,14 @@ function analyzeC(c){const k=JSON.stringify([c.hp,c.mana,c.regen,c.armor,c.sp,c.
 function roleAvg(L){return{mo:L.reduce((s,x)=>s+x.st.out,0)/L.length,me:L.reduce((s,x)=>s+x.st.ehp,0)/L.length}}
 const ratioOf=(st,av)=>st.role=='tank'?.5*st.out/av.mo+.5*st.ehp/av.me:st.out/av.mo;
 let MS=[];
+// La méta bouge seule. Chaque spé profite plus ou moins de l'équipement (caché, propre à la spé), et les joueurs
+// découvrent avec le temps de meilleures rotations (S.mast). Une spé équilibrée aujourd'hui ne le sera plus demain.
+const hsh=k=>{let h=7;for(const ch of k)h=(h*31+ch.charCodeAt(0))%100003;const x=Math.sin(h+1)*43758.5453;return x-Math.floor(x)};
+const gScale=(c,ti)=>.7+.6*hsh(c.id+'#'+ti);
+const specGear=(c,ti)=>gear()**((gScale(c,ti)-1)*1.5);
+const specF=(c,ti)=>(S.mast?.[c.id+':'+ti]||1)*specGear(c,ti);
+// Puissance en JcJ : dégâts soutenus et pic, contrôle, survie, mobilité. Comparée aux spés du même rôle.
+const pvPow=st=>(st.out*(1+1.2*st.cc)+.4*st.burst)*Math.sqrt(st.php)*(1+.5*st.def+.3*Math.min(1,st.mob/300));
 function meta(){
   const R={};MS=[];
   S.classes.forEach(c=>{ensureC(c);const RL=S.races.filter(r=>c.rc.includes(r.id));
@@ -508,11 +518,14 @@ function meta(){
       const L=RL.map(r=>{const st=calc(c,s.al,s.ti,r);return{r,st,v:val(st)}}),vm=Math.max(...L.map(q=>q.v));
       L.forEach(q=>q.w=Math.exp(25*(q.v/vm-1))*(q.r.hype||1));const sw=L.reduce((a,q)=>a+q.w,0);L.forEach(q=>q.p=q.w/sw);L.sort((a,b)=>b.p-a.p);
       const st={...L[0].st};['out','ehp','php','hp','cc','mob','def','mr','burst','oom'].forEach(k=>st[k]=L.reduce((a,q)=>a+q.p*q.st[k],0));
-      return{...s,c,st,v:val(st),rcs:L}})};MS.push(...x.specs)});
+      const DF=specF(c,s.ti);st.out*=DF;st.burst*=DF;
+      return{...s,c,st,v:val(st),rcs:L,df:DF}})};MS.push(...x.specs)});
   for(const r of ['tank','dps','heal']){const L=MS.filter(s=>s.role==r);if(!L.length)continue;const av=roleAvg(L);
     L.forEach(s=>s.ratio=ratioOf(s.st,av));
     const W=L.map(s=>s.norace?0:Math.exp(3.5*(s.ratio-1))*s.c.hype),sw=W.reduce((a,b)=>a+b,0)||1;
     L.forEach((s,i)=>{s.share=W[i]/sw*RSH[r];s.fair=RSH[r]/L.length})}
+  for(const r of ['tank','dps','heal']){const L=MS.filter(s=>s.role==r&&!s.norace);if(!L.length)continue;L.forEach(s=>s.pv=pvPow(s.st));const a=L.reduce((x,s)=>x+s.pv,0)/L.length;L.forEach(s=>s.pvr=s.pv/a)}
+  MS.forEach(s=>{if(s.pvr==null)s.pvr=1});
   Object.values(R).forEach(x=>{const sp=x.specs,c=x.c;x.share=sp.reduce((a,s)=>a+s.share,0);x.sh=sp.map(s=>s.share/(x.share||1));
     x.main=x.best=sp.reduce((b,s,i)=>s.share>sp[b].share?i:b,0);const m=sp[x.main];x.st=m.st;x.ratio=m.ratio;x.role=m.role;
     x.taken=c.tr.map((t,i)=>t.t.map((o,k)=>sp.reduce((a,s,si)=>a+(s.al[i][k]?x.sh[si]:0),0)));
@@ -548,8 +561,18 @@ function djDur(d,G,sk){const ds=G.dps*sk*djPow(d),ph=d.b.reduce((a,b)=>a+b.hp,0)
 function djEval(d,G){const g=djPow(d);let n=0;for(let i=0;i<100;i++){const sk=.5+.5*i/99;if(d.b.every(b=>fight(b,G,sk,g).res=='win'))n++}
   const dur=djDur(d,G,.8),br=d.b.map(b=>clear(b,G,.5,1,g));
   const wd=d.lv<60?d.lv2-d.lv+1:0;
-  return{rate:n,dur,br,wd,pen:(n<45?45-n:n>90?n-90:0)+(dur<20?(20-dur)*2.5:dur>40?(dur-40)*2.5:0)+(wd>10?(wd-10)*3:0)}}
-const SW=[['bal','Équilibre des classes',.15],['tal','Diversité des spés',.08],['kit','Richesse des sorts',.06],['fac','Factions & races',.08],['pvp','JcJ',.08],['lv','Leveling',.08],['eco','Économie',.09],['raid','Raids',.1],['dj','Donjons',.08],['fresh','Contenu & butin',.12],['stab','Stabilité',.08]];
+  const bp=(dur<20?(20-dur)*2.5:dur>40?(dur-40)*2.5:0)+(wd>10?(wd-10)*3:0),rp=(lo,hi)=>n<lo?lo-n:n>hi?n-hi:0;
+  return{rate:n,dur,br,wd,pen:rp(45,90)+bp,penC:rp(65,98)+bp,penH:rp(35,75)+bp}}
+// Trois communautés aux attentes opposées. La satisfaction est la moyenne des trois, pondérée par leur taille,
+// et une communauté mécontente fond au profit des autres : impossible de contenter tout le monde à la fois.
+const SEG=[['cas','Occasionnels','Leveling, donjons et raids accessibles, du contenu régulier.'],['hc','Hardcore','Équilibre parfait, raids et donjons durs, spés variées.'],['pvp','JcJ','Combats justes, aucune spé intouchable.']];
+const SEGW={cas:{bal:.06,tal:.04,kit:.05,fac:.08,pvp:.02,pvb:0,lv:.16,eco:.12,raid:.10,dj:.13,fresh:.14,stab:.10},
+  hc:{bal:.22,tal:.12,kit:.08,fac:.04,pvp:.02,pvb:0,lv:.04,eco:.06,raid:.22,dj:.08,fresh:.06,stab:.06},
+  pvp:{bal:.08,tal:.06,kit:.06,fac:.12,pvp:.22,pvb:.20,lv:.04,eco:.06,raid:.02,dj:.02,fresh:.06,stab:.06}};
+const SW=[['bal','Équilibre des classes'],['tal','Diversité des spés'],['kit','Richesse des sorts'],['fac','Factions & races'],['pvp','JcJ'],['pvb','Équilibre JcJ'],['lv','Leveling'],['eco','Économie'],['raid','Raids'],['dj','Donjons'],['fresh','Contenu & butin'],['stab','Stabilité']];
+const wOf=k=>SEG.reduce((a,[g])=>a+(S.seg?.[g]||0)*SEGW[g][k],0);
+const segVal=(o,g,k)=>k=='raid'?(g=='cas'?o.raidC:g=='hc'?o.raidH:o.raid):k=='dj'?(g=='cas'?o.djC:g=='hc'?o.djH:o.dj):o[k];
+const segScore=(o,g)=>SW.reduce((a,[k])=>a+SEGW[g][k]*segVal(o,g,k),0);
 // Factions & races : factions à égalité, chaque race jouée, chaque faction capable de monter un raid, aucune classe sans race.
 function facScore(){const tot=RD.fac[0]+RD.fac[1]||1,fa=RD.fac[0]/tot,iss=[];let pen=Math.max(0,Math.abs(fa-.5)-.05)*250;
   if(Math.abs(fa-.5)>.05)iss.push(['fac',fa>.5?0:1]);
@@ -579,13 +602,16 @@ function scores(R){
   const s=S.sys,net=(s.gold-(s.repair*.06+s.tax*.35))/s.gold;
   const eco=cl(100-Math.abs(S.infl-1)*150-Math.max(0,s.repair-60)*.8-Math.max(0,s.tax-15)*3-Math.max(0,3-s.gold)*10,0,100);
   const RS=raidStats(R),rates=S.raid.b.map(b=>clear(b,RS));
-  const raid=cl(100-rates.reduce((a,r)=>a+(r<20?20-r:r>75?r-75:0),0)/rates.length*1.3,0,100);
-  const G=groupStats(),dd=S.donj.map(d=>djEval(d,G)),DL=djLevels(),dj=dd.length?cl(100-dd.reduce((a,x)=>a+x.pen,0)/dd.length*1.3-DL.pen,0,100):30;
+  const rp=(lo,hi)=>cl(100-rates.reduce((a,r)=>a+(r<lo?lo-r:r>hi?r-hi:0),0)/rates.length*1.3,0,100),raidC=rp(45,95),raidH=rp(10,50);
+  const G=groupStats(),dd=S.donj.map(d=>djEval(d,G)),DL=djLevels(),djs=k=>dd.length?cl(100-dd.reduce((a,x)=>a+x[k],0)/dd.length*1.3-DL.pen,0,100):30,djC=djs('penC'),djH=djs('penH');
+  const pl=MS.filter(s=>!s.norace),pvb=cl(100-250*pl.reduce((a,s)=>a+Math.abs(s.pvr-1),0)/Math.max(1,pl.length),0,100);
+  const sc=S.seg.cas/(S.seg.cas+S.seg.hc),raid=sc*raidC+(1-sc)*raidH,dj=sc*djC+(1-sc)*djH;
   const fresh=cl(S.fresh-Math.max(0,8-s.loot)*6,0,100);
   const stab=cl(100-S.bugs*4,0,100);
   const F=facScore();
-  const o={fac:F.fac,fa:F.fa,fiss:F.iss,bal,tal,kit,cm,pvp,lv,eco,raid,fresh,stab,ttk,br,bc,bs,H,ng,net,R:RS,rates,G,dd,dj,DL,LF};
-  o.tgt=cl(SW.reduce((a,[k,,w])=>a+o[k]*w,0)-S.anger-(S.dec||0),0,100);
+  const o={fac:F.fac,fa:F.fa,fiss:F.iss,bal,tal,kit,cm,pvp,pvb,lv,eco,raid,raidC,raidH,djC,djH,fresh,stab,ttk,br,bc,bs,H,ng,net,R:RS,rates,G,dd,dj,DL,LF};
+  o.segs={};SEG.forEach(([g])=>o.segs[g]=segScore(o,g));
+  o.tgt=cl(SEG.reduce((a,[g])=>a+S.seg[g]*o.segs[g],0)-S.anger-(S.dec||0),0,100);
   return o}
 
 /* ---------- drawing helpers ---------- */
@@ -686,6 +712,7 @@ function oClasses(){
   $('#chero').innerHTML=heroSVG(c,56,sp.role);
   $('#cst').innerHTML=[['Spé',esc(c.tr[vs].n)],[hl?'Soins/s':'Dégâts/s',Math.round(st.out)],['PV',fk(st.hp)],...(sp.role=='tank'?[['PV effectifs',fk(st.ehp)]]:[]),['Puissance',Math.round(sp.ratio*100)+' %'],['Mana',st.mr<1?'à sec à '+Math.round(st.oom)+' s':'tient le combat'],['Contrôle',Math.round(st.cc*100)+' %'],['Joueurs',(sp.share*100).toFixed(1).replace('.',',')+' %']].map(([a,b])=>`<div>${a}<b class="${(a=='Mana'&&st.mr<1)||(a=='Contrôle'&&st.cc>.55)||(a=='Puissance'&&(sp.ratio>1.12||sp.ratio<.88))?'dn':''}">${b}</b></div>`).join('');
   if($('#cwarn')){const w=fcheck(c,x).filter(([,t])=>!t.includes('nom')),nb=w.filter(q=>q[0]=='bad').length;
+    x.specs.forEach(q=>{const g=specGear(c,q.ti),m=S.mast?.[c.id+':'+q.ti]||1;if(Math.abs(q.df-1)>.04)w.push(['warn',`Spé ${c.tr[q.ti].n} : ${q.df>1?'+':'−'}${Math.round(Math.abs(q.df-1)*100)} % sur le terrain par rapport à ses chiffres${m>1.01?`, dont +${Math.round((m-1)*100)} % de rotations découvertes par les joueurs`:''}. Elle profite ${gScale(c,q.ti)>1.1?'beaucoup':gScale(c,q.ti)<.9?'peu':'normalement'} de l’équipement (${g>=1?'+':'−'}${Math.round(Math.abs(g-1)*100)} % aujourd’hui) : son écart va ${gScale(c,q.ti)>1.1?'grandir':gScale(c,q.ti)<.9?'se creuser vers le bas':'peu bouger'} avec les prochains raids.`]);if(q.pvr>1.25||q.pvr<.75)w.push(['warn',`Spé ${c.tr[q.ti].n} : ${Math.round(q.pvr*100)} % de la puissance des ${ROLE[q.role].toLowerCase()} en JcJ.`])});
     $('#cwarn').innerHTML=w.length?`<details class="wbox"${S.wopen!==false?' open':''}><summary><b class="${nb?'dn':''}">${w.length} souci${w.length>1?'s':''} sur cette classe</b>${nb?` · ${nb} grave${nb>1?'s':''}`:''}</summary><div class="wlist">${w.map(([k,t])=>`<div class="note ${k}">${esc(t)}</div>`).join('')}</div></details>`:'<div class="note ok" style="margin:10px 0 0">Aucun souci sur cette classe.</div>'}
   c.tr.forEach((t,ti)=>{const e=$('#rw-'+ti);if(e){const w=roleWarn(c,ti);e.innerHTML=w?`<div class="note bad">${esc(w)}</div>`:''}});
   if($('#profs'))$('#profs').innerHTML=x.specs.map(s=>`<div>${esc(c.tr[s.ti].n)} · ${RTAG[s.role]}<b>${Math.round(s.st.out)} ${s.role=='heal'?'soins':'dégâts'}/s · ${Math.round(s.ratio*100)} %</b>PV ${fk(s.st.hp)} · contrôle ${Math.round(s.st.cc*100)} % · mobilité ${Math.round(s.st.mob)} m/min · ${(s.share*100).toFixed(1).replace('.',',')} % des joueurs<br>${s.rcs.length?'Races : '+s.rcs.slice(0,3).map(q=>`${esc(q.r.n)} ${Math.round(q.p*100)} %`).join(' · '):'<span class="dn">Aucune race ne peut la jouer</span>'}</div>`).join('');
@@ -727,11 +754,11 @@ function oLoot(){
   ${s.loot<8?'<div class="note bad">Trop peu de butin : frustration.</div>':s.loot>25?'<div class="note warn">Le contenu va s’épuiser très vite.</div>':'<div class="note ok">Taux de butin raisonnable.</div>'}<p class="mu">Les nouvelles zones, donjons, raids, événements et classes (onglet Production) redonnent de la fraîcheur.</p>`}
 function rPvp(){
   $('#main').innerHTML=`<div class="g2"><div class="card"><h2>Joueur contre joueur</h2><p class="mu">Multiplicateur appliqué à tous les dégâts en JcJ. Cible : 8 à 16 s pour tuer quelqu’un, pas de « one-shot », et aucune spé qui contrôle plus de 55 % du combat.</p>${sysSl('pvp')}<div id="pvp-o"></div></div>
-  <div class="card"><h2>Spés en JcJ</h2><p class="mu">Coup le plus fort (en % de la vie de la classe la plus fragile) et temps de contrôle sur l’adversaire.</p><div id="pvp-t"></div></div></div>`;oPvp()}
+  <div class="card"><h2>Spés en JcJ</h2><p class="mu">Temps de contrôle sur l’adversaire, coup le plus fort (en % de la vie de la classe la plus fragile) et puissance en JcJ face aux spés du même rôle. Les mêmes sorts servent en raid : renforcer une spé en raid la renforce aussi en JcJ.</p><div id="pvp-t"></div></div></div>`;oPvp()}
 function oPvp(){
   $('#pvp-o').innerHTML=`<div style="margin-top:10px"><div class="big">${SC.ttk.toFixed(1).replace('.',',')} s</div><small class="mu">temps moyen pour tuer un joueur</small></div>${SC.ttk<8?'<div class="note bad">Trop rapide : on meurt avant de réagir.</div>':SC.ttk>16?'<div class="note warn">Combats interminables.</div>':'<div class="note ok">Durée des combats idéale.</div>'}${SC.br>.7?`<div class="note bad">${esc(SC.bs)} (${esc(SC.bc.c.n)}) retire ${Math.round(SC.br*100)} % de la vie de la classe la plus fragile en un coup.</div>`:'<div class="note ok">Pas de one-shot.</div>'}${SC.cm.st.cc>.55?`<div class="note bad">${esc(SC.cm.c.n)} peut contrôler ses adversaires ${Math.round(SC.cm.st.cc*100)} % du temps. Au-delà de 55 %, le JcJ devient frustrant.</div>`:`<div class="note ok">Contrôle maximal : ${esc(SC.cm.c.n)}, ${Math.round(SC.cm.st.cc*100)} % du temps.</div>`}`;
   const mh=Math.min(...Object.values(M).map(x=>x.st.hp)),L=MS.slice().sort((a,b)=>b.st.cc-a.st.cc);
-  $('#pvp-t').innerHTML=L.map(s=>{const br=s.st.burst*S.sys.pvp/mh,cc=s.st.cc;return`<div class="sc" style="grid-template-columns:210px minmax(0,1fr) 44px 90px" title="${esc(cc>.55?ccWhy(s.c,s.st):'')}"><span><b style="color:${s.c.col}">${esc(s.c.n)}</b> <small class="mu">${esc(s.c.tr[s.ti].n)}</small></span><span class="bar"><i style="width:${Math.min(100,cc*100)}%;background:${cc>.55?'var(--bad)':'var(--ac)'}"></i></span><b class="${cc>.55?'dn':''}">${Math.round(cc*100)} %</b><small class="${br>.7?'dn':'mu'}" style="min-width:86px;text-align:right;font-size:15px">coup ${Math.round(br*100)} %</small></div>`}).join('')}
+  $('#pvp-t').innerHTML=L.map(s=>{const br=s.st.burst*S.sys.pvp/mh,cc=s.st.cc;return`<div class="sc" style="grid-template-columns:210px minmax(0,1fr) 44px 90px 96px" title="${esc(cc>.55?ccWhy(s.c,s.st):'')}"><span><b style="color:${s.c.col}">${esc(s.c.n)}</b> <small class="mu">${esc(s.c.tr[s.ti].n)}</small></span><span class="bar"><i style="width:${Math.min(100,cc*100)}%;background:${cc>.55?'var(--bad)':'var(--ac)'}"></i></span><b class="${cc>.55?'dn':''}">${Math.round(cc*100)} %</b><small class="${br>.7?'dn':'mu'}" style="min-width:86px;text-align:right;font-size:15px">coup ${Math.round(br*100)} %</small><small class="${s.pvr>1.25||s.pvr<.75?'dn':'mu'}" style="text-align:right;font-size:15px">JcJ ${Math.round(s.pvr*100)} %</small></div>`}).join('')}
 
 function rLvl(){if(S.lvf==null)S.lvf=0;
   $('#main').innerHTML=`<div class="g2"><div class="card"><h2>Rythme de progression</h2><p class="mu">Cible : 25 à 45 heures du niveau 1 au niveau 60, pour chaque faction : une zone réservée à une faction ne sert pas à l’autre.</p>${sl('sys.xpExp',SYS.xpExp[0],1.2,2.4,.05)}${sl('sys.qxp',SYS.qxp[0],20,400,5)}${sl('sys.mxp',SYS.mxp[0],1,30,1)}<div id="lv-o"></div></div>
@@ -745,7 +772,7 @@ function oLvl(){
 
 function rRaid(){
   const r=S.raid;
-  $('#main').innerHTML=`<div class="g2"><div><h2>${esc(r.n)}</h2><p class="mu">Palier ${r.tier} · ouvert depuis ${r.age} sem. (l’équipement des joueurs progresse chaque semaine). Cible : 20 à 75 % des guildes tuent chaque boss.</p>
+  $('#main').innerHTML=`<div class="g2"><div><h2>${esc(r.n)}</h2><p class="mu">Palier ${r.tier} · ouvert depuis ${r.age} sem. (l’équipement des joueurs progresse chaque semaine). Les joueurs occasionnels veulent que 45 à 95 % des guildes tuent chaque boss, les hardcore seulement 10 à 50 % : à toi de trancher.</p>
   ${r.b.map((b,i)=>`<div class="card" style="margin-bottom:12px"><div class="boss">${bossSVG(b)}<div style="flex:1"><h3 style="margin:0;color:var(--ink)">${esc(b.n)}</h3><div class="gauge"><span class="z"></span><i id="rg-${i}"></i></div><small class="mu" id="rr-${i}"></small></div></div>
   <div class="sls">${sl(`raid.b.${i}.hp`,'Points de vie',2e5,2e7,5e4)}${sl(`raid.b.${i}.dmg`,'Dégâts de raid /s',100,9000,50)}${sl(`raid.b.${i}.enr`,'Enrage (s)',120,900,10)}${sl(`raid.b.${i}.hit`,'Frappe sur le tank',500,20000,100)}</div></div>`).join('')}</div>
   <div class="card" style="align-self:start"><h2>Serveur de test</h2><p class="mu">Lancez une guilde sur un boss pour voir le combat.</p>
@@ -757,7 +784,7 @@ function oRaid(){S.raid.b.forEach((b,i)=>{const r=SC.rates[i],f=fight(b,SC.R,.8)
 
 function rDonj(){
   const L=S.donj;if(!L[S.dsel])S.dsel=0;const di=S.dsel,d=L[di];
-  $('#main').innerHTML=`<div class="g2"><div><h2>Donjons à 5 joueurs</h2><p class="mu">Des groupes formés au hasard : 1 tank, 1 soigneur, 3 dégâts. Cible : 45 à 90 % des groupes vont au bout, en 20 à 40 minutes. Les donjons de leveling comblent les trous de quêtes sur leur tranche de niveaux (10 niveaux au plus, sinon le haut s’ennuie et le bas se fait écraser) ; ceux de niveau 60 deviennent plus faciles à mesure que l’équipement progresse.</p>
+  $('#main').innerHTML=`<div class="g2"><div><h2>Donjons à 5 joueurs</h2><p class="mu">Des groupes formés au hasard : 1 tank, 1 soigneur, 3 dégâts. Les occasionnels veulent que 65 à 98 % des groupes aillent au bout, les hardcore 35 à 75 % ; tous veulent 20 à 40 minutes. Les donjons de leveling comblent les trous de quêtes sur leur tranche de niveaux (10 niveaux au plus, sinon le haut s’ennuie et le bas se fait écraser) ; ceux de niveau 60 deviennent plus faciles à mesure que l’équipement progresse.</p>
   <div class="row" id="dcov" style="gap:6px;flex-wrap:wrap"></div>
   <div class="dlist">${L.map((x,i)=>`<button class="dj${i==di?' on':''}" data-dsel="${i}" type="button"><b>${esc(x.n)}</b><small>${djRange(x)}</small><small id="dl-${i}"></small></button>`).join('')}</div>
   ${d?`<div class="card" style="margin:12px 0"><h3 style="margin:0 0 6px;color:var(--ink)">${esc(d.n)}</h3><div class="dgs">
@@ -836,13 +863,13 @@ function runFight(){
   fAnim=requestAnimationFrame(step)}
 
 const avail=()=>{const q=new Set(S.proj.map(p=>p.cid).filter(Boolean));return[...RESERVE(),...(S.drafts||[])].filter(c=>!S.classes.some(x=>x.id==c.id)&&!q.has(c.id))};
-function rProd(){
+function rProd(){if(!S.goal)S.goal=newGoal();
   const av=avail();
-  $('#main').innerHTML=`<div class="g2"><div class="card"><h2>Bilan du jeu</h2><p class="mu">Ce qui fera monter ou baisser la satisfaction au prochain patch (prévision ${Math.round(SC.tgt)}).</p><div id="scs"></div>
+  $('#main').innerHTML=`<div class="g2"><div class="card"><h2>Bilan du jeu</h2><p class="mu">Ce qui fera monter ou baisser la satisfaction au prochain patch (prévision ${Math.round(SC.tgt)}).</p><h3 style="margin-top:4px">Communautés</h3><p class="mu">Chacune attend autre chose. Une communauté mécontente fond, et ses attentes comptent moins.</p><div id="segs"></div><h3>Détail</h3><div id="scs"></div>
    <h3>Abonnés et joueurs connectés</h3><svg class="hist" id="hist"></svg><div class="row mu" style="font-size:15px;gap:14px"><span><b style="color:#7bb8ae">●</b> Abonnés</span><span><b style="color:#d6b36e">●</b> Connectés au pic du soir</span></div>
    <p class="mu" style="margin-top:8px">Les abonnés suivent la satisfaction. La part d’abonnés qui se connectent chaque soir dépend aussi de la fraîcheur du contenu : un jeu sans nouveautés garde ses abonnés un temps, mais les serveurs se vident.</p>
    <div class="row"><button class="btn" data-act="reset" id="reset">Nouvelle partie</button></div></div>
-  <div class="card"><h2>Production</h2><p class="mu">Tous les projets avancent en même temps, mais plus il y en a, plus chacun ralentit : l’équipe se disperse. Mets-en en pause pour accélérer les autres. La QA allonge un projet de 40 % mais divise les bugs. Pas envie d’attendre ? Un projet peut sortir au prochain patch avant d’être fini, à vos risques.</p>
+  <div class="card"><h2>Production</h2>${S.goal?`<div class="goal"><b>Objectif de l’éditeur</b><span>${esc(goalTxt(S.goal))} avant la semaine ${S.goal.dl} · aujourd’hui : ${goalShow(S.goal)}</span><small class="mu">Réussi : +2 développeurs. Raté : −2. Au troisième échec, l’éditeur vous remplace (échecs : ${S.fails||0} / 3). Équipe : ${S.team} développeurs.</small></div>`:''}<p class="mu">Tous les projets avancent en même temps, mais plus il y en a, plus chacun ralentit : l’équipe se disperse. Mets-en en pause pour accélérer les autres. La QA allonge un projet de 40 % mais divise les bugs. Pas envie d’attendre ? Un projet peut sortir au prochain patch avant d’être fini, à vos risques.</p>
   <h3>En production${S.proj.length>1?` <small class="mu" style="font-family:Inter,sans-serif;font-weight:400">· ${S.proj.filter(q=>!q.pause).length} projets actifs, chacun à ${Math.round(100/Math.max(1,S.proj.filter(q=>!q.pause).length)*PRODEFF(S.proj.filter(q=>!q.pause).length))} % de la vitesse</small>`:''}</h3>${S.proj.length?S.proj.map((p,i)=>`<div class="q"><div><b>${esc(p.n)}</b>${p.qa?' · avec QA':''}<div class="pick" style="margin-top:4px"><i style="width:${p.done/p.c*100}%"></i></div><small class="mu">${Math.floor(p.done/p.c*100)} % · ${p.pause?'en pause':`encore ~${wLeft(p)} sem.`}</small>${p.rush?rushNote(p,i):''}</div><div class="row" style="gap:6px;justify-content:flex-end"><button class="btn${p.pause?' on':''}" data-act="pause" data-i="${i}" aria-pressed="${!!p.pause}">${p.pause?'Reprendre':'Pause'}</button>${p.k!='fix'&&p.k!='fin'?`<button class="btn${p.rush?' on':''}" data-act="rush" data-i="${i}" aria-pressed="${!!p.rush}">${p.rush?'Ne plus sortir en avance':'Sortir au prochain patch'}</button>`:''}<button class="btn" data-act="cancel" data-i="${i}">Annuler</button></div></div>`).join(''):'<p class="mu">Rien en production. Le contenu perd de sa fraîcheur chaque semaine.</p>'}
   <h3>Lancer un projet</h3><div class="g3">${PROJ.map(p=>`<div class="tal proj"><b>${p.n}</b><small>${p.d}</small><small>~${Math.ceil(p.c/S.team)} sem. seul${p.f?` · fraîcheur +${p.f}`:''}</small>${p.k=='zone'||p.k=='donj'?projForm(p.k):''}${p.k=='classe'?(av.length?`<select id="cls-pick" aria-label="Classe à sortir">${av.map(c=>`<option value="${c.id}">${esc(c.n)}${c.custom?' (Atelier)':''}</option>`).join('')}</select>`:'<small class="dn">Aucune classe prête : créez-en une dans l’Atelier de classes.</small>'):''}<label><input type="checkbox" id="qa-${p.k}" ${p.k=='fix'?'disabled':''}> Avec QA</label><button class="btn" data-act="start" data-k="${p.k}" ${p.k=='classe'&&!av.length?'disabled':''}>Ajouter</button></div>`).join('')}</div></div></div>`;oProd()}
 // Ce que coûtera une sortie anticipée, si le projet sort au prochain patch dans son état actuel.
@@ -865,7 +892,8 @@ function projOpts(k){const Z=k=='zone',lo=Z?1:10,v=id=>+($('#'+id+'-'+k)?.value)
     n=($('#pn-'+k)?.value||'').trim().slice(0,40),f=Z?+($('#pf-zone')?.value??2):2;
   return{n,a,b,f}}
 function oProd(){
-  $('#scs').innerHTML=SW.map(([k,l,w])=>`<div class="sc"><span>${l} <small class="mu">×${Math.round(w*100)}</small></span><span class="bar"><i style="width:${SC[k]}%;background:${col(SC[k])}"></i></span><b>${Math.round(SC[k])}</b></div>`).join('')+(S.anger>1?`<div class="note bad">Colère après les nerfs : −${Math.round(S.anger)}</div>`:'')+(S.dec>1?`<div class="note bad">Déception après une sortie anticipée : −${Math.round(S.dec)}</div>`:'');
+  $('#segs').innerHTML=SEG.map(([g,l,d])=>`<div class="sc" title="${esc(d)}"><span>${l} <small class="mu">${Math.round(S.seg[g]*100)} % des joueurs</small></span><span class="bar"><i style="width:${SC.segs[g]}%;background:${col(SC.segs[g])}"></i></span><b>${Math.round(SC.segs[g])}</b></div>`).join('');
+  $('#scs').innerHTML=SW.map(([k,l])=>`<div class="sc"><span>${l} <small class="mu">×${Math.round(wOf(k)*100)}</small></span><span class="bar"><i style="width:${SC[k]}%;background:${col(SC[k])}"></i></span><b>${Math.round(SC[k])}</b></div>`).join('')+(S.anger>1?`<div class="note bad">Colère après les nerfs : −${Math.round(S.anger)}</div>`:'')+(S.dec>1?`<div class="note bad">Déception après une sortie anticipée : −${Math.round(S.dec)}</div>`:'');
   const sv=$('#hist'),w=sv.clientWidth||400,h=140,H=S.hist.map(x=>({...x,o:x.o??Math.round(x.p*.3)})),all=H.flatMap(x=>[x.p,x.o]),mx=Math.max(...all)*1.05,mn=Math.min(...all)*.9,n=Math.max(H.length-1,1);
   const line=(k,c)=>{const pts=H.map((x,i)=>[8+i/n*(w-16),h-20-(x[k]-mn)/(mx-mn||1)*(h-40)]);return`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${c}"/>`).join('')}`};
   sv.setAttribute('viewBox',`0 0 ${w} ${h}`);
@@ -1069,14 +1097,65 @@ function release(p){
   S.bugs+=b;return t+(b?` (+${b} bugs)`:'')}
 const EV=[
   ()=>{const c=pick(S.classes);c.hype=1.8;return`Un streamer star joue ${c.n} : la classe est à la mode.`},
-  ()=>{S.bugs+=4;S.sat-=3;return'Panne de serveur pendant le week-end : 6 h d’indisponibilité.'},
-  ()=>{S.infl+=.12;return'Une faille de duplication d’or a été exploitée : les prix bondissent.'},
   ()=>{S.fresh=cl(S.fresh+6,0,100);return'Un tournoi communautaire relance l’intérêt pour le jeu.'},
   ()=>{S.players=Math.round(S.players*1.03);return'Le jeu est en promotion : afflux de nouveaux joueurs.'}];
+// Crises : un choix à faire, chaque option a un prix. Elles tombent au hasard à partir de la semaine 4.
+const segMul=(g,k)=>{S.seg[g]*=k;const t=S.seg.cas+S.seg.hc+S.seg.pvp;SEG.forEach(([q])=>S.seg[q]/=t)};
+const CRISES=[
+  {t:'Duplication d’or',d:'Un bug de l’hôtel des ventes permet de copier de l’or à l’infini. Les prix explosent déjà.',o:[
+    ['Retour en arrière des serveurs','Inflation annulée, mais tout le monde perd sa soirée : −6 de satisfaction.',()=>{S.sat-=6}],
+    ['Bannir les tricheurs','−2 % d’abonnés, et l’or copié reste en circulation : +15 % d’inflation.',()=>{S.players=Math.round(S.players*.98);S.infl*=1.15}],
+    ['Laisser faire','+40 % d’inflation : l’économie s’emballe.',()=>{S.infl*=1.4}]]},
+  {t:'Invasion de bots',d:'Des milliers de personnages automatiques farment les zones de leveling et revendent l’or.',o:[
+    ['Vague de bannissements','−3 % d’abonnés : beaucoup de bots payaient leur abonnement.',()=>{S.players=Math.round(S.players*.97)}],
+    ['Captcha à la connexion','Les vrais joueurs râlent : −4 de satisfaction.',()=>{S.sat-=4}],
+    ['Ignorer','Zones envahies et prix en hausse : −3 de satisfaction et +20 % d’inflation.',()=>{S.sat-=3;S.infl*=1.2}]]},
+  {t:'Un MMO concurrent sort',d:'Les Chroniques d’Aldaria ouvrent leurs serveurs cette semaine, avec une grosse campagne de pub.',o:[
+    ['Week-end double expérience','Fraîcheur +10, mais l’or coule à flots : +10 % d’inflation.',()=>{S.fresh=cl(S.fresh+10,0,100);S.infl*=1.1}],
+    ['Un mois offert aux anciens joueurs','+3 % d’abonnés, mais l’éditeur reprend un développeur pour compenser.',()=>{S.players=Math.round(S.players*1.03);S.team=Math.max(6,S.team-1)}],
+    ['Ne rien faire','5 % des abonnés partent essayer le concurrent.',()=>{S.players=Math.round(S.players*.95)}]]},
+  {t:'Panne des serveurs',d:'Douze heures de panne un samedi soir. Les forums sont en feu.',o:[
+    ['Compenser : 3 jours offerts','−1 de satisfaction, mais l’éditeur retire un développeur pour payer.',()=>{S.sat-=1;S.team=Math.max(6,S.team-1)}],
+    ['Correctif en urgence','−2 de satisfaction et +4 bugs : le correctif est bâclé.',()=>{S.sat-=2;S.bugs+=4}],
+    ['Excuses publiques','−6 de satisfaction.',()=>{S.sat-=6}]]},
+  {t:'Exploit sur un boss de raid',d:'Une guilde tue le dernier boss du raid en le coinçant dans un mur. La vidéo fait le tour du jeu.',o:[
+    ['Correctif en urgence','+3 bugs : le correctif en casse d’autres.',()=>{S.bugs+=3}],
+    ['Bannir la guilde','Les hardcore applaudissent, les autres crient à la censure : −3 de satisfaction.',()=>{S.sat-=3}],
+    ['Laisser faire','Les hardcore trouvent ça injuste : leur communauté fond de 20 %.',()=>segMul('hc',.8)]]},
+  {t:'Fuite du prochain contenu',d:'Des images de votre projet en cours circulent sur les réseaux.',need:()=>S.proj.length>0,o:[
+    ['Accélérer la sortie','Le premier projet avance de 25 %, mais +4 bugs.',()=>{const p=S.proj[0];if(p)p.done=Math.min(p.c,p.done+p.c*.25);S.bugs+=4}],
+    ['Démentir','Personne n’y croit : fraîcheur −5.',()=>{S.fresh=cl(S.fresh-5,0,100)}]]},
+  {t:'Les joueurs JcJ réclament un tournoi',d:'Une pétition de 40 000 signatures demande un tournoi officiel avec récompenses.',o:[
+    ['Organiser le tournoi','La communauté JcJ grandit de 20 %, mais l’équipe y passe une semaine : chaque projet recule.',()=>{segMul('pvp',1.2);S.proj.forEach(p=>p.done=Math.max(0,p.done-S.team/2))}],
+    ['Refuser','Les joueurs JcJ boudent : leur communauté fond de 10 %.',()=>segMul('pvp',.9)]]},
+  {t:'Polémique sur la difficulté',d:'Un streamer très suivi traite le jeu de « simulateur de clics pour débutants ».',o:[
+    ['Promettre un mode héroïque','Les hardcore reviennent (+15 %), mais les occasionnels se sentent visés : −3 de satisfaction.',()=>{segMul('hc',1.15);S.sat-=3}],
+    ['Défendre l’accessibilité','Les occasionnels apprécient (+10 %), les hardcore partent (−15 %).',()=>{segMul('cas',1.1);segMul('hc',.85)}]]}];
+function crisisHTML(){const C=CRISES[S.crisis];return`<h3>Crise : ${esc(C.t)}</h3><p>${esc(C.d)}</p><div class="crs">${C.o.map((o,i)=>`<button class="btn" data-act="crisis" data-o="${i}" type="button"><b>${esc(o[0])}</b><small>${esc(o[1])}</small></button>`).join('')}</div>`}
+function showCrisis(){$('#dlgc').innerHTML=`<h2>Il faut décider</h2>${crisisHTML()}`;$('#dlgok').hidden=true;if(!$('#dlg').open)$('#dlg').showModal()}
+
+// Objectifs de l'éditeur : un toutes les 8 semaines. Réussi : +2 développeurs. Raté : −2, et au troisième échec on vous remplace.
+function newGoal(){const w=S.week+8,G=[
+  ()=>({k:'subs',v:Math.round(S.players*1.06/1e4)*1e4}),()=>({k:'sat',v:Math.min(80,Math.max(65,Math.round(S.sat)+5))}),
+  ()=>({k:'seg',g:pick(['cas','hc','pvp']),v:68}),()=>({k:'bugs',v:6}),()=>({k:'bal',v:85}),()=>({k:'raid',v:S.raid.tier+1}),()=>({k:'pvb',v:80})];
+  let g;do g=pick(G)();while(S.goal&&g.k==S.goal.k);g.dl=w;return g}
+const goalTxt=g=>g.k=='subs'?`Atteindre ${fk(g.v)} abonnés`:g.k=='sat'?`Satisfaction à ${g.v} ou plus`:g.k=='seg'?`Satisfaction des joueurs ${SEG.find(x=>x[0]==g.g)[1].toLowerCase()} à ${g.v} ou plus`:g.k=='bugs'?`${g.v} bugs ou moins`:g.k=='bal'?`Équilibre des classes à ${g.v} ou plus`:g.k=='pvb'?`Équilibre JcJ à ${g.v} ou plus`:'Sortir un nouveau raid';
+const goalNow=g=>g.k=='subs'?S.players:g.k=='sat'?S.sat:g.k=='seg'?SC.segs[g.g]:g.k=='bugs'?S.bugs:g.k=='bal'?SC.bal:g.k=='pvb'?SC.pvb:S.raid.tier;
+const goalOk=g=>g.k=='bugs'?S.bugs<=g.v:goalNow(g)>=g.v;
+const goalShow=g=>g.k=='subs'?fk(goalNow(g)):g.k=='raid'?(S.raid.tier>=g.v?'sorti':'pas encore'):Math.round(goalNow(g));
+function checkGoal(){if(!S.goal){S.goal=newGoal();return null}const g=S.goal;let r=null;
+  if(goalOk(g)){S.team=Math.min(16,S.team+2);r=['ok',`Objectif atteint : ${goalTxt(g)}. L’éditeur vous donne 2 développeurs de plus (${S.team}).`];S.goal=newGoal()}
+  else if(S.week>=g.dl){S.team=Math.max(6,S.team-2);S.fails=(S.fails||0)+1;r=['bad',`Objectif raté : ${goalTxt(g)}. L’éditeur vous retire 2 développeurs (${S.team}). Échec ${S.fails} sur 3.`];S.goal=newGoal()}
+  return r}
+
 function forum(R,X2,nerfed){
   const X=Object.values(R),P=[],cs=S.classes;
   const add=(t,b,v,c)=>{const pc=c||pick(cs);P.push({u:pick(NAMES),col:pc.col,t,b:b+` — ${pc.n}`,v:Math.round(v*rnd(.7,1.3))})};
   const SN=s=>`${s.c.n} ${s.c.tr[s.ti].n}`;
+  MS.filter(s=>!s.norace&&s.pvr>1.25).forEach(s=>add(`${SN(s)} intouchable en JcJ`,`On ne gagne pas un duel contre elle, ${Math.round(s.pvr*100)} % de la puissance des autres ${ROLE[s.role].toLowerCase()}.`,600*s.pvr,s.c));
+  MS.filter(s=>!s.norace&&s.pvr<.75&&s.share>.01).forEach(s=>add(`${SN(s)} inutile en JcJ`,'Je sers de punching-ball en arène. On peut avoir un peu d’amour ?',450,s.c));
+  (S.disc||[]).forEach(([c,ti,p])=>add(`Nouvelle rotation pour ${c.n} ${c.tr[ti].n}`,`Les theorycrafters ont trouvé mieux : +${p} % de dégâts. Tout le monde va s’y mettre.`,750,c));
+  {const av=X2.rates.reduce((a,r)=>a+r,0)/X2.rates.length;if(X2.raidH<55&&av>55)add('Les hardcore s’ennuient','Raid nettoyé en une soirée. On veut du vrai défi, pas du contenu pour touristes.',560);if(X2.raidC<55&&av<40)add('Raid réservé à l’élite','Ma guilde du dimanche ne passe pas le premier boss. Pensez aux gens qui ont une vie.',560)}
   (S.rushed||[]).forEach(n=>add(`${n} sorti beaucoup trop tôt`,'Rien n’est fini, ça bugge de partout. Vous testez vos contenus avant de les sortir ?',650));
   MS.filter(s=>s.ratio>1.12).forEach(s=>add(`${SN(s)} complètement abusé`,`${Math.round(s.share/RSH[s.role]*100)} % des ${ROLE[s.role].toLowerCase()} en raid jouent ${SN(s)}. Équilibrez svp.`,900*s.ratio,s.c));
   MS.filter(s=>s.ratio<.88).forEach(s=>add(`${SN(s)} injouable`,`Personne ne veut de cette spé en raid, on est ${Math.round((1-s.ratio)*100)} % en dessous des autres ${ROLE[s.role].toLowerCase()}.`,700,s.c));
@@ -1123,9 +1202,9 @@ function forum(R,X2,nerfed){
 // Un seul bilan à la fin, qui cumule le contenu sorti et les événements de toute la période.
 let MW=null;
 function deployN(n){if(n<=1)return deploy();MW={n,i:0,s0:S.sat,p0:S.players,o0:S.hist[S.hist.length-1].o??online(),notes:null,rel:[],ev:[],w0:S.week};
-  for(;MW.i<n&&!S.end;MW.i++)deploy();MW=null}
+  for(;MW.i<n&&!S.end&&S.crisis==null;MW.i++)deploy();MW=null}
 function deploy(){
-  if(S.end)return;
+  if(S.end)return;if(S.crisis!=null){showCrisis();return}
   const notes=diff(),old=M;let ang=0,joy=0;const nerfed=[];
   // Nerf ou buff ressenti : spé par spé (pas la spé la plus jouée, qui peut changer d'une semaine à l'autre),
   // et seulement pour une classe que le patch a modifiée, directement ou via les races.
@@ -1138,7 +1217,10 @@ function deploy(){
   S.dec=(S.dec||0)*.6;const ru=S.proj.filter(p=>p.rush);S.proj=S.proj.filter(p=>!p.rush);ru.forEach(p=>rel.push(release(p)));
   S.classes.forEach(c=>c.hype=1+(c.hype-1)*.7);
   const ev=Math.random()<.25?pick(EV)():null;
-  S.fresh=cl(S.fresh-(2.5+S.sys.loot*.12),0,100);
+  S.fresh=cl(S.fresh-(1.5+S.sys.loot*.08),0,100);
+  // Les joueurs découvrent de meilleures rotations, surtout sur les spés les plus jouées.
+  S.disc=[];if(Math.random()<.4&&MS.length){let r=Math.random()*MS.reduce((a,x)=>a+Math.sqrt(x.share),0);const q=MS.find(x=>(r-=Math.sqrt(x.share))<=0)||MS[0],k=q.c.id+':'+q.ti,o=S.mast[k]||1,n=Math.min(1.4,o*rnd(1.06,1.14));
+    if(n>o+.01){S.mast[k]=n;S.disc.push([q.c,q.ti,Math.round((n/o-1)*100)])}}
   S.infl=cl(S.infl*(1+((S.sys.gold-(S.sys.repair*.06+S.sys.tax*.35))/S.sys.gold)*.04),.6,3);
   S.raid.age++;S.bugs+=.4;
   M=meta();SC=scores(M);
@@ -1146,24 +1228,31 @@ function deploy(){
   S.sat=cl(S.sat*.55+SC.tgt*.45,0,100);
   S.players=Math.round(S.players*(1+cl((S.sat-60)/500,-.06,.05)+rnd(-.004,.004)));
   S.posts=forum(M,SC,nerfed);S.rushed=[];
+  // Les communautés mécontentes fondent au profit des autres.
+  {const av=SEG.reduce((a,[g])=>a+S.seg[g]*SC.segs[g],0);SEG.forEach(([g])=>S.seg[g]=cl(S.seg[g]*(1+(SC.segs[g]-av)/250),.05,.85));const t=S.seg.cas+S.seg.hc+S.seg.pvp;SEG.forEach(([g])=>S.seg[g]/=t)}
   const on=online();
   S.week++;S.hist.push({w:S.week,p:S.players,s:Math.round(S.sat),o:on});
   snap();populate();save();
-  const fin=S.week>52||S.players<150000;if(fin)S.end=true;
+  const gr=checkGoal();if(gr&&MW)(MW.goals=MW.goals||[]).push(gr);
+  if(S.crisis==null&&S.week>4&&Math.random()<.14){const L=CRISES.map((c,i)=>i).filter(i=>!CRISES[i].need||CRISES[i].need());S.crisis=pick(L)}
+  const fired=(S.fails||0)>=3,fin=S.week>52||S.players<150000||fired;if(fin){S.end=true;S.crisis=null}
   let NW=1,ntes=notes,rls=rel,evs=ev?[ev]:[],P0=p0,S0=s0,O0=o0;
   if(MW){if(MW.i==0)MW.notes=notes;MW.rel.push(...rel.map(r=>`Semaine ${S.week-1} · ${r}`));if(ev)MW.ev.push(`Semaine ${S.week-1} · ${ev}`);
     if(MW.i<MW.n-1&&!fin)return;NW=MW.i+1;ntes=MW.notes;rls=MW.rel;evs=MW.ev;P0=MW.p0;S0=MW.s0;O0=MW.o0}
   const dP=S.players-P0,dS=S.sat-S0,dO=on-O0;
-  $('#dlgc').innerHTML=`<h2>${fin?(S.players<150000?'Le jeu ferme ses portes':'Fin de la première année'):NW>1?`${NW} semaines passées`:'Patch déployé'}</h2><p class="mu">${NW>1?`Semaines ${S.week-NW} à ${S.week-1} terminées.`:`Semaine ${S.week-1} terminée.`}</p>
+  $('#dlgc').innerHTML=`<h2>${fin?(fired?'L’éditeur vous remplace':S.players<150000?'Le jeu ferme ses portes':'Fin de la première année'):NW>1?`${NW} semaines passées`:'Patch déployé'}</h2><p class="mu">${NW>1?`Semaines ${S.week-NW} à ${S.week-1} terminées.`:`Semaine ${S.week-1} terminée.`}</p>
    <div class="res"><div class="st"><span>Abonnés</span><b>${fk(S.players)}</b><em class="${dP>=0?'up':'dn'}">${dP>=0?'+':''}${fk(dP)}</em></div><div class="st"><span>Connectés</span><b>${fk(on)}</b><em class="${dO>=0?'up':'dn'}">${dO>=0?'+':''}${fk(dO)}</em></div><div class="st"><span>Satisfaction</span><b>${Math.round(S.sat)}</b><em class="${dS>=0?'up':'dn'}">${dS>=0?'+':''}${Math.round(dS)}</em></div></div>
-   ${fin?`<p>${S.players<150000?'Il reste trop peu d’abonnés : les serveurs ferment.':`Score final : <b>${fk(S.players)}</b> abonnés, ${fk(on)} connectés le soir, satisfaction ${Math.round(S.sat)}. Le jeu ${S.players>800000?'a grandi sous votre direction.':'a perdu des abonnés cette année.'}`}</p><button class="btn" data-act="reset2">Nouvelle partie</button>`:''}
+   ${fin?`<p>${fired?'Trois objectifs ratés : un nouveau directeur prend votre place.':S.players<150000?'Il reste trop peu d’abonnés : les serveurs ferment.':`Score final : <b>${fk(S.players)}</b> abonnés, ${fk(on)} connectés le soir, satisfaction ${Math.round(S.sat)}. Le jeu ${S.players>800000?'a grandi sous votre direction.':'a perdu des abonnés cette année.'}`}</p><button class="btn" data-act="reset2">Nouvelle partie</button>`:''}
    <h3>Notes de patch</h3>${ntes.length?`<ul>${ntes.map(n=>`<li><span style="color:${n.c}">●</span> ${esc(n.t)}</li>`).join('')}</ul>`:'<p class="mu">Aucun changement d’équilibrage.</p>'}
    ${rls.length?`<h3>Contenu sorti</h3><ul>${rls.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}
    ${evs.length?`<h3>Événement${evs.length>1?'s':''}</h3>${evs.map(e=>`<div class="note warn">${esc(e)}</div>`).join('')}`:''}
    ${S.anger>2?`<div class="note bad">Les joueurs des classes affaiblies sont en colère (−${Math.round(S.anger)} de satisfaction).</div>`:''}
    ${S.dec>2?`<div class="note bad">Les joueurs sont déçus par le contenu sorti trop tôt (−${Math.round(S.dec)} de satisfaction).</div>`:''}
-   <h3>Sur les forums</h3><p class="mu" style="margin:0">${esc(S.posts[0].t)} · ${nf.format(S.posts[0].v)} votes</p>`;
-  $('#dlgok').hidden=false;$('#dlgok').textContent='Continuer';$('#dlg').showModal();render();refresh()}
+   ${(MW?.goals||(gr?[gr]:[])).map(([k,t])=>`<div class="note ${k}">${esc(t)}</div>`).join('')}
+   ${S.disc?.length?`<div class="note warn">Les joueurs ont trouvé une meilleure rotation pour ${esc(S.disc[0][0].n)} ${esc(S.disc[0][0].tr[S.disc[0][1]].n)} : +${S.disc[0][2]} % de dégâts.</div>`:''}
+   <h3>Sur les forums</h3><p class="mu" style="margin:0">${esc(S.posts[0].t)} · ${nf.format(S.posts[0].v)} votes</p>
+   ${S.crisis!=null?crisisHTML():''}`;
+  $('#dlgok').hidden=S.crisis!=null;$('#dlgok').textContent='Continuer';$('#dlg').showModal();render();refresh()}
 
 // Écran de choix du mode : le bac à sable est jouable, le mode histoire arrive plus tard.
 function chooseMode(first){
@@ -1183,7 +1272,7 @@ function start(d){
   const oldDraft=c=>{c.tr.forEach(t=>{t.role=t.role||c.role||'dps';t.hp=t.hp||0;t.ar=t.ar||0});if(c.role=='heal')c.sp.forEach(s=>{if(s.k=='d')s.k='h';if(s.k=='o')s.k='r'});if(c.role=='tank'){c.tr.forEach(t=>t.ar=c.armor);c.armor=0}delete c.role};
   if(!S.classes[0].tr||!S.classes[0].tr[0].role){const all=[...classes0(),...RESERVE()];S.classes=S.classes.map(c=>{const n=all.find(x=>x.id==c.id);if(!n){if(c.tr)oldDraft(c);return c}n.hype=c.hype||1;return n}).filter(c=>c.tr);S.prev=null}
   (S.drafts||[]).forEach(d=>{if(!d.tr[0].role)oldDraft(d)});
-  if(!S.races){S.races=races0();S.prev=null}if(!S.donj){S.donj=donj0();S.dsel=0;if(S.prev)S.prev.donj=clone(S.donj)}S.donj.forEach(d=>{if(d.lv==null)d.lv=60;if(d.lv2==null)d.lv2=d.lv>=60?60:Math.min(59,d.lv+5)});S.zones.forEach(z=>{if(z.f==null)z.f=2});S.classes.forEach(ensureC);(S.drafts||[]).forEach(ensureC);
+  if(!S.races){S.races=races0();S.prev=null}if(!S.donj){S.donj=donj0();S.dsel=0;if(S.prev)S.prev.donj=clone(S.donj)}S.donj.forEach(d=>{if(d.lv==null)d.lv=60;if(d.lv2==null)d.lv2=d.lv>=60?60:Math.min(59,d.lv+5)});S.zones.forEach(z=>{if(z.f==null)z.f=2});if(!S.seg)S.seg={cas:.6,hc:.25,pvp:.15};if(!S.mast)S.mast={};if(S.fails==null)S.fails=0;S.classes.forEach(ensureC);(S.drafts||[]).forEach(ensureC);
   M=meta();SC=scores(M);if(!S.prev)snap();populate();render();refresh();
   if(RM)drawWorld();else requestAnimationFrame(drawWorld);
   window.claude?.hot?.snapshot?.(()=>({S}));
@@ -1226,6 +1315,8 @@ document.addEventListener('click',e=>{
   if(a=='fight')runFight();
   if(a=='start'){const p=PROJ.find(x=>x.k==t.dataset.k),qa=$('#qa-'+p.k)?.checked,cid=p.k=='classe'?$('#cls-pick')?.value:null,cc=cid&&[...(S.drafts||[]),...RESERVE()].find(c=>c.id==cid);if(p.k=='classe'&&!cc)return;const po=p.k=='zone'||p.k=='donj'?projOpts(p.k):null,pl=po?(p.k=='zone'?'Nouvelle zone':'Nouveau donjon')+(po.n?' : '+po.n:'')+(po.a>=60&&p.k=='donj'?' (niveau 60)':` (niv. ${po.a}–${po.b}${p.k=='zone'&&po.f!=2?', '+FAC[po.f].n:''})`):null;S.proj.push({k:p.k,n:cc?'Nouvelle classe : '+cc.n:pl||p.n,cid,po,f:p.f,c:Math.round(p.c*(qa?1.4:1)),done:0,qa:!!qa});rProd()}
   if(a=='cancel'){S.proj.splice(+t.dataset.i,1);rProd()}
+  if(a=='crisis'){if(S.crisis==null)return;const C=CRISES[S.crisis],o=C.o[+t.dataset.o];o[2]();S.crisis=null;S.sat=cl(S.sat,0,100);save();
+    $('#dlgc').querySelector('.crs').outerHTML=`<div class="note warn">Décision : ${esc(o[0])}. ${esc(o[1])}</div>`;$('#dlgok').hidden=false;M=meta();SC=scores(M);render();refresh();return}
   if(a=='pause'){const p=S.proj[+t.dataset.i];if(p)p.pause=!p.pause;save();rProd()}
   if(a=='rush'){const p=S.proj[+t.dataset.i];if(p)p.rush=!p.rush;save();rProd()}
   if(a=='reset')chooseMode(false);
