@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Hel Game</title>
-<meta name="claude:search" content="Jeu de gestion où l'on dirige le game design d'un MMORPG fantasy original, Royaumes d'Ardent. On équilibre les classes (sorts, talents, mana, vie), l'économie, le butin, le JcJ, les boss de raid et la courbe de leveling, puis on produit du nouveau contenu semaine après semaine. Interface sombre violette avec un monde animé peuplé d'aventuriers et un simulateur de combat de boss. Simulation, tycoon, jeu de management.">
+<meta name="claude:search" content="Jeu de gestion où l'on dirige le game design de son propre MMORPG fantasy, dont on choisit le nom. On équilibre les classes (sorts, talents, mana, vie), l'économie, le butin, le JcJ, les boss de raid et la courbe de leveling, puis on produit du nouveau contenu semaine après semaine. Interface sombre violette avec un monde animé peuplé d'aventuriers et un simulateur de combat de boss. Simulation, tycoon, jeu de management.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -143,7 +143,7 @@ dialog ul{padding-left:18px;margin:6px 0;font-size:14px;max-height:220px;overflo
 </head>
 <body>
 <header class="top">
-  <div class="brand"><h1>My Hel Game</h1><small>Bureau du directeur de jeu · Royaumes d'Ardent</small></div>
+  <div class="brand"><h1>My Hel Game</h1><small>Bureau du directeur de jeu · <button class="lnk" id="mmoname" data-act="mmorename" type="button" title="Renommer ton MMORPG"></button></small></div>
   <div class="stats" id="stats"></div>
   <button class="go" id="deploy" type="button">Déployer le patch</button>
 </header>
@@ -168,6 +168,11 @@ const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const nf=new Intl.NumberFormat('fr-FR');
 const fk=n=>Math.abs(n)>=1e6?(n/1e6).toFixed(2).replace('.',',')+' M':Math.abs(n)>=1e4?Math.round(n/1e3)+' k':nf.format(Math.round(n));
 const fv=v=>Math.abs(v)>=1e5?fk(v):(Math.round(v*100)/100).toLocaleString('fr-FR');
+// Le nom du MMORPG dirigé : choisi au début de la partie, modifiable en cliquant dessus dans l'en-tête.
+const MMO_IDEAS=['Royaumes d’Ardent','Chroniques de Cendrelune','L’Ère des Braises','Terres d’Éther','Les Couronnes Brisées','L’Âge des Runes','Lames d’Aurore','Le Dernier Bastion','Échos de Valombre','Héritiers du Néant','Sentiers d’Obsidienne','La Forge des Mondes'];
+const randName=(not)=>{const l=MMO_IDEAS.filter(x=>x!==not);return l[Math.floor(Math.random()*l.length)]};
+function showName(){const b=document.getElementById('mmoname');if(b)b.textContent=(S&&S.mmo||'Sans nom')+' ✎';document.title=(S&&S.mmo?S.mmo+' · ':'')+'My Hel Game'}
+function renameMMO(){$('#dlgc').innerHTML=`<h2>Renommer ton MMORPG</h2><p class="mu">Le nom s’affiche dans l’en-tête et sur les forums.</p><label class="fl"><span>Nom du MMORPG</span><div class="row"><input type="text" id="mmo-in" maxlength="40" value="${esc(S.mmo||'')}" style="flex:1"><button class="btn" data-act="mmodice" type="button" title="Une autre idée">🎲</button></div></label><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-act="mclose" type="button">Annuler</button><button class="go" data-act="mmosave" type="button">Renommer</button></div>`;$('#dlgok').hidden=true;if(!$('#dlg').open)$('#dlg').showModal();$('#mmo-in').select()}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -583,7 +588,7 @@ function drawWorld(){
 
 /* ---------- UI ---------- */
 function sl(p,l,a,b,st){const v=get(p);return`<label class="sl"><span>${l}</span><input type="range" id="i-${p.replace(/\./g,'-')}" data-p="${p}" min="${a}" max="${b}" step="${st}" value="${v}"><output>${fv(v)}</output></label>`}
-function top(){
+function top(){showName();
   const h=S.hist,pv=h.length>1?h[h.length-2]:null,dp=pv?S.players-pv.p:0,on=online(),dO=pv&&pv.o!=null?on-pv.o:0,em=d=>d?`<em class="${d>0?'up':'dn'}">${d>0?'+':''}${fk(d)}</em>`:'';
   $('#stats').innerHTML=[['Semaine',S.week+' / 52'],['Abonnés',fk(S.players)+em(dp)],['Connectés',fk(on)+em(dO)],['Satisfaction',Math.round(S.sat)+`<em class="${SC.tgt>=S.sat?'up':'dn'}">→ ${Math.round(SC.tgt)}</em>`],['Bugs',Math.round(S.bugs)],['Mode',S.mode=='story'?'Histoire':'Bac à sable']].map(([a,b])=>`<div class="st"><span>${a}</span><b>${b}</b></div>`).join('');
   $('#deploy').textContent=`Déployer le patch 1.${S.raid.tier-1}.${S.week}`}
@@ -887,7 +892,7 @@ function raceAct(a,t){
   if(a=='rpdel')r.pa.splice(+t.dataset.k,1);
   refresh();rRaces();save()}
 function rForum(){
-  $('#main').innerHTML=`<h2>Forums officiels</h2><p class="mu">Ce que disent les joueurs après le dernier patch, trié par votes.</p>`+S.posts.map(p=>`<div class="post"><div class="av" style="background:${p.col}">${esc(p.u[0])}</div><div><h4>${esc(p.t)}</h4><p>${esc(p.b)}</p><div class="meta">${esc(p.u)}${p.v?` · ${nf.format(p.v)} votes`:''}</div></div></div>`).join('')}
+  $('#main').innerHTML=`<h2>Forums officiels de ${esc(S.mmo||'ton MMORPG')}</h2><p class="mu">Ce que disent les joueurs après le dernier patch, trié par votes.</p>`+S.posts.map(p=>`<div class="post"><div class="av" style="background:${p.col}">${esc(p.u[0])}</div><div><h4>${esc(p.t)}</h4><p>${esc(p.b)}</p><div class="meta">${esc(p.u)}${p.v?` · ${nf.format(p.v)} votes`:''}</div></div></div>`).join('')}
 
 const R_={classes:rClasses,sys:rSys,lvl:rLvl,raid:rRaid,prod:rProd,forge:rForge,races:rRaces,forum:rForum},O_={classes:oClasses,sys:oSys,lvl:oLvl,raid:oRaid,prod:oProd,forge:oForge,races:oRaces};
 function render(){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==S.tab));R_[S.tab]()}
@@ -1003,17 +1008,18 @@ function deploy(){
 
 // Écran de choix du mode : le bac à sable est jouable, le mode histoire arrive plus tard.
 function chooseMode(first){
-  $('#dlgc').innerHTML=`<h2>${first?'Bienvenue, directeur':'Nouvelle partie'}</h2><p class="mu">Choisissez un mode de jeu.${first?'':' La partie en cours sera effacée.'}</p>
+  $('#dlgc').innerHTML=`<h2>${first?'Bienvenue, directeur':'Nouvelle partie'}</h2><p class="mu">Donnez un nom à votre MMORPG, puis choisissez un mode de jeu.${first?'':' La partie en cours sera effacée.'}</p>
+   <label class="fl" style="margin-top:10px"><span>Nom de ton MMORPG</span><div class="row"><input type="text" id="mmo-in" maxlength="40" value="${esc(first&&S.mmo||randName(S&&S.mmo))}" style="flex:1"><button class="btn" data-act="mmodice" type="button" title="Une autre idée">🎲</button></div></label>
    <div class="modes"><button class="mode" data-act="mode" data-m="sandbox" type="button"><b>Bac à sable</b><span>Vous dirigez le MMORPG librement pendant un an : 8 classes au lancement, des classes toutes faites et l’atelier pour en créer d’autres, races et factions à équilibrer.</span></button>
    <button class="mode" type="button" disabled><b>Histoire</b><span>Une campagne avec des objectifs et des événements scénarisés. Bientôt disponible.</span></button></div>`;
   $('#dlgok').hidden=!first;$('#dlgok').textContent=first?'Plus tard':'Continuer';if(!first)$('#dlgc').insertAdjacentHTML('beforeend','<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="mclose" type="button">Annuler</button></div>');
   if(!$('#dlg').open)$('#dlg').showModal()}
-function newRun(m){S=newGame(m);M=meta();SC=scores(M);snap();populate();save();render();refresh()}
+function newRun(m,nm){S=newGame(m);S.mmo=nm||randName();M=meta();SC=scores(M);snap();populate();save();render();refresh()}
 function save(){try{localStorage.setItem('mmo-dir-v1',JSON.stringify(S))}catch(e){}}
 function start(d){
   let s=d&&d.S;
   if(!s){try{s=JSON.parse(localStorage.getItem('mmo-dir-v1'))}catch(e){}}
-  const fresh=!(s&&s.classes);S=fresh?newGame('sandbox'):s;if(!S.mode)S.mode='sandbox';
+  const fresh=!(s&&s.classes);S=fresh?newGame('sandbox'):s;if(!S.mode)S.mode='sandbox';if(!S.mmo)S.mmo=fresh?randName():'Royaumes d’Ardent';
   // Anciennes sauvegardes : talents sans arbres, ou rôle porté par la classe au lieu de la spé.
   const oldDraft=c=>{c.tr.forEach(t=>{t.role=t.role||c.role||'dps';t.hp=t.hp||0;t.ar=t.ar||0});if(c.role=='heal')c.sp.forEach(s=>{if(s.k=='d')s.k='h';if(s.k=='o')s.k='r'});if(c.role=='tank'){c.tr.forEach(t=>t.ar=c.armor);c.armor=0}delete c.role};
   if(!S.classes[0].tr||!S.classes[0].tr[0].role){const all=[...classes0(),...RESERVE()];S.classes=S.classes.map(c=>{const n=all.find(x=>x.id==c.id);if(!n){if(c.tr)oldDraft(c);return c}n.hype=c.hype||1;return n}).filter(c=>c.tr);S.prev=null}
@@ -1061,7 +1067,10 @@ document.addEventListener('click',e=>{
   if(a=='cancel'){S.proj.splice(+t.dataset.i,1);rProd()}
   if(a=='reset')chooseMode(false);
   if(a=='reset2')chooseMode(false);
-  if(a=='mode'){$('#dlg').close();newRun(t.dataset.m);return}
+  if(a=='mode'){const nm=($('#mmo-in')?.value||'').trim();$('#dlg').close();newRun(t.dataset.m,nm);return}
+  if(a=='mmodice'){const i=$('#mmo-in');if(i)i.value=randName(i.value);return}
+  if(a=='mmorename'){renameMMO();return}
+  if(a=='mmosave'){const nm=($('#mmo-in')?.value||'').trim();if(nm){S.mmo=nm;showName();if(S.tab=='forum')render()}$('#dlg').close()}
   if(a=='mclose'){$('#dlg').close();return}
   save()});
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('wbox')&&S)S.wopen=e.target.open},true);
