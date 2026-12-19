@@ -15,4 +15,5 @@
 - Les donjons comptent dans la satisfaction des joueurs. Un donjon trop dur, trop facile ou interminable fait réagir les forums.
 - Tes réglages de donjons apparaissent dans les notes de patch.
 - L'onglet Leveling & quêtes montre les donjons de leveling, et les niveaux qu'ils sont seuls à couvrir (en doré).
+- La foule d'aventuriers en haut de l'écran est plus calme : au lieu de défiler sans arrêt, chacun reste sur place et fait de temps en temps quelques pas. Fini le tournis.
 - Ta partie en cours est conservée : elle reçoit les deux donjons de départ.
