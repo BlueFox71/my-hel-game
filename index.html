@@ -424,7 +424,7 @@ function donj0(){return[
     {n:'Le Gardien des marées',col:'#5ce1e6',shape:0,hp:3.4e5,dmg:400,enr:240,hit:2400},
     {n:'Néréa, Voix des abysses',col:'#ff8fd1',shape:2,hp:5.2e5,dmg:560,enr:270,hit:3600}]}]}
 function newDonj(t,o={}){const miss=djLevels().iss.find(i=>i[0]=='br'),lv=o.a??(miss?Math.round((miss[1]+miss[2]-5)/2):60),lv2=lv>=60?60:o.b??lv+5,k=lv>=60?1.3**(t-1):PW(lv),used=new Set(S.donj.map(d=>d.n)),sh=[...DBN].sort(()=>Math.random()-.5).slice(0,3);
-  return{n:o.n||DN.find(n=>!used.has(n))||'Donjon oublié '+(S.donj.length+1),lv,lv2,packs:Math.round(rnd(9,24)),b:sh.map(([n,col],i)=>({n,col,shape:i,hp:Math.round((2.2e5+i*.7e5)*k*rnd(.75,1.3)/1e3)*1e3,dmg:Math.max(10,Math.round((330+i*50)*k*rnd(.8,1.2))),enr:Math.round(rnd(22,28))*10,hit:Math.round((1800+i*400)*k*rnd(.8,1.3)/100)*100}))}}
+  return{n:freeName(o.n||DN.find(n=>!used.has(n))||'Donjon oublié',S.donj),lv,lv2,packs:Math.round(rnd(9,24)),b:sh.map(([n,col],i)=>({n,col,shape:i,hp:Math.round((2.2e5+i*.7e5)*k*rnd(.75,1.3)/1e3)*1e3,dmg:Math.max(10,Math.round((330+i*50)*k*rnd(.8,1.2))),enr:Math.round(rnd(22,28))*10,hit:Math.round((1800+i*400)*k*rnd(.8,1.3)/100)*100}))}}
 const ZN=["Landes de Brisecœur","Marais de Gris-Saule","Côte des Naufrageurs","Steppes d'Orvane","Hauts de Cendreciel","Jungle de Tsal'Kor"];
 const PROJ=[
   {k:'zone',n:'Nouvelle zone',c:40,f:16,d:'Une zone de quêtes : choisis son nom, sa tranche de niveaux et la faction qui y a accès.'},
@@ -470,13 +470,13 @@ function calc(c,al,ti,rc){
   const f=rot.filter(s=>s.e<=G).sort((a,b)=>b.dd-a.dd)[0];
   if(f){tot+=g*f.dd;cost+=g*f.c*cm;casts[f.j]=g}
   const pool=c.mana*(1+2*(rs.int||0)/100)+c.regen*(1+m.regen/100)*T,r=Math.min(1,pool/Math.max(1,cost));
-  const hp=c.hp*(1+(m.hp+(t.hp||0))/100);let cc=1,def=1,mob=0;
+  const hp=c.hp*(1+(m.hp+(t.hp||0))/100);let cc=1,def=1,mob=0;const ccp=[];
   K.forEach(s=>{const cd=Math.max(1,s.cd*cdm);
-    if(s.k=='c')cc*=1-Math.min(1,s.d*(1+m.cc/100)/cd);
+    if(s.k=='c'){const v=Math.min(1,s.d*(1+m.cc/100)/cd);cc*=1-v;ccp.push({n:s.n,v,j:s.j})}
     if(s.k=='p')def*=1-Math.min(.9,s.d/100*(1+m.def/100))*Math.min(1,s.u/cd);
     if(s.k=='m')mob+=s.d/(cd*(1-cl(m.mob,0,70)/100))*60});
   cc=1-cc;def=1-def;const php=hp/(1-.5*def),dmgRot=role=='heal'?[]:rot;
-  return{role,out:OUTK*tot*dm/T*(.35+.65*r),hp,php,ehp:php*(1+(c.armor+(t.ar||0)+m.armor)/100),mr:r,dm,oom:r<1?pool/(cost/T):0,cc,def,mob,casts,has,
+  return{role,out:OUTK*tot*dm/T*(.35+.65*r),hp,php,ehp:php*(1+(c.armor+(t.ar||0)+m.armor)/100),mr:r,dm,oom:r<1?pool/(cost/T):0,cc,ccp,ccm:m.cc,def,mob,casts,has,
     burst:.75*Math.max(0,...dmgRot.map(s=>s.dd))*dm,bn:(dmgRot.reduce((a,s)=>!a||s.dd>a.dd?s:a,null)||{n:''}).n}}
 const OUTK=.58;
 const val=st=>(st.role=='tank'?st.out+st.ehp*.06:st.out+st.php*.004)*(1+.02*st.cc+.02*Math.min(1,st.mob/300)+.05*st.def);
@@ -829,10 +829,12 @@ function rProd(){
   <div class="card"><h2>Production</h2><p class="mu">L’équipe de ${S.team} développeurs produit ${S.team} points par semaine, dépensés dans l’ordre de la file. La QA coûte 40 % de plus mais divise les bugs.</p>
   <h3>File de production</h3>${S.proj.length?S.proj.map((p,i)=>`<div class="q"><div><b>${esc(p.n)}</b>${p.qa?' · avec QA':''}<div class="pick" style="margin-top:4px"><i style="width:${p.done/p.c*100}%"></i></div><small class="mu">${p.done} / ${p.c} pts · ~${Math.ceil((p.c-p.done)/S.team)} sem.</small></div><button class="btn" data-act="cancel" data-i="${i}">Annuler</button></div>`).join(''):'<p class="mu">Rien en production. Le contenu perd de sa fraîcheur chaque semaine.</p>'}
   <h3>Lancer un projet</h3><div class="g3">${PROJ.map(p=>`<div class="tal proj"><b>${p.n}</b><small>${p.d}</small><small>${p.c} pts${p.f?` · fraîcheur +${p.f}`:''}</small>${p.k=='zone'||p.k=='donj'?projForm(p.k):''}${p.k=='classe'?(av.length?`<select id="cls-pick" aria-label="Classe à sortir">${av.map(c=>`<option value="${c.id}">${esc(c.n)}${c.custom?' (Atelier)':''}</option>`).join('')}</select>`:'<small class="dn">Aucune classe prête : créez-en une dans l’Atelier de classes.</small>'):''}<label><input type="checkbox" id="qa-${p.k}" ${p.k=='fix'?'disabled':''}> Avec QA</label><button class="btn" data-act="start" data-k="${p.k}" ${p.k=='classe'&&!av.length?'disabled':''}>Ajouter</button></div>`).join('')}</div></div></div>`;oProd()}
+// Un nom déjà pris reçoit un numéro : deux donjons ou deux zones ne portent jamais le même nom.
+const freeName=(n,L)=>{if(!L.some(x=>x.n==n))return n;let i=2;while(L.some(x=>x.n==n+' '+i))i++;return n+' '+i};
 // Formulaire des projets de zone et de donjon : nom, tranche de niveaux, faction pour une zone.
 function projForm(k){const Z=k=='zone',g=gaps(0)[0]||gaps(1)[0],miss=djLevels().iss.find(i=>i[0]=='br'),
     a=Z?(g?Math.max(1,g[0]-1):50):(miss?Math.round((miss[1]+miss[2]-5)/2):60),b=Z?(g?Math.min(60,g[1]+1):60):(a>=60?60:a+5),
-    n=Z?(ZN.find(n=>!S.zones.some(x=>x.n==n))||'Terres oubliées'):(DN.find(n=>!S.donj.some(x=>x.n==n))||'Donjon oublié');
+    q=new Set(S.proj.map(p=>p.po?.n)),n=Z?(ZN.find(n=>!q.has(n)&&!S.zones.some(x=>x.n==n))||'Terres oubliées'):(DN.find(n=>!q.has(n)&&!S.donj.some(x=>x.n==n))||'Donjon oublié');
   return`<input type="text" id="pn-${k}" maxlength="40" value="${esc(n)}" aria-label="Nom"><div class="row" style="gap:6px;align-items:center"><small class="mu">Niveaux</small><input type="number" id="pa-${k}" min="${Z?1:10}" max="60" value="${a}" style="width:64px" aria-label="Niveau minimum"><small class="mu">à</small><input type="number" id="pb-${k}" min="${Z?1:10}" max="60" value="${b}" style="width:64px" aria-label="Niveau maximum"></div>${Z?`<select id="pf-zone" aria-label="Faction"><option value="2">Les deux factions</option>${FAC.map((x,f)=>`<option value="${f}">${esc(x.n)} seulement</option>`).join('')}</select>`:'<small class="mu">Niveau 60 = donjon de fin de jeu.</small>'}`}
 function projOpts(k){const Z=k=='zone',lo=Z?1:10,v=id=>+($('#'+id+'-'+k)?.value),a=cl(Math.round(v('pa'))||lo,lo,60),b=cl(Math.round(v('pb'))||a,a,60),
     n=($('#pn-'+k)?.value||'').trim().slice(0,40),f=Z?+($('#pf-zone')?.value??2):2;
@@ -913,7 +915,7 @@ function fcheck(c,a){const w=[];
   const tot=c.tr.reduce((s,t)=>s+t.t.reduce((a,o)=>a+o.r,0),0);if(tot<51)w.push(['warn',`Seulement ${tot} rangs de talents au total : les joueurs auront des points en trop (51 à dépenser).`]);
   const ks=new Set(c.sp.map(s=>s.k));[['c','contrôle'],['m','mobilité'],['p','défensif'],['f','utilitaire & fun']].forEach(([k,l])=>{if(!ks.has(k))w.push(['warn',`Aucun sort de ${l}, contrairement aux autres classes.`])});
   c.sp.forEach((s,j)=>{if(s.tl||!ROT.includes(s.k))return;const users=a.specs.filter(q=>knows(s,q.ti)&&RK[q.role].includes(s.k));if(!users.length)w.push(['warn',`« ${s.n} » : aucune spé ne peut s’en servir (une spé de soins ne lance que des soins, les autres que des dégâts).`]);else if(!users.some(q=>q.st.casts[j]>0))w.push(['warn',`« ${s.n} » n’est jamais lancé : trop faible face aux autres sorts.`])});
-  a.specs.forEach(s=>{const r=specRatio(s.st).r;if(r>1.12||r<.88)w.push(['warn',`Spé ${c.tr[s.ti].n} : ${Math.round(r*100)} % de la puissance moyenne des ${ROLE[s.role].toLowerCase()}.`]);if(s.st.cc>.55)w.push(['bad',`Spé ${c.tr[s.ti].n} : trop de contrôle (${Math.round(s.st.cc*100)} % du temps en JcJ).`])});
+  a.specs.forEach(s=>{const r=specRatio(s.st).r;if(r>1.12||r<.88)w.push(['warn',`Spé ${c.tr[s.ti].n} : ${Math.round(r*100)} % de la puissance moyenne des ${ROLE[s.role].toLowerCase()}.`]);if(s.st.cc>.55)w.push(['bad',`Spé ${c.tr[s.ti].n} : trop de contrôle (${Math.round(s.st.cc*100)} % du temps en JcJ). ${ccWhy(c,s.st)}`])});
   return w}
 function oForge(){
   const c=draft();if(!c||!$('#fprev'))return;const a=analyzeC(c);
@@ -925,6 +927,10 @@ function oForge(){
   c.sp.forEach((s,j)=>{const e=$('#fs-'+j);if(!e)return;if(!ROT.includes(s.k)){e.textContent='';return}const users=a.specs.filter(q=>knows(s,q.ti)&&RK[q.role].includes(s.k));e.textContent=users.length?users.map(q=>`${c.tr[q.ti].n} : ${Math.round(q.st.casts[j]||0)}`).join(' · ')+' lancers / 2 min':'Aucune spé ne peut s’en servir';e.className=(e.closest('.srow')?'sst ':'')+(users.some(q=>q.st.casts[j]>0)?'':'dn')});
   c.tr.forEach((t,ti)=>{const e=$('#fts-'+ti);if(e)e.textContent=`${t.t.reduce((s,o)=>s+o.r,0)} rangs · build ${a.specs[ti].pts.join('/')}`});
   if(S.fT&&$('#tdesc')){const o=c.tr[S.fT[0]].t[S.fT[1]],role=c.tr[S.fT[0]].role;if(o)$('#tdesc').textContent=(o.e=='spell'?'':(o.r>1?'Par rang : ':''))+tDesc(c,o,o.v,role)+(o.r>1&&o.e!='spell'?` · au rang ${o.r} : ${tDesc(c,o,o.v*o.r,role)}`:'')}}
+// D'où vient le contrôle d'une spé : chaque sort (durée ÷ recharge), d'où il vient, et les talents qui allongent les contrôles.
+function ccWhy(c,st){const src=j=>{if(j<0)return' (raciale)';let n='';c.tr.forEach(t=>t.t.forEach(o=>{if(o.e=='spell'&&o.a==j)n=o.n}));return n?` (talent « ${n} »)`:''};
+  const L=(st.ccp||[]).slice().sort((a,b)=>b.v-a.v).map(p=>`${p.n} ${Math.round(p.v*100)} %${src(p.j)}`);
+  return L.length?`Vient de : ${L.join(', ')}${st.ccm?` ; talents de durée des contrôles +${Math.round(st.ccm)} %`:''}. Raccourcis ces contrôles, allonge leur recharge, ou retire les talents qui les apprennent ou les renforcent.`:''}
 function forgeAct(a,t){
   S.drafts=S.drafts||[];const inF=S.tab=='forge',c=inF?draft():S.classes.find(x=>x.id==S.sel),sk=inF?'fT':'selT';
   if(a=='fnew'){const n=blankClass();S.drafts.push(n);S.fsel=n.id;S.ftab='id'}
@@ -1019,7 +1025,7 @@ function newRaid(t){const k=1.3**(t-1),sh=[...BN].sort(()=>Math.random()-.5).sli
 function release(p){
   let b=p.qa?Math.round(rnd(1,3)):Math.round(rnd(4,10)),t=p.n;
   S.fresh=cl(S.fresh+p.f,0,100);
-  if(p.k=='zone'){const o=p.po||{},g=gaps(0)[0]||gaps(1)[0],a=o.a??(g?Math.max(1,g[0]-1):50),z=o.b??(g?Math.min(60,g[1]+1):60),n=o.n||ZN.find(n=>!S.zones.some(x=>x.n==n))||'Terres oubliées',f=o.f??2;S.zones.push({n,a,b:z,f});t=`Nouvelle zone : ${n} (niveaux ${a}–${z}${f!=2?', '+FAC[f].n+' seulement':''})`}
+  if(p.k=='zone'){const o=p.po||{},g=gaps(0)[0]||gaps(1)[0],a=o.a??(g?Math.max(1,g[0]-1):50),z=o.b??(g?Math.min(60,g[1]+1):60),n=freeName(o.n||ZN.find(n=>!S.zones.some(x=>x.n==n))||'Terres oubliées',S.zones),f=o.f??2;S.zones.push({n,a,b:z,f});t=`Nouvelle zone : ${n} (niveaux ${a}–${z}${f!=2?', '+FAC[f].n+' seulement':''})`}
   if(p.k=='donj'){const d=newDonj(S.raid.tier,p.po||{});S.donj.push(d);if(S.donj.length>6){const o=S.donj.shift();t=`Nouveau donjon : ${d.n} (${o.n} quitte la rotation)`}else t=`Nouveau donjon : ${d.n} — trois boss à équilibrer`;S.dsel=S.donj.length-1}
   if(p.k=='raid'){S.raid=newRaid(S.raid.tier+1);t=`Nouveau raid : ${S.raid.n} — trois boss à équilibrer`}
   if(p.k=='classe'){const src=[...(S.drafts||[]),...RESERVE()].find(c=>c.id==p.cid)||RESERVE().find(c=>!S.classes.some(x=>x.id==c.id));

@@ -19,3 +19,8 @@
 - L'onglet Leveling & quêtes affiche la courbe de chaque faction, les zones avec leur tranche et leur faction, les donjons de leveling, et les niveaux qu'ils sont seuls à couvrir (en doré).
 - La foule d'aventuriers en haut de l'écran est plus calme : au lieu de défiler sans arrêt, chacun reste sur place et fait de temps en temps quelques pas. Fini le tournis.
 - Ta partie en cours est conservée : elle reçoit les deux donjons de départ.
+
+### Corrections
+
+- L'alerte « trop de contrôle » explique maintenant d'où vient le contrôle : la part de chaque sort, les sorts appris par un talent, la compétence raciale et les talents qui allongent les contrôles. Avant, retirer un sort pouvait sembler sans effet, car le reste venait de sorts de talents invisibles dans l'alerte.
+- Deux donjons ou deux zones ne peuvent plus porter le même nom quand on en lance plusieurs à la suite.
