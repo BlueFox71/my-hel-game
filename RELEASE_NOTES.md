@@ -2,7 +2,7 @@
 Première version jouable : l'**Alpha** de My Hel Game arrive dans le Grenier.
 
 ### Nouveautés
-- **Tu diriges un MMORPG**, Royaumes d'Ardent, pendant une année de jeu : chaque semaine, tu règles le jeu et tu déploies ton patch.
+- **Tu diriges ton propre MMORPG** pendant une année de jeu : chaque semaine, tu règles le jeu et tu déploies ton patch.
 - **8 classes** à équilibrer, avec trois spés chacune (tank, dégâts ou soins, au choix), leurs sorts et leurs arbres de talents, tout modifiable : ajouter, supprimer, renommer.
 - **Races et factions** : la Couronne d'Ardent contre le Pacte de Cendre, huit races avec leurs passifs et leurs compétences.
 - **Raids** avec un serveur de test pour voir le combat, **leveling** du niveau 1 à 60, **production** de nouveaux contenus.
