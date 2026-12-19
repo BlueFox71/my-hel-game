@@ -19,7 +19,7 @@
 - **Équilibre JcJ** : chaque spé a sa puissance en JcJ, calculée avec les mêmes sorts qu'en raid. Renforcer une spé en raid la renforce aussi en arène.
 - **Objectifs de l'éditeur** : toutes les 8 semaines, un objectif (abonnés, satisfaction d'une communauté, bugs, équilibre…). Réussi : deux développeurs de plus. Raté : deux de moins. Au troisième échec, tu es remplacé.
 - **Crises** : duplication d'or, invasion de bots, MMO concurrent, panne, exploit de boss… Chaque crise propose plusieurs réponses, toutes avec un prix.
-- **Un monde différent à chaque partie en bac à sable** : la puissance de chaque spé est tirée au hasard (la méta change d'ordre d'une partie à l'autre), les races aussi (stats, passifs, compétence raciale, popularité, classes accessibles), raid de départ, nombre de donjons et leurs niveaux, zones de quêtes et leurs trous, réglages de l'économie et du leveling, nombre d'abonnés et taille des communautés sont tirés au hasard.
+- **Un monde différent à chaque partie en bac à sable** : la puissance de chaque spé est tirée au hasard (la méta change d'ordre d'une partie à l'autre), ainsi que les valeurs des sorts et des talents (durées de contrôle, recharges, coûts en mana, défensifs) : trop de contrôle ou mana à sec ne tombent plus toujours sur les mêmes classes ; les races aussi (stats, passifs, compétence raciale, popularité, classes accessibles), raid de départ, nombre de donjons et leurs niveaux, zones de quêtes et leurs trous, réglages de l'économie et du leveling, nombre d'abonnés et taille des communautés sont tirés au hasard.
 
 ### Améliorations
 

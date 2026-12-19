@@ -1272,18 +1272,32 @@ function shuffleWorld(){const r=(a,b,st=1)=>+(Math.round(rnd(a,b)/st)*st).toFixe
   S.classes.forEach(c=>{const ids=S.races.map(q=>q.id);for(let i=r(1,3);i>0;i--){const id=pick(ids);if(c.rc.includes(id)){const L=c.rc.filter(x=>x!=id);if([0,1].every(f=>L.some(x=>S.races.find(q=>q.id==x).f==f)))c.rc=L}else c.rc.push(id)}});
   // Classes : chaque spé reçoit une puissance cible au hasard (de 72 à 132 % de la moyenne de son rôle) et ses sorts
   // sont recalés pour s'en approcher. L'ordre de la méta change donc vraiment d'une partie à l'autre.
-  S.classes.forEach(c=>{c.hp=r(c.hp*.9,c.hp*1.1);c.mana=r(c.mana*.9,c.mana*1.1);c.sp.forEach(x=>{if(x.k=='c')x.cd=Math.max(5,Math.round(x.cd*rnd(.75,1.3)))})});
+  // Valeurs des sorts et des talents : chaque classe a son profil du moment (beaucoup ou peu de contrôle, sorts chers
+  // ou bon marché, défensifs forts ou faibles), pour que les problèmes ne tombent pas toujours sur les mêmes classes.
+  S.classes.forEach(c=>{const fc=rnd(.3,1.25),fm=rnd(.6,1.3),fd=rnd(.5,1.6),j=(a=.8,b=1.25)=>rnd(a,b);
+    c.hp=r(c.hp*.88,c.hp*1.12);c.mana=r(c.mana*.85,c.mana*1.25);c.regen=Math.max(1,Math.round(c.regen*j(.85,1.35)));c.armor=Math.round(c.armor*j(.8,1.25));
+    c.sp.forEach(x=>{
+      if(x.k=='c')x.d=Math.max(1,Math.round(x.d*fc*j()));
+      else if('pm'.includes(x.k)&&x.d)x.d=Math.max(1,Math.round(x.d*fd*j()));
+      else if(x.k=='b'&&x.d)x.d=Math.max(1,Math.round(x.d*j(.6,1.5)));
+      if(x.cd>G)x.cd=Math.max(G+.5,Math.round(x.cd*(x.k=='c'?j(.85,1.3):j(.7,1.4))*2)/2);
+      if(x.c)x.c=Math.max(0,Math.round(x.c*fm*j(.85,1.15)));
+      if(x.u)x.u=Math.max(1,Math.round(x.u*j(.7,1.4)))});
+    c.tr.forEach(t=>t.t.forEach(o=>{if(o.e=='spell'||!o.v)return;o.v=Math.max(1,Math.round(o.v*(o.e=='cc'?fc:o.e=='mana'?1/fm:1)*j(.5,1.6)))}))});
   const T={};S.classes.forEach(c=>T[c.id]=c.tr.map(()=>rnd(.72,1.32)));
+  const avO=hl=>{const L=MS.filter(q=>(q.role=='heal')==hl&&!q.norace);return L.reduce((a,q)=>a+q.st.out,0)/L.length};meta();const b0=[avO(false),avO(true)];
   for(let it=0;it<4;it++){meta();S.classes.forEach(c=>{const sp=MS.filter(q=>q.c.id==c.id);
     c.sp.forEach(x=>{if(x.d<10||!ROT.includes(x.k))return;const us=sp.filter(q=>knows(x,q.ti)&&RK[q.role].includes(x.k));if(!us.length)return;
       const f=Math.exp(us.reduce((a,q)=>a+Math.log(T[c.id][q.ti]/q.ratio)*(q.role=='tank'?1.6:1),0)/us.length);x.d=Math.max(1,Math.round(x.d*cl(f,.6,1.6)))})})}
+  // Recale la moyenne des dégâts et des soins sur le jeu de base : on change qui est fort, pas la vitesse des combats.
+  for(let it=0;it<2;it++){meta();const k=[b0[0]/avO(false),b0[1]/avO(true)];S.classes.forEach(c=>c.sp.forEach(x=>{if(x.d>=10&&ROT.includes(x.k))x.d=Math.max(1,Math.round(x.d*('hr'.includes(x.k)?k[1]:k[0])))}))}
   const bn=[...BN].sort(()=>Math.random()-.5);S.raid.n=pick(RN);S.raid.b.forEach((x,i)=>{x.n=bn[i][0];x.col=bn[i][1];jolt(x,['hp','dmg','hit'],.7);x.enr=r(30,40)*10});
   const pool=[...S.zones.map(z=>z.n),...ZN].sort(()=>Math.random()-.5),Z=[];let a=1;
   while(a<58&&Z.length<8){const b=Math.min(60,a+r(7,14));Z.push({n:pool[Z.length]||'Terres oubliées '+(Z.length+1),a,b,f:Math.random()<.78?2:Math.random()<.5?0:1});a=b+r(-3,5);if(a<1)a=1}
   Z[0].f=2;S.zones=Z;
   S.donj=[];const nd=r(1,4);for(let i=0;i<nd;i++){const hi=Math.random()<.35,lv=hi?60:r(12,52),d=newDonj(1,{a:lv,b:hi?60:lv+r(3,8),n:pick(DN.filter(n=>!S.donj.some(x=>x.n==n)))});d.b.forEach(x=>jolt(x,['hp','dmg','hit'],.6));S.donj.push(d)}
   S.dsel=0;
-  S.sys={xpExp:r(1.6,1.9,.05),qxp:r(100,150,5),mxp:r(6,11),gold:r(4,9),repair:r(12,55),tax:r(2,14),loot:r(7,17),pvp:r(.8,1.3,.05)};
+  S.sys={xpExp:r(1.6,1.9,.05),qxp:r(100,150,5),mxp:r(6,11),gold:r(4,9),repair:r(12,55),tax:r(2,14),loot:r(7,17),pvp:r(.85,1.15,.05)};
   S.players=r(6.5e5,9.5e5,1e4);S.sat=r(56,72);S.bugs=r(3,12);S.fresh=r(45,80);S.team=r(8,12);
   const g={cas:rnd(.45,.7),hc:rnd(.15,.35),pvp:rnd(.08,.25)},t=g.cas+g.hc+g.pvp;SEG.forEach(([k])=>g[k]/=t);S.seg=g;
   S.hist=[{w:1,p:S.players,s:S.sat}];
