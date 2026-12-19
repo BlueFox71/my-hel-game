@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.log
+# Planches d'icônes brutes de ChatGPT (≈120 Mo) : seules les bandes icons/pN.jpg servent au jeu.
+Icone/
+Thumbs.db

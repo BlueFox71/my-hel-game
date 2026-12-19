@@ -1,0 +1,28 @@
+appId: fr.bluefox71.myhelgame
+productName: My Hel Game
+# Pas d'updater dans le jeu : Le Grenier compare le tag de la dernière release à la
+# version installée. Le fournisseur ne sert qu'à `--publish`, qui crée la release.
+publish:
+  provider: github
+  owner: BlueFox71
+  repo: my-hel-game
+  releaseType: release
+directories:
+  buildResources: build
+  output: dist
+files:
+  - index.html
+  - icons/**
+  - fonts/**
+  - electron/**
+  - build/icon.png
+  - package.json
+win:
+  icon: build/icon.png
+  # Le Grenier lance l'asset tel quel : un exécutable autonome, jamais un installeur.
+  target:
+    - target: portable
+      arch: [x64]
+# Le nom porte la version (c'est ce que repère le motif du Grenier), sans espace.
+portable:
+  artifactName: My-Hel-Game-${version}.${ext}

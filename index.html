@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Hel Game</title>
+<meta name="claude:search" content="Jeu de gestion où l'on dirige le game design d'un MMORPG fantasy original, Royaumes d'Ardent. On équilibre les classes (sorts, talents, mana, vie), l'économie, le butin, le JcJ, les boss de raid et la courbe de leveling, puis on produit du nouveau contenu semaine après semaine. Interface sombre violette avec un monde animé peuplé d'aventuriers et un simulateur de combat de boss. Simulation, tycoon, jeu de management.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16122a;--pn:#211b3c;--pn2:#2b2450;--ln:#3d3470;--ink:#f3efff;--mu:#b8aedc;--ac:#5ce1e6;--bad:#ff6b81;--warn:#ffd166}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.05;margin:0}
+h2{font-size:22px;margin-bottom:6px}h3{font-size:16px;margin:18px 0 8px;color:var(--mu)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.mu{color:var(--mu);font-size:14px;margin:0 0 12px}
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px max(16px,3vw);background:#100d20;border-bottom:1px solid var(--ln)}
+.brand{margin-right:auto}.brand h1{font-size:clamp(22px,3vw,32px);font-weight:900;letter-spacing:.5px}.brand small{color:var(--mu);font-size:13px}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.st{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:5px 12px;min-width:96px}
+.st span{display:block;font-size:13px;color:var(--mu)}.st b{font-size:18px;white-space:nowrap}.st em{font-style:normal;font-size:13px;margin-left:4px}
+.up{color:var(--ac)}.dn{color:var(--bad)}
+.go{background:var(--ac);color:#0d1a24;border:0;border-radius:10px;padding:0 20px;min-height:48px;font-weight:700}
+.go:hover{filter:brightness(1.1)}
+#world{display:block;width:100%;height:clamp(170px,26vw,260px)}
+nav{display:flex;gap:4px;padding:0 max(16px,3vw);background:#100d20;overflow-x:auto;border-bottom:1px solid var(--ln)}
+nav button{background:none;border:0;padding:12px 14px;min-height:44px;color:var(--mu);font-weight:600;border-bottom:3px solid transparent;flex:none}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--ac)}
+main{padding:20px max(16px,2vw) 48px}
+.g2{display:grid;grid-template-columns:minmax(340px,1fr) minmax(0,2.2fr);gap:20px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+@media(max-width:860px){.g2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px}
+.sls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 16px}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;font-size:14px;color:var(--mu)}
+.sl input{grid-column:1/-1;width:100%;accent-color:var(--ac);height:28px}
+.sl output{color:var(--ink);font-weight:700}
+.mrow{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:8px;align-items:center;width:100%;background:none;border:1px solid transparent;border-radius:10px;padding:3px 6px;text-align:left}
+.mrow:hover,.mrow[aria-current=true]{background:var(--pn2);border-color:var(--ln)}
+.mrow .nm{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
+.bar{position:relative;height:16px;background:#ffffff10;border-radius:8px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:8px}
+.bar .mid{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff9}
+.mrow small{font-size:13px;color:var(--mu);text-align:right}
+.role{font-size:13px;color:var(--mu);margin:12px 0 4px;font-weight:700}
+.edh{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tag{font-size:13px;background:var(--pn2);border-radius:6px;padding:2px 8px;color:var(--mu)}
+.cst{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.cst div{background:var(--pn2);border-radius:8px;padding:4px 10px;font-size:13px;color:var(--mu)}.cst b{display:block;color:var(--ink);font-size:16px}
+.spell{border-top:1px solid var(--ln);padding:10px 0 4px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
+.tal{background:var(--pn2);border-radius:10px;padding:10px}
+.tn{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:14px}.tn span{color:var(--mu);font-size:13px}
+.pick{height:8px;background:#ffffff12;border-radius:4px;overflow:hidden}.pick i{display:block;height:100%;background:var(--ac)}
+.tal small{font-size:13px;color:var(--mu)}
+.sub{display:flex;flex-wrap:wrap;gap:2px;margin:14px 0 6px;border-bottom:1px solid var(--ln)}
+.sub button{background:none;border:0;padding:8px 12px;min-height:44px;color:var(--mu);font-weight:600;border-bottom:3px solid transparent}
+.sub button[aria-selected=true]{color:var(--ink);border-color:var(--ac)}
+.trees{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.tree{background:#0000002a;border:1px solid var(--ln);border-radius:12px;padding:6px 6px 12px}
+.tree.on{border-color:var(--ac);background:#5ce1e60c}
+.th{display:block;width:100%;background:none;border:0;text-align:left;padding:4px 6px 10px;min-height:44px}
+.th b{font-family:Cinzel,serif;font-size:15px;display:block}.th span{font-size:13px;color:var(--mu)}
+.tg{display:grid;grid-template-columns:repeat(3,44px);grid-auto-rows:44px;gap:10px 14px;justify-content:center}
+.ti{position:relative;width:44px;height:44px;border-radius:9px;border:2px solid var(--ln);background:var(--pn2);font-size:19px;display:grid;place-items:center;padding:0;color:#8b80b8}
+.ti.on{border-color:var(--cc);color:var(--ink);background:color-mix(in srgb,var(--cc) 32%,var(--pn2))}
+.ti.dead{border-style:dashed;border-color:#ff6b81aa}
+.ti.cap{border-radius:50%}
+.ti[aria-current=true]{outline:2px solid #fff;outline-offset:3px}
+.ico{display:block;background-repeat:no-repeat}.ti .ico{position:absolute;inset:0;border-radius:7px}.ti.cap .ico{border-radius:50%}.ti:not(.on) .ico{filter:grayscale(.9) brightness(.55)}
+.sic{cursor:pointer;padding:0;font:inherit}.ilib{max-height:60vh;overflow:auto}.igrid{display:grid;grid-template-columns:repeat(auto-fill,52px);gap:6px}.ipk{width:52px;height:52px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:none;cursor:pointer}.ipk .ico{width:100%;height:100%}.ipk[aria-current=true],.ipk:hover{border-color:var(--ac)}
+.stick{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;align-self:start}
+.wbox{margin:10px 0 0;border:1px solid var(--ln);border-radius:10px;background:var(--pn2);padding:6px 10px}.wbox summary{cursor:pointer;font-size:14px;min-height:28px;display:flex;align-items:center;gap:4px;color:var(--mu)}.wbox summary b{color:var(--ink)}.wbox summary b.dn{color:#ff8fa0}
+.wlist{max-height:170px;overflow:auto;padding-bottom:4px}.wlist .note{margin-top:5px;padding:5px 8px;font-size:13px}
+.srow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 0;border-top:1px solid var(--ln)}
+.srow .sic{width:36px;height:36px;margin:0;border-width:1px}.srow .sic b{font-size:15px}
+.sopen{background:none;border:0;color:var(--ink);text-align:left;padding:4px 6px;border-radius:8px;font:inherit;cursor:pointer;min-height:40px;display:flex;flex-direction:column;justify-content:center;min-width:0}.sopen:hover{background:var(--pn2)}
+.sopen b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sopen small{color:var(--mu);font-size:12px}
+.sst{font-size:12px;color:var(--mu);text-align:right;max-width:190px}.sst.dn{color:#ff8fa0}
+.spell.open{background:var(--pn2);border:1px solid var(--kc,var(--ln));border-radius:10px;padding:10px;margin:6px 0}
+.btn.sm{padding:4px 10px;font-size:13px;min-height:32px}
+@media (max-width:860px){.stick{position:static;max-height:none}}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));column-gap:20px}.sgrid .spell.open{grid-column:1/-1}
+.sicw{display:flex;gap:12px;align-items:flex-end}.sic{position:relative;flex:none;width:52px;height:52px;border-radius:9px;overflow:hidden;border:2px solid var(--kc);background:color-mix(in srgb,var(--kc) 25%,var(--pn2));display:grid;place-items:center;margin-bottom:6px}.sic .ico{position:absolute;inset:0}.sic b{color:var(--kc);font:700 20px Cinzel,serif}
+.ti .rk{position:absolute;right:-7px;bottom:-7px;font:700 11px/15px Inter,sans-serif;background:#100d20;border:1px solid var(--ln);border-radius:6px;padding:0 3px;color:var(--ink)}
+.ti.on .rk{border-color:var(--cc)}
+.ted{margin-top:12px;background:var(--pn2);border-radius:12px;padding:12px}
+.ted .ti{flex:none}
+.spell .h{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.spell .h small{margin-left:auto;font-size:13px;color:var(--mu)}
+.spell .x{font-size:13px;color:var(--mu);margin:2px 0 4px}
+.kh{display:flex;align-items:center;gap:8px}.kh i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.rdot{display:inline-block;width:14px;height:14px;border-radius:50%;flex:none;margin-right:6px;vertical-align:middle}.edh .rdot{width:40px;height:40px}
+.fbar{display:flex;height:28px;border-radius:8px;overflow:hidden;margin:8px 0 12px;font-size:12px;font-weight:600;color:#10121a}.fbar span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;min-width:0}
+.mx{border-collapse:collapse;font-size:12px}.mx th,.mx td{padding:3px 5px;text-align:center}.mx tbody tr:nth-child(odd) td{background:var(--pn2)}.mx th.v{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;height:120px;vertical-align:bottom;font-weight:600}
+.rcb{display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-size:13px}.rcb small{color:var(--mu);font-size:11px;min-width:22px}
+.lnk{background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;padding:0;text-decoration:underline dotted}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}.mode{display:flex;flex-direction:column;gap:6px;text-align:left;padding:16px;border-radius:12px;border:1px solid var(--ln,#ffffff22);background:var(--pn2);color:var(--ink);font:inherit;cursor:pointer}.mode b{font-family:Cinzel,serif;font-size:18px}.mode span{color:var(--mu);font-size:14px}.mode:hover:not(:disabled){border-color:var(--ac)}.mode:disabled{opacity:.5;cursor:not-allowed}
+.prof{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 12px;align-items:end;margin:6px 0}
+.fl{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mu)}
+.fl input[type=text],.fl select{background:var(--bg);border:1px solid var(--ln);border-radius:8px;min-height:40px;padding:0 10px;font:inherit;font-size:15px;color:var(--ink);width:100%}
+.fl input[type=color]{width:100%;height:40px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);padding:2px}
+.prof div{background:var(--pn2);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mu)}.prof b{display:block;color:var(--ink);font-size:16px}
+.big{font-family:Cinzel,serif;font-size:40px;line-height:1}
+.note{font-size:14px;padding:8px 10px;border-radius:8px;background:var(--pn2);margin-top:8px}
+.note.bad{background:#ff6b8122;color:#ffc2cc}.note.warn{background:#ffd16620;color:#ffe7a8}.note.ok{background:#5ce1e61c;color:#bff5f7}
+.lchart{display:flex;align-items:flex-end;gap:1px;height:180px;border-bottom:1px solid var(--ln)}
+.lchart i{flex:1;background:var(--ac);border-radius:2px 2px 0 0;min-height:2px}.lchart i.gap{background:var(--bad)}
+.ax{display:flex;justify-content:space-between;font-size:13px;color:var(--mu)}
+.zone{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.zt{position:relative;height:18px;background:#ffffff0c;border-radius:4px}.zt i{position:absolute;top:0;bottom:0;border-radius:4px;background:#7fb2ff}.zt i.gap{background:var(--bad)}
+@media(max-width:600px){.zone{grid-template-columns:110px minmax(0,1fr)}.mrow{grid-template-columns:110px minmax(0,1fr) 78px}}
+.boss{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.gauge{position:relative;height:14px;background:#ffffff10;border-radius:7px;margin:8px 0 2px}
+.gauge .z{position:absolute;top:0;bottom:0;left:20%;width:55%;background:#5ce1e624;border-left:1px dashed #5ce1e6aa;border-right:1px dashed #5ce1e6aa}
+.gauge i{position:absolute;top:2px;width:4px;height:10px;margin-left:-2px;border-radius:2px;background:#fff}
+#fcv{display:block;width:100%;height:300px;border-radius:12px;background:#0f0c1d}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,.btn{background:var(--pn2);border:1px solid var(--ln);border-radius:10px;min-height:44px;padding:0 14px;font:inherit;font-size:16px;color:var(--ink)}
+.btn:hover{border-color:var(--ac)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.sc{display:grid;grid-template-columns:170px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.sc b{text-align:right}
+.proj{display:flex;flex-direction:column;gap:6px}
+.proj label{font-size:14px;color:var(--mu);display:flex;gap:6px;align-items:center}
+.proj input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac)}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;margin:8px 0}
+.post{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:10px}
+.av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:Cinzel,serif;font-weight:900;font-size:22px;color:#120f22}
+.post h4{margin:0 0 2px;font-size:16px}.post p{margin:0;color:var(--mu);font-size:15px}
+.post .meta{font-size:13px;color:var(--mu);margin-top:6px}
+dialog{background:var(--pn);color:var(--ink);border:1px solid var(--ln);border-radius:16px;width:min(760px,94vw);padding:22px}
+dialog::backdrop{background:#0a0815cc}
+dialog ul{padding-left:18px;margin:6px 0;font-size:14px;max-height:220px;overflow:auto}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0}
+.hist{width:100%;height:140px;display:block}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>My Hel Game</h1><small>Bureau du directeur de jeu · Royaumes d'Ardent</small></div>
+  <div class="stats" id="stats"></div>
+  <button class="go" id="deploy" type="button">Déployer le patch</button>
+</header>
+<canvas id="world" aria-label="Le monde du jeu, peuplé d'aventuriers"></canvas>
+<nav role="tablist">
+  <button data-tab="classes" role="tab">Classes</button>
+  <button data-tab="sys" role="tab">Systèmes</button>
+  <button data-tab="raid" role="tab">Raids</button>
+  <button data-tab="lvl" role="tab">Leveling & quêtes</button>
+  <button data-tab="prod" role="tab">Production</button>
+  <button data-tab="races" role="tab">Races & factions</button>
+  <button data-tab="forge" role="tab">Atelier de classes</button>
+  <button data-tab="forum" role="tab">Forums</button>
+</nav>
+<main id="main"></main>
+<dialog id="dlg"><div id="dlgc"></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="go" id="dlgok" type="button">Continuer</button></div></dialog>
+<script>
+{
+const T=120,G=1.5;
+const $=s=>document.querySelector(s);
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const nf=new Intl.NumberFormat('fr-FR');
+const fk=n=>Math.abs(n)>=1e6?(n/1e6).toFixed(2).replace('.',',')+' M':Math.abs(n)>=1e4?Math.round(n/1e3)+' k':nf.format(Math.round(n));
+const fv=v=>Math.abs(v)>=1e5?fk(v):(Math.round(v*100)/100).toLocaleString('fr-FR');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clone=o=>JSON.parse(JSON.stringify(o));
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const ROLE={tank:'Tanks',dps:'Dégâts',heal:'Soigneurs'};
+const RSH={tank:.15,dps:.65,heal:.2};
+const KORD=['d','o','h','r','c','m','p','f'];
+const KN=k=>({d:'Dégâts directs',o:'Dégâts sur la durée',h:'Soins directs',r:'Soins sur la durée',c:'Contrôle',m:'Mobilité',p:'Défensif',f:'Utilitaire & fun'})[k];
+const KC={d:'#ff9f5a',o:'#c08cff',h:'#ffe08a',r:'#b6f09a',c:'#ffd166',m:'#7fb2ff',p:'#7ee0b0',f:'#ff8fd1'};
+const GL={dmg:'⚔',crit:'✶',hp:'♥',armor:'▣',mana:'◆',regen:'✚',cdr:'⧗',sp:'➶',cc:'⛓',mob:'»',def:'◈',spell:'★'};
+const MAXV={dmg:10,crit:10,hp:10,armor:15,mana:15,regen:25,cdr:10,sp:30,cc:30,mob:30,def:40,spell:0};
+const ET={dmg:(v,h)=>`+${v} % de ${h?'soins':'dégâts'}`,crit:v=>`+${v} % de chances de coup critique`,hp:v=>`+${v} % de points de vie`,armor:v=>`+${v} % d’armure`,mana:v=>`−${v} % de coût en mana`,regen:v=>`+${v} % de régénération de mana`,cdr:v=>`−${v} % de temps de recharge`,cc:v=>`+${v} % de durée des contrôles`,mob:v=>`−${v} % de recharge des sorts de mobilité`,def:v=>`+${v} % d’efficacité des sorts défensifs`};
+const NAMES=['Kaelith','Brumelune','Tankdu75','Ombrefeu','Mamie_Soin','Gorrok','Lyssandre','Pyrofou','Nekrotik','Fléchette','Valkyrion','Petit_Druide','Azuria','Grimbald','Sombrelame','Elowen','Krissk'];
+const SYS={xpExp:['Courbe d’XP (exposant)',1.2,2.4,.05],qxp:['XP par quête',20,400,5],mxp:['XP par monstre',1,30,1],gold:['Or par monstre',1,20,.5],repair:['Coût des réparations',0,100,1],tax:['Taxe hôtel des ventes %',0,25,1],loot:['Taux de butin %',2,40,1],pvp:['Modificateur JcJ',.2,1.5,.05]};
+
+const D=(n,d,c,cd,x)=>({n,k:'d',d,c,cd,x}),O=(n,d,c,cd,x)=>({n,k:'o',d,c,cd,x}),H=(n,d,c,cd,x)=>({n,k:'h',d,c,cd,x}),R=(n,d,c,cd,x)=>({n,k:'r',d,c,cd,x}),C=(n,d,cd,x)=>({n,k:'c',d,c:0,cd,x}),Mv=(n,d,cd,x)=>({n,k:'m',d,c:0,cd,x}),P=(n,d,u,cd,x)=>({n,k:'p',d,u,c:0,cd,x}),F=(n,cd,x)=>({n,k:'f',d:0,c:0,cd,x});
+const L=s=>[s.n,'spell',0,1,s],Tr=(n,role,ss,a,o={})=>({n,role,ss,a,hp:o.hp||0,ar:o.ar||0});
+const TIER=[0,0,1,1,2,2,3,3,4,4,5,6];
+function mkC(id,n,col,hp,mana,regen,armor,sp,trs){
+  sp=sp.map(s=>({...s}));
+  trs.forEach((t,ti)=>t.ss.forEach(s=>sp.push({...s,sc:ti+1})));
+  const tr=trs.map((t,ti)=>({n:t.n,role:t.role,hp:t.hp,ar:t.ar,t:t.a.map(([tn,e,v,r,arg],k)=>{if(e=='spell'){sp.push({...arg,tl:ti+1});arg=sp.length-1}return{n:tn,e,v,r,tr:TIER[k],a:arg??null}})}));
+  tr.forEach(t=>t.t.forEach(o=>{if(o.e=='sp'&&typeof o.a=='string'){const j=sp.findIndex(s=>s.n==o.a);o.a=j<0?0:j}}));
+  return{id,n,col,hp,mana,regen,armor,hype:1,sp,tr}}
+// Toutes les classes d’origine. Le bac à sable démarre sans les classes « toutes faites » (READY), proposées ensuite en production.
+const READY=['necro'];
+const classes0=()=>allClasses().filter(c=>!READY.includes(c.id));
+const allClasses=()=>[
+  mkC('gardien','Gardien','#7fb2ff',6500,1000,45,0,[
+    D('Frappe héroïque',300,40,1.5,'Un coup d’épée rapide, utilisé en boucle.'),
+    D('Châtiment',600,120,8,'Un puissant coup d’estoc.'),
+    Mv('Ruée',25,15,'Charge un ennemi jusqu’à 25 m de distance.'),
+    C('Coup de pommeau',4,30,'Étourdit la cible pendant 4 s.'),
+    P('Mur de boucliers',60,10,180,'Réduit les dégâts subis de 60 % pendant 10 s.'),
+    F('Cri de défi',10,'Force tous les ennemis proches à l’attaquer.'),
+    F('Cor de duel',30,'Sonne du cor et défie n’importe quel joueur en duel amical.')],[
+    Tr('Bastion','tank',[D('Coup de bouclier',340,40,1.5,'Frappe au bouclier qui attire la colère des ennemis.'),D('Onde de choc',1500,300,30,'Frappe le sol et blesse tous les ennemis devant lui.')],
+      [['Peau de fer','hp',1,5],['Parade','armor',2,5],['Bouclier lesté','sp',5,5,'Coup de bouclier'],['Endurance','regen',4,3],L(P('Dernier rempart',30,20,180,'Gagne 30 % de points de vie temporaires pendant 20 s.')),['Inébranlable','def',10,3],['Garde parfaite','armor',3,5],['Souffle long','mana',4,2],['Mur vivant','hp',2,3],L(C('Bouclier projeté',3,25,'Lance son bouclier : étourdit 3 s et rebondit sur 3 cibles.')),['Forteresse','hp',1,5],L(P('Serment d’airain',90,6,300,'Devient presque invulnérable pendant 6 s.'))],{hp:40,ar:40}),
+    Tr('Discipline','dps',[D('Frappe mortelle',1100,150,6,'Une blessure profonde qui empêche les soins.'),D('Taille-armure',1500,250,20,'Brise l’armure de la cible.')],
+      [['Lames aiguisées','dmg',1,5],['Précision','crit',1,5],['Châtiment amélioré','sp',6,5,'Châtiment'],['Économie de souffle','mana',3,3],L(D('Fendoir',700,90,6,'Un revers qui fend l’armure.')),['Rythme','cdr',3,3],['Maîtrise martiale','dmg',1,5],['Poigne d’acier','crit',2,2],['Frappe mortelle affûtée','sp',8,3,'Frappe mortelle'],L(Mv('Bond héroïque',30,30,'Saute à 30 m et retombe en fracassant le sol.')),['Instinct du combat','crit',1,5],L(D('Exécution martiale',2200,250,20,'Achève un ennemi affaibli.'))]),
+    Tr('Colère','dps',[D('Sanguinaire',900,120,5,'Frappe et se soigne un peu.'),D('Rage aveugle',2200,350,30,'Un déchaînement de coups.')],
+      [['Rage contenue','regen',5,5],['Hargne','dmg',1,5],['Cri perçant','cc',10,5],['Pieds rapides','mob',8,3],L(C('Cri d’effroi',4,60,'Terrifie les ennemis proches pendant 4 s.')),['Coup bas','crit',2,3],['Sanguinaire vorace','sp',6,5,'Sanguinaire'],['Charge implacable','mob',10,2],['Adrénaline','cdr',3,3],L(Mv('Interception',25,25,'Fonce vers un allié et encaisse le prochain coup à sa place.')),['Fureur froide','dmg',1,5],L(D('Tourbillon',1800,200,15,'Tournoie et frappe tous les ennemis autour de lui.'))])]),
+  mkC('templier','Templier de braise','#ff9f5a',6000,2400,55,0,[
+    D('Marteau ardent',300,50,1.5,'Un coup de marteau enflammé.'),
+    H('Imposition des braises',450,110,1.5,'Un soin de lumière chaude.'),
+    C('Poing de braise',5,60,'Étourdit la cible pendant 5 s.'),
+    C('Éclat aveuglant',6,90,'Désoriente les ennemis proches pendant 6 s.'),
+    Mv('Destrier de flammes',40,60,'Invoque une monture de feu et galope sur 40 m.'),
+    P('Égide de cendre',50,8,120,'Réduit les dégâts subis de 50 % pendant 8 s.'),
+    F('Lanterne des égarés',60,'Fait apparaître une lanterne qui éclaire les grottes et attire les papillons.')],[
+    Tr('Foyer','tank',[O('Consécration',760,150,8,'Embrase le sol sous ses pieds.'),D('Bouclier vengeur',1400,250,20,'Lance un bouclier ardent qui rebondit entre les ennemis.')],
+      [['Cœur de braise','hp',1,5],['Cuirasse rougie','armor',2,5],['Marteau chauffé à blanc','sp',5,5,'Marteau ardent'],['Feu intérieur','regen',4,3],L(P('Imposition des flammes',100,3,600,'Se soigne entièrement… mais se brûle les sourcils.')),['Cendres protectrices','def',10,3],['Armure de lave','armor',3,5],['Ferveur','mana',4,2],['Âtre éternel','hp',2,3],L(C('Chaînes de feu',4,30,'Immobilise la cible dans des chaînes ardentes.')),['Bastion de braise','hp',1,5],L(P('Phénix intérieur',100,4,600,'Renaît de ses cendres une fois par combat.'))],{hp:35,ar:34}),
+    Tr('Flamme vengeresse','dps',[D('Bûcher',2000,380,30,'Fait jaillir un pilier de feu sous la cible.'),D('Verdict de cendre',900,140,6,'Deux coups de marteau embrasés.')],
+      [['Zèle','dmg',1,5],['Étincelles','crit',1,5],['Verdict brûlant','sp',6,5,'Verdict de cendre'],['Combustion lente','mana',3,3],L(D('Lame de soleil',650,90,6,'Un coup d’épée qui laisse une traînée de feu.')),['Jugement prompt','cdr',3,3],['Brasier','dmg',1,5],['Feu sacré','crit',2,2],['Bûcher dévorant','sp',8,3,'Bûcher'],L(Mv('Saut des cendres',20,25,'Disparaît dans une gerbe d’étincelles et réapparaît 20 m plus loin.')),['Colère du soleil','dmg',1,5],L(D('Jugement final',2400,300,24,'Un marteau céleste s’abat sur la cible.'))]),
+    Tr('Serment','heal',[H('Éclat de l’aube',1300,300,8,'Un rayon de lumière qui soigne fortement.'),R('Flamme bienveillante',900,150,12,'Une petite flamme qui soigne au fil du temps.')],
+      [['Vœu de patience','regen',5,5],['Piété','dmg',1,5],['Sentence','cc',10,5],['Pèlerin','mob',8,3],L(C('Sceau de repentir',6,45,'Plonge la cible dans une transe de remords.')),['Ferveur combative','crit',2,3],['Aube ardente','sp',6,5,'Éclat de l’aube'],['Marche sacrée','mob',10,2],['Litanie','cdr',3,3],L(F('Bénédiction des moissons',300,'Fait pousser des blés dorés autour du groupe pendant 10 min.')),['Martyr','dmg',1,5],L(H('Croisade de lumière',2200,500,25,'Une vague de lumière qui soigne tout le groupe.'))])]),
+  mkC('berserker','Berserker','#ff6b6b',6000,1000,55,0,[
+    D('Taillade',380,40,1.5,'Un coup de hache rapide.'),
+    D('Frappe sanglante',900,150,6,'Frappe une plaie ouverte.'),
+    Mv('Charge',25,15,'Fonce sur un ennemi à 25 m.'),
+    C('Coup de tête',3,30,'Étourdit la cible pendant 3 s.'),
+    P('Soif de sang',30,10,120,'Se soigne à chaque coup pendant 10 s.'),
+    F('Bras de fer',30,'Défie un joueur au bras de fer ; le perdant doit danser.')],[
+    Tr('Carnage','dps',[O('Entaille hémorragique',700,80,12,'Fait saigner la cible.'),D('Fureur',2600,400,30,'Un déchaînement de coups.')],
+      [['Haches lourdes','dmg',1,5],['Coups vicieux','crit',1,5],['Frappe sanglante améliorée','sp',6,5,'Frappe sanglante'],['Second souffle','regen',4,3],L(D('Coup de grâce',900,120,8,'Un coup puissant contre une cible blessée.')),['Lacérations','sp',10,3,'Entaille hémorragique'],['Brutalité','dmg',1,5],['Os brisés','crit',2,2],['Rage de sang','cdr',3,3],L(C('Brise-genou',4,20,'Fauche les jambes : la cible ne peut plus courir.')),['Massacreur','dmg',1,5],L(D('Fléau des champs',2600,350,25,'Un tourbillon de haches qui ravage tout.'))]),
+    Tr('Furie','dps',[D('Tempête de lames',1000,140,7,'Deux haches tournoient autour de lui.'),D('Folie furieuse',2400,380,30,'Frappe sans réfléchir.')],
+      [['Ivresse','dmg',1,5],['Fureur aveugle','crit',1,5],['Fureur sans fin','sp',5,5,'Folie furieuse'],['Rage inépuisable','mana',3,3],L(D('Double frappe',560,60,4,'Frappe avec les deux armes à la fois.')),['Cadence','cdr',3,3],['Sang bouillant','dmg',1,5],['Écume','crit',2,2],['Peau dure','hp',2,3],L(Mv('Bond sauvage',20,20,'Saute sur la cible depuis 20 m.')),['Transe','crit',1,5],L(P('Rage immortelle',80,6,240,'Ne peut pas mourir pendant 6 s.'))]),
+    Tr('Sauvagerie','tank',[D('Coup de griffe',420,40,1.5,'Une griffure qui attire les ennemis.'),O('Morsure sauvage',800,120,10,'Une morsure qui fait saigner.')],
+      [['Cuir épais','hp',1,5],['Instinct','dmg',1,5],['Rugissement','cc',10,5],['Jambes de loup','mob',8,3],L(C('Hurlement terrifiant',5,60,'Fait fuir les ennemis proches.')),['Chasseur','crit',2,3],['Prédateur','dmg',1,5],['Peau de pierre','armor',3,2],['Vigueur','regen',5,3],L(F('Peinture de guerre',120,'Se couvre de peintures tribales ; les marchands baissent leurs prix par peur.')),['Alpha','hp',1,5],L(P('Instinct de survie',50,10,180,'Encaisse les coups comme une bête acculée.'))],{hp:45,ar:30})]),
+  mkC('arcaniste','Arcaniste','#5ce1e6',4200,2200,50,0,[
+    D('Éclair de mana',800,150,6,'Une décharge d’énergie brute que tout arcaniste maîtrise.'),
+    C('Transfiguration ovine',8,40,'Transforme la cible en mouton bêlant. Tout coup rompt l’effet.'),
+    C('Contresort',4,30,'Interrompt un sort et bloque cette école de magie 4 s.'),
+    C('Anneau de givre',5,30,'Gèle sur place les ennemis proches.'),
+    Mv('Transfert',20,15,'Se téléporte 20 m en avant.'),
+    P('Prison de glace',100,8,300,'S’enferme dans la glace : intouchable, mais immobile.'),
+    F('Portail de voyage',600,'Ouvre un portail vers une capitale pour tout le groupe.'),
+    F('Festin conjuré',180,'Fait apparaître une table de pâtisseries pour le groupe.')],[
+    Tr('Arcanes','dps',[D('Trait arcanique',440,95,1.5,'Un projectile d’énergie pure.'),D('Comète',3200,600,45,'Fait tomber une comète sur la cible.')],
+      [['Focalisation','dmg',1,5],['Clarté','mana',3,5],['Trait amplifié','sp',4,5,'Trait arcanique'],['Méditation','regen',5,3],L(D('Projectiles arcaniques',900,180,5,'Une rafale de cinq projectiles.')),['Esprit vif','crit',2,3],['Puissance des arcanes','dmg',1,5],['Transfert amélioré','mob',15,2],['Prestidigitation','cdr',4,3],L(F('Illusion',120,'Prend l’apparence d’un autre joueur ou d’une créature pendant 10 min.')),['Résonance','mana',2,5],L(D('Rupture temporelle',2000,350,20,'Brise le temps autour de la cible.'))]),
+    Tr('Feu','dps',[D('Boule de feu',460,110,1.5,'Une boule de feu classique.'),D('Nova incendiaire',1150,260,8,'Une explosion de flammes autour du lanceur.')],
+      [['Brûlure','dmg',1,5],['Incinération','crit',1,5],['Feu attisé','sp',6,5,'Nova incendiaire'],['Combustion','cdr',3,3],L(O('Bombe vivante',1000,180,10,'La cible explose après quelques secondes.')),['Flammes impétueuses','crit',2,3],['Pyromanie','dmg',1,5],['Cœur ardent','regen',5,2],['Boule de feu brûlante','sp',8,3,'Boule de feu'],L(C('Vague de flammes',3,30,'Repousse et désoriente les ennemis devant le lanceur.')),['Embrasement','crit',1,5],L(D('Pyroclasme',3000,550,30,'Une boule de feu gigantesque.'))]),
+    Tr('Givre','dps',[D('Éclair de givre',420,90,1.5,'Un éclair glacé qui ralentit la cible.'),D('Tempête de grêle',1100,240,8,'Des grêlons s’abattent sur une zone.')],
+      [['Morsure du froid','dmg',1,5],['Gel profond','cc',10,5],['Givre persistant','sp',6,5,'Éclair de givre'],['Esprit glacé','mana',3,3],L(P('Barrière de glace',40,10,30,'Un bouclier de glace absorbe les coups.')),['Engelures','crit',2,3],['Hiver éternel','dmg',1,5],['Glissade','mob',10,2],['Pointe de glace','cdr',3,3],L(C('Statue de glace',6,40,'Transforme la cible en statue de glace.')),['Âme de l’hiver','dmg',1,5],L(D('Blizzard',2400,450,20,'Une tempête de neige sur une large zone.'))])]),
+  mkC('rodeur','Rôdeur','#a6d96a',4800,2000,50,0,[
+    D('Tir précis',360,50,1.5,'Une flèche bien ajustée.'),
+    O('Flèche venimeuse',600,60,10,'Empoisonne la cible.'),
+    C('Piège gelé',8,35,'Pose un piège qui gèle le premier ennemi qui marche dessus.'),
+    C('Flèche de dispersion',4,40,'Désoriente la cible pendant 4 s.'),
+    Mv('Bond arrière',15,20,'Saute 15 m en arrière.'),
+    P('Esquive acrobatique',50,5,90,'Évite la moitié des attaques pendant 5 s.'),
+    F('Apprivoisement',10,'Adopte un animal sauvage comme compagnon, parmi des centaines d’espèces.'),
+    F('Faire le mort',30,'S’effondre au sol : les monstres perdent tout intérêt.')],[
+    Tr('Meute','dps',[D('Ordre d’attaque',950,140,6,'Le compagnon fond sur la cible.'),D('Salve',950,160,6,'Plusieurs flèches à la fois.')],
+      [['Lien animal','dmg',1,5],['Fourrure épaisse','hp',1,5],['Salve de la meute','sp',6,5,'Ordre d’attaque'],['Instinct partagé','regen',4,3],L(O('Morsure du compagnon',800,80,8,'Le compagnon déchire la cible.')),['Férocité','crit',2,3],['Esprit de la bête','dmg',1,5],['Course commune','mob',10,2],['Dressage','cdr',3,3],L(C('Intimidation',3,40,'Le compagnon étourdit la cible.')),['Chef de meute','dmg',1,5],L(D('Fureur bestiale',2200,300,30,'Le compagnon entre dans une rage folle.'))]),
+    Tr('Œil de faucon','dps',[D('Tir des arcanes',800,130,6,'Une flèche chargée de magie.'),D('Pluie de flèches',2400,350,25,'Une nuée de flèches sur une zone.')],
+      [['Tir appliqué','dmg',1,5],['Mortalité','crit',1,5],['Tir précis amélioré','sp',4,5,'Tir précis'],['Économie de flèches','mana',3,3],L(D('Tir visé',1300,200,10,'Un tir lent et dévastateur.')),['Concentration','cdr',3,3],['Balistique','dmg',1,5],['Regard perçant','crit',2,2],['Pluie dense','sp',8,3,'Pluie de flèches'],L(C('Tir assommant',3,30,'Une flèche à bout rond qui étourdit.')),['Tireur d’élite','crit',1,5],L(D('Tir fatal',2800,400,25,'Ne rate jamais sa cible.'))]),
+    Tr('Pistage','dps',[D('Morsure de mangouste',850,120,5,'Un coup de couteau rapide.'),D('Volée de survie',2000,320,25,'Une volée de flèches à bout portant.')],
+      [['Endurance du pisteur','hp',1,5],['Pièges perfectionnés','cc',10,5],['Venin','sp',10,5,'Flèche venimeuse'],['Pas de loup','mob',8,3],L(C('Filet',4,25,'Emprisonne la cible dans un filet.')),['Sang-froid','crit',2,3],['Survivant','dmg',1,5],['Rapidité','mob',10,2],['Vigilance','regen',5,3],L(F('Feu de camp',300,'Allume un feu : les joueurs autour regagnent leur vie et peuvent cuisiner.')),['Chasseur né','dmg',1,5],L(D('Piège explosif',2000,250,20,'Un piège qui explose au contact.'))])]),
+  mkC('lame','Lame-ombre','#c08cff',4600,1400,55,0,[
+    D('Entaille',420,45,1.5,'Un coup de dague rapide.'),
+    C('Coup au foie',6,20,'Étourdit la cible pendant 6 s.'),
+    C('Assommer',10,30,'Met une cible inattentive hors de combat.'),
+    C('Poudre aveuglante',8,60,'Aveugle la cible, qui erre au hasard.'),
+    Mv('Sprint',40,60,'Court très vite pendant quelques secondes.'),
+    P('Disparition',100,3,180,'Disparaît dans les ombres.'),
+    F('Crochetage',10,'Ouvre les coffres et les portes verrouillées.'),
+    F('Vol à la tire',10,'Dérobe quelques pièces dans la poche d’un monstre.')],[
+    Tr('Assassinat','dps',[O('Poison',900,120,5,'Enduit les lames d’un poison mortel.'),D('Exécution',4600,500,30,'Un coup dans le dos dévastateur.')],
+      [['Lames empoisonnées','sp',6,5,'Poison'],['Malice','crit',1,5],['Meurtre','dmg',1,5],['Souffle court','mana',3,3],L(O('Garrot',1100,120,12,'Étrangle la cible, qui saigne.')),['Coups sournois','crit',2,3],['Létalité','dmg',1,5],['Ombre furtive','mob',10,2],['Exécution précise','sp',8,3,'Exécution'],L(C('Coup de pied',3,12,'Interrompt le sort de la cible.')),['Toxines','sp',4,5,'Poison'],L(D('Mutilation',2000,200,12,'Deux dagues empoisonnées frappent en même temps.'))]),
+    Tr('Duel','dps',[D('Frappe sinistre',900,110,6,'Un coup puissant de rapière.'),D('Déchaînement',2600,350,30,'Une rafale de coups.')],
+      [['Ambidextrie','dmg',1,5],['Précision','crit',1,5],['Entaille améliorée','sp',4,5,'Entaille'],['Endurance','hp',1,3],L(D('Riposte',700,60,6,'Contre-attaque après une parade.')),['Vivacité','cdr',3,3],['Maîtrise des armes','dmg',1,5],['Agilité','mob',10,2],['Esquive','hp',2,3],L(P('Évasion',50,10,120,'Esquive la moitié des attaques pendant 10 s.')),['Bretteur','crit',1,5],L(D('Déluge de lames',2600,300,25,'Frappe tous les ennemis proches à toute vitesse.'))]),
+    Tr('Subterfuge','dps',[D('Embuscade',1300,160,10,'Frappe depuis les ombres.'),O('Hémorragie',800,100,8,'Une plaie qui saigne.'),Mv('Pas de l’ombre',25,30,'Réapparaît dans le dos de la cible.')],
+      [['Maître des ombres','dmg',1,5],['Camouflage','mob',8,5],['Coups bas','cc',10,5],['Sombre pacte','regen',5,3],L(C('Désarmement',5,40,'Fait tomber l’arme de la cible.')),['Opportunisme','crit',2,3],['Initiative','dmg',1,5],['Ruse','cdr',3,2],['Préparation','cdr',3,3],L(F('Déguisement',120,'Se déguise en garde de la ville ; les PNJ le saluent.')),['Assaut furtif','crit',1,5],L(C('Danse de l’ombre',4,60,'Étourdit tous les ennemis autour de lui.'))])]),
+  mkC('necro','Nécromant','#9fb3ad',4400,2800,55,0,[
+    D('Drain',320,70,1.5,'Aspire la vie de la cible.'),
+    C('Terreur',8,40,'La cible fuit, terrorisée.'),
+    C('Hurlement d’outre-tombe',5,40,'Les ennemis proches fuient.'),
+    P('Armure d’os',30,20,60,'Des os entourent le lanceur et absorbent les coups.'),
+    F('Pierre d’âme',900,'Un allié pourra se relever seul après sa mort.'),
+    F('Rituel d’invocation',120,'Invoque un membre du groupe à ses côtés.')],[
+    Tr('Fléau','dps',[O('Peste',900,200,8,'Une maladie qui ronge la cible.'),O('Malédiction d’agonie',1200,150,24,'Une douleur qui s’intensifie.')],
+      [['Contagion','sp',6,5,'Peste'],['Agonie prolongée','sp',8,5,'Malédiction d’agonie'],['Malveillance','dmg',1,5],['Pacte de sang','regen',4,3],L(O('Nuée de corbeaux',900,140,10,'Des corbeaux spectraux picorent la cible.')),['Maléfices','crit',2,3],['Pourriture','dmg',1,5],['Sombre volonté','mana',4,2],['Épidémie','cdr',3,3],L(C('Malédiction de faiblesse',6,30,'La cible ne peut plus courir.')),['Fléau incarné','dmg',1,5],L(O('Peste noire',2400,350,20,'Une épidémie qui saute de cible en cible.'))]),
+    Tr('Ossuaire','tank',[D('Frappe d’os',360,50,1.5,'Un coup d’arme qui arrache la vie.'),D('Armée des morts',2600,650,60,'Relève une horde de squelettes.')],
+      [['Os solides','hp',1,5],['Serviteurs','dmg',1,5],['Armée sans fin','sp',6,5,'Armée des morts'],['Moelle vive','regen',4,3],L(D('Lance d’os',800,120,6,'Projette un éclat d’os.')),['Os aiguisés','crit',2,3],['Nécrose','dmg',1,5],['Carapace','def',15,2],['Golem d’os','hp',2,3],L(Mv('Passage des ombres',20,30,'Se dissout en ombre et réapparaît plus loin.')),['Seigneur des os','armor',2,5],L(D('Colosse d’ossements',3000,600,45,'Invoque un géant d’os qui écrase tout.'))],{hp:90,ar:35}),
+    Tr('Âmes','dps',[D('Trait d’âme',480,100,1.5,'Un projectile d’âme hurlante.'),D('Pacte des âmes',1100,220,8,'Brise l’âme de la cible.')],
+      [['Récolte des âmes','dmg',1,5],['Effroi','cc',10,5],['Âmes affûtées','sp',5,5,'Trait d’âme'],['Âme sombre','mana',3,3],L(C('Spirale mortelle',3,30,'Un crâne hurlant fait fuir la cible.')),['Déchirure','crit',2,3],['Puits d’âmes','dmg',1,5],['Âme vagabonde','mob',10,2],['Sacrifice','cdr',3,3],L(F('Familier spectral',60,'Invoque un petit fantôme qui le suit partout.')),['Maître des âmes','crit',1,5],L(D('Moisson',2400,400,25,'Arrache l’âme des ennemis affaiblis.'))])]),
+  mkC('oracle','Oracle','#ffe08a',4300,4000,40,0,[
+    H('Lumière',460,110,1.5,'Un soin simple et efficace.'),
+    D('Châtiment sacré',700,120,6,'Un éclat de lumière qui brûle la cible.'),
+    C('Cri psychique',8,30,'Les ennemis proches fuient de terreur.'),
+    Mv('Élan de foi',20,30,'Un bond de lumière vers un allié.'),
+    P('Égide de foi',40,10,120,'Un bouclier sacré réduit les dégâts de 40 %.'),
+    F('Lévitation',60,'Flotte sur l’eau et tombe comme une plume.'),
+    F('Résurrection',10,'Ramène un allié à la vie hors combat.')],[
+    Tr('Ascèse','heal',[H('Prière de groupe',1500,400,10,'Soigne tout le groupe.'),R('Expiation',800,130,10,'Un rayon qui soigne au fil du temps.')],
+      [['Volonté','mana',2,5],['Méditation','regen',5,5],['Lumière concentrée','sp',4,5,'Lumière'],['Endurance mystique','hp',1,3],L(P('Bouclier de foi',30,15,30,'Un bouclier absorbe les dégâts.')),['Inspiration','crit',2,3],['Discipline','dmg',1,5],['Égide renforcée','def',10,2],['Ferveur','cdr',3,3],L(C('Silence',4,45,'Réduit la cible au silence.')),['Pénitence','dmg',1,5],L(P('Suppression de la douleur',40,8,120,'Réduit fortement les dégâts subis par un allié.'))]),
+    Tr('Lumière','heal',[R('Grâce',800,120,12,'Soigne la cible au fil du temps.'),H('Sanctuaire',3600,900,60,'Un dôme de lumière qui soigne tous les alliés.')],
+      [['Soins améliorés','dmg',1,5],['Bénédiction','crit',1,5],['Grâce inspirée','sp',6,5,'Grâce'],['Clarté','mana',3,3],L(R('Cercle de soins',900,200,8,'Soigne les alliés proches de la cible.')),['Foi ardente','crit',2,3],['Lumière intérieure','dmg',1,5],['Pas lumineux','mob',15,2],['Sanctuaire béni','sp',8,3,'Sanctuaire'],L(F('Esprit de rédemption',600,'Après sa mort, devient un ange qui peut encore soigner.')),['Grâce divine','dmg',1,5],L(H('Hymne divin',3000,700,40,'Un chant qui soigne massivement le raid.'))]),
+    Tr('Visions','dps',[D('Fouet mental',560,110,1.5,'Un fouet d’énergie psychique.'),O('Mot de douleur',900,140,12,'Une douleur mentale qui ronge la cible.')],
+      [['Clairvoyance','dmg',1,5],['Terreur mentale','cc',10,5],['Douleur durable','sp',8,5,'Mot de douleur'],['Esprit serein','regen',4,3],L(C('Contrôle mental',8,60,'Prend le contrôle d’un ennemi.')),['Intuition','crit',2,3],['Prophétie','dmg',1,5],['Voile','def',10,2],['Prescience','cdr',3,3],L(Mv('Pas de l’oracle',25,25,'Se projette dans le futur, 25 m plus loin.')),['Vision totale','crit',1,5],L(D('Vision funeste',2600,450,25,'Montre à la cible sa propre mort.'))])]),
+  mkC('sylvain','Sylvain','#7ee0b0',5000,3500,50,0,[
+    H('Bourgeon',520,90,1.5,'Fait éclore un soin sur la cible.'),
+    D('Colère sylvestre',400,80,1.5,'Un éclat de nature qui blesse.'),
+    C('Racines enchevêtrantes',6,30,'Des racines immobilisent la cible.'),
+    C('Sommeil sylvestre',6,60,'Endort une bête ou un dragon.'),
+    Mv('Forme de cerf',40,30,'Se transforme en cerf et file à travers la plaine.'),
+    P('Écorce',20,12,60,'Sa peau se change en écorce.'),
+    F('Forme de corbeau',60,'Se change en corbeau et vole jusqu’au prochain arbre.'),
+    F('Sentier fleuri',300,'Des fleurs poussent sous ses pas pendant une heure.')],[
+    Tr('Bosquet','heal',[H('Floraison',1400,300,8,'Une explosion de pétales soigne le groupe.'),R('Sève vive',900,150,12,'Soigne la cible au fil du temps.')],
+      [['Racines profondes','hp',1,5],['Sève','regen',5,5],['Bourgeon vigoureux','sp',4,5,'Bourgeon'],['Patience','mana',3,3],L(R('Fleur de vie',900,160,10,'Une fleur qui éclot et soigne.')),['Abondance','crit',2,3],['Croissance','dmg',1,5],['Écorce épaisse','def',15,2],['Sève durable','sp',8,3,'Sève vive'],L(F('Arbre-esprit',300,'Fait pousser un petit arbre qui chante.')),['Arbre de vie','dmg',1,5],L(R('Germination',2500,500,20,'Fait pousser une forêt qui soigne le raid.'))]),
+    Tr('Ronces','dps',[D('Feu stellaire',1000,180,6,'Un rayon d’étoiles.'),O('Essaim d’insectes',800,120,12,'Des insectes dévorent la cible.')],
+      [['Épines','cc',10,5],['Nature sauvage','dmg',1,5],['Étoiles filantes','sp',6,5,'Feu stellaire'],['Vigueur','hp',1,3],L(C('Typhon',3,30,'Une rafale qui renverse et désoriente les ennemis.')),['Instinct','crit',2,3],['Ronces','dmg',1,5],['Pas sylvain','mob',10,2],['Rapidité','cdr',3,3],L(C('Cyclone',6,40,'Enferme un ennemi dans une tornade.')),['Force tellurique','crit',1,5],L(D('Pluie d’étoiles',2600,500,25,'Des étoiles tombent sur les ennemis.'))]),
+    Tr('Métamorphe','tank',[D('Mutilation de l’ours',440,40,1.5,'Un coup de patte d’ours.'),O('Rossée',900,120,10,'Lacère tous les ennemis proches.')],
+      [['Fourrure','hp',1,5],['Instinct primitif','crit',1,5],['Griffes acérées','sp',4,5,'Mutilation de l’ours'],['Course libre','mob',8,3],L(Mv('Bond du félin',20,20,'Bondit à 20 m sous forme de félin.')),['Griffes','dmg',1,3],['Esprit animal','dmg',1,5],['Peau d’ours','def',15,2],['Mue','cdr',3,3],L(P('Forme d’ours',40,10,90,'Se change en ours pour encaisser les coups.')),['Grande mue','armor',2,5],L(P('Régénération frénétique',40,10,120,'Se soigne en encaissant les coups.'))],{hp:70,ar:40})])];
+const RESERVE=()=>[...allClasses().filter(c=>READY.includes(c.id)),...RESERVE0()];
+const RESERVE0=()=>[
+  mkC('chantelame','Chantelame','#ff8fd1',5000,2600,60,0,[
+    D('Note tranchante',400,60,1.5,'Une lame qui vibre en frappant.'),
+    H('Chant apaisant',420,90,1.5,'Une mélodie qui referme les blessures.'),
+    C('Berceuse',6,40,'Endort la cible.'),
+    C('Contre-chant',3,20,'Interrompt un sort.'),
+    Mv('Pas de danse',15,12,'Glisse de 15 m en dansant.'),
+    P('Ballade protectrice',25,10,90,'Une mélodie qui protège.'),
+    F('Concert improvisé',60,'Joue de la musique ; les passants peuvent danser en rythme.')],[
+    Tr('Lames','dps',[D('Crescendo',1050,180,7,'Une série de coups de plus en plus forts.'),D('Requiem',3000,450,35,'Un chant funèbre qui blesse tous les ennemis.')],
+      [['Fil de la lame','dmg',1,5],['Tempo','crit',1,5],['Note aiguisée','sp',4,5,'Note tranchante'],['Souffle','mana',3,3],L(D('Arpège',700,90,5,'Trois coups rapides en harmonie.')),['Staccato','crit',2,3],['Virtuosité','dmg',1,5],['Danse des lames','mob',10,2],['Cadence','cdr',3,3],L(C('Accord brisé',3,30,'Une note stridente qui étourdit.')),['Maestro','dmg',1,5],L(D('Finale',2600,350,25,'Le dernier mouvement, dévastateur.'))]),
+    Tr('Harmonie','heal',[H('Hymne choral',1400,320,9,'Un chant qui soigne tout le groupe.'),R('Canon',900,130,8,'Un chant qui se répète en écho et soigne.')],
+      [['Résonance','regen',5,5],['Chœur','dmg',1,5],['Chœur ample','sp',6,5,'Hymne choral'],['Endurance du ménestrel','hp',1,3],L(R('Refrain',800,120,10,'Le refrain revient et soigne encore.')),['Harmonie parfaite','crit',2,3],['Chant puissant','dmg',1,5],['Ballade renforcée','def',15,2],['Canon prolongé','sp',8,3,'Canon'],L(F('Chanson à boire',120,'Toute la taverne reprend le refrain.')),['Polyphonie','dmg',1,5],L(H('Symphonie',3000,650,35,'Un orchestre invisible soigne le raid.'))]),
+    Tr('Virtuose','dps',[O('Dissonance',800,100,10,'Une fausse note qui ronge l’ennemi.'),D('Arpège virtuose',1000,170,7,'Une cascade de notes tranchantes.')],
+      [['Agilité','mob',8,5],['Improvisation','dmg',1,5],['Notes envoûtantes','cc',10,5],['Rythme','regen',4,3],L(C('Valse hypnotique',5,45,'Fait danser la cible malgré elle.')),['Fioritures','crit',2,3],['Brio','dmg',1,5],['Pirouette','mob',10,2],['Vivacité','cdr',3,3],L(Mv('Glissando',25,20,'Glisse sur une note jusqu’à 25 m.')),['Génie','crit',1,5],L(D('Rhapsodie',2400,350,25,'Une improvisation éblouissante.'))])]),
+  mkC('runes','Tisseur de runes','#9fb6ff',4600,3800,60,0,[
+    H('Rune de vie',500,95,1.5,'Grave une rune de soin sur un allié.'),
+    D('Rune de feu',380,80,1.5,'Une rune qui explose sur la cible.'),
+    C('Rune de stase',6,40,'Fige la cible dans le temps.'),
+    C('Sceau d’entrave',5,25,'Des chaînes runiques immobilisent la cible.'),
+    Mv('Glissement runique',20,20,'Se téléporte vers une rune posée.'),
+    P('Rune de garde',30,10,60,'Une rune qui détourne les coups.'),
+    F('Rune de retour',900,'Grave une rune quelque part et s’y téléporte plus tard.')],[
+    Tr('Gravure','heal',[H('Cercle runique',1450,320,9,'Un cercle qui soigne les alliés à l’intérieur.'),H('Glyphe ancestral',3800,850,60,'Un glyphe géant qui soigne tout le raid.')],
+      [['Burin précis','dmg',1,5],['Encre ancienne','mana',2,5],['Rune de vie améliorée','sp',4,5,'Rune de vie'],['Patience','regen',4,3],L(R('Rune jumelle',900,150,8,'Une rune qui soigne deux alliés.')),['Trait sûr','crit',2,3],['Calligraphie','dmg',1,5],['Rune de garde renforcée','def',15,2],['Glyphe profond','sp',8,3,'Glyphe ancestral'],L(F('Graffiti runique',60,'Grave un message lumineux sur n’importe quel mur.')),['Maître graveur','dmg',1,5],L(H('Grand œuvre',3000,700,40,'Un chef-d’œuvre runique qui soigne tout le raid.'))]),
+    Tr('Sceaux','tank',[D('Marteau runique',420,50,1.5,'Un marteau gravé de runes.'),O('Sceau ardent',900,150,10,'Un sceau qui brûle les ennemis autour.')],
+      [['Sceaux renforcés','cc',10,5],['Armure runique','hp',1,5],['Sceau ravivé','sp',6,5,'Sceau ardent'],['Esprit','regen',4,3],L(C('Prison runique',6,45,'Enferme la cible dans un cube runique.')),['Ferveur','crit',2,3],['Puissance des sceaux','dmg',1,5],['Pas runique','mob',10,2],['Vivacité','cdr',3,3],L(P('Rempart runique',50,8,120,'Un mur de runes protège le groupe.')),['Grand sceau','armor',2,5],L(D('Sceau de rédemption',2400,450,25,'Un sceau qui brûle et protège.'))],{hp:85,ar:35}),
+    Tr('Résonance','heal',[R('Rune de régénération',850,140,12,'Soigne la cible au fil du temps.'),H('Onde runique',1300,300,8,'Une onde qui soigne le groupe.')],
+      [['Écho','dmg',1,5],['Vibration','crit',1,5],['Régénération résonante','sp',8,5,'Rune de régénération'],['Flux','mana',3,3],L(Mv('Pont runique',30,30,'Relie deux runes et se déplace de l’une à l’autre.')),['Amplification','crit',2,3],['Harmonique','dmg',1,5],['Accord','cdr',3,2],['Onde','regen',5,3],L(C('Onde de choc runique',3,30,'Repousse et étourdit les ennemis proches.')),['Diapason','crit',1,5],L(R('Résonance infinie',2600,500,20,'Une onde qui soigne encore et encore.'))])])];
+/* ---------- races et factions ---------- */
+const FAC=[{n:'Couronne d’Ardent',le:'la Couronne d’Ardent',de:'de la Couronne d’Ardent',col:'#7fb2ff'},{n:'Pacte de Cendre',le:'le Pacte de Cendre',de:'du Pacte de Cendre',col:'#e46a6a'}];
+const cap=t=>t[0].toUpperCase()+t.slice(1);
+const STN={for:'Force',agi:'Agilité',end:'Endurance',int:'Intelligence',esp:'Esprit'};
+const STX={for:'+2 % de dégâts et soins par point si c’est la stat principale de la classe',agi:'+2 % de dégâts et soins par point si c’est la stat principale de la classe',end:'+2 % de points de vie par point',int:'+2 % de mana max par point, et +2 % de dégâts et soins si c’est la stat principale',esp:'+4 % de régénération de mana par point'};
+const RACT={c:'Contrôle',m:'Mobilité',p:'Défensif',b:'Puissance temporaire',f:'Fun'};
+const RADEF={c:{d:3,u:0,cd:120},m:{d:20,u:0,cd:90},p:{d:25,u:8,cd:120},b:{d:15,u:15,cd:120},f:{d:0,u:0,cd:60}};
+const pDesc=p=>p.e=='none'?'Aucun effet en combat (ambiance)':ET[p.e](fv(p.v));
+const aDesc=a=>({c:`Contrôle la cible ${fv(a.d)} s`,m:`Se déplace de ${fv(a.d)} m`,p:`−${fv(a.d)} % de dégâts subis pendant ${fv(a.u)} s`,b:`+${fv(a.d)} % de dégâts et soins pendant ${fv(a.u)} s`,f:'Pour le plaisir des joueurs'})[a.k]+(a.k=='f'?'':` · recharge ${fv(a.cd)} s`);
+const Ra=(id,n,f,col,[fo,ag,en,it,es],pa,ac,x)=>({id,n,f,col,x,hype:1,st:{for:fo,agi:ag,end:en,int:it,esp:es},pa:pa.map(([n,e,v,x])=>({n,e,v,x})),ac:{u:0,...ac}});
+const races0=()=>[
+  Ra('humain','Humain',0,'#e8c27a',[0,0,0,0,1],[['Polyvalence','crit',1,'Formés à tout, les humains trouvent plus souvent la faille.'],['Diplomatie','none',0,'Les marchands leur font de meilleurs prix.']],{n:'Second souffle',k:'p',d:30,u:6,cd:120,x:'Puise dans ses dernières forces pour encaisser les coups.'},'Nombreux et polyvalents, ils peuvent embrasser presque toutes les voies.'),
+  Ra('elfe','Elfe',0,'#9fe0c8',[-1,2,-1,1,1],[['Pas léger','mob',15,'Se déplace sans bruit et sans effort.'],['Sang ancien','mana',5,'Sa magie lui coûte moins d’énergie.']],{n:'Fondu sylvestre',k:'m',d:20,cd:90,x:'Disparaît dans les feuillages et reparaît plus loin.'},'Agiles et anciens, ils excellent dans les arts qui demandent de la finesse.'),
+  Ra('nain','Nain',0,'#c9926a',[1,-2,3,-1,0],[['Peau de pierre','armor',5,'Une peau dure comme la roche des montagnes.'],['Robustesse','hp',2,'Habitué aux mines et aux coups durs.']],{n:'Carapace de granit',k:'p',d:25,u:8,cd:120,x:'Sa peau se change en pierre quelques secondes.'},'Solides et têtus, ils font des tanks redoutables.'),
+  Ra('gnome','Gnome',0,'#ff9fd8',[-2,1,-2,3,0],[['Esprit ingénieux','mana',8,'Économise son énergie grâce à des calculs savants.'],['Petite cible','def',10,'Difficile à toucher, il profite mieux de ses défenses.']],{n:'Bobine électrique',k:'c',d:3,cd:120,x:'Une décharge qui paralyse la cible.'},'Petits et brillants, des lanceurs de sorts nés.'),
+  Ra('orc','Orc',1,'#8fc46a',[3,0,1,-1,-1],[['Cuir épais','def',10,'Les coups glissent sur sa peau tannée.'],['Sang guerrier','dmg',1,'Né pour le combat.']],{n:'Rage du clan',k:'b',d:15,u:15,cd:120,x:'Une fureur qui décuple sa force.'},'Puissants et fiers, ils dominent le combat au corps à corps.'),
+  Ra('troll','Troll',1,'#5cc7d9',[0,2,0,-1,2],[['Régénération tribale','regen',10,'Récupère son énergie plus vite que les autres.'],['Instinct de chasseur','crit',1,'Frappe là où ça fait mal.']],{n:'Transe vaudou',k:'b',d:10,u:12,cd:150,x:'Une transe qui accélère ses gestes.'},'Rapides et résistants, à l’aise dans toutes les voies sauvages.'),
+  Ra('gobelin','Gobelin',1,'#b8e04a',[-1,1,-1,2,0],[['Chimie explosive','crit',1,'Tout ce qu’il touche finit par exploser.'],['Sens des affaires','none',0,'Toujours une bonne affaire à proposer.']],{n:'Fusée dorsale',k:'m',d:25,cd:90,x:'Une fusée bricolée le propulse en avant.'},'Malins et bricoleurs, ils misent sur l’intelligence et les gadgets.'),
+  Ra('mortvivant','Mort-vivant',1,'#b39ddb',[-1,-1,1,1,1],[['Chair morte','hp',2,'On ne tue pas deux fois ce qui est déjà mort.'],['Souffle inutile','none',0,'Ne respire plus : nage sous l’eau sans limite.']],{n:'Volonté sépulcrale',k:'p',d:20,u:10,cd:120,x:'Ignore la douleur quelques instants.'},'Revenus d’entre les morts, endurants et versés dans la magie sombre.')];
+// Statistique principale et races jouables de chaque classe d’origine.
+const MSTAT={gardien:'for',templier:'for',berserker:'for',arcaniste:'int',rodeur:'agi',lame:'agi',necro:'int',oracle:'int',sylvain:'int',chantelame:'agi',runes:'int'};
+const RCDEF={gardien:['humain','elfe','nain','gnome','orc','troll','gobelin','mortvivant'],templier:['humain','nain'],berserker:['humain','nain','orc','troll','gobelin'],
+  arcaniste:['humain','elfe','gnome','troll','gobelin','mortvivant'],rodeur:['elfe','nain','orc','troll','gobelin'],lame:['humain','elfe','nain','gnome','orc','troll','gobelin','mortvivant'],
+  necro:['orc','troll','gobelin','mortvivant'],oracle:['humain','elfe','nain','troll','mortvivant'],sylvain:['elfe','troll'],chantelame:['humain','elfe','orc','troll'],runes:['nain','gnome','orc','gobelin']};
+// Icônes peintes (dossier icons/), attribuées par classe et par nom. Elles restent attachées au sort ou au talent s’il est renommé.
+const ICON={"gardien|Châtiment":"p1-2","gardien|Ruée":"p1-4","gardien|Coup de pommeau":"p1-5","gardien|Mur de boucliers":"p1-6","gardien|Cri de défi":"p1-7","gardien|Cor de duel":"p1-8","gardien|Coup de bouclier":"p1-1","gardien|Onde de choc":"p1-3","gardien|Dernier rempart":"p1-9","gardien|Bouclier projeté":"p2-1","gardien|Serment d’airain":"p2-2","gardien|Fendoir":"p2-3","gardien|Bond héroïque":"p2-4","gardien|Exécution martiale":"p2-5","gardien|Cri d’effroi":"p2-6","gardien|Interception":"p2-7","gardien|Tourbillon":"p2-8","gardien|Peau de fer":"p3-1","gardien|Parade":"p3-2","gardien|Bouclier lesté":"p3-3","gardien|Endurance":"p3-4","gardien|Inébranlable":"p3-5","gardien|Garde parfaite":"p3-6","gardien|Souffle long":"p3-7","gardien|Mur vivant":"p3-8","gardien|Forteresse":"p3-9","gardien|Lames aiguisées":"p3-10","gardien|Précision":"p3-11","gardien|Châtiment amélioré":"p3-12","gardien|Économie de souffle":"p3-13","gardien|Rythme":"p3-14","gardien|Maîtrise martiale":"p4-1","gardien|Poigne d’acier":"p4-2","gardien|Instinct du combat":"p4-4","gardien|Rage contenue":"p4-5","gardien|Hargne":"p4-6","gardien|Cri perçant":"p4-7","gardien|Pieds rapides":"p4-8","gardien|Coup bas":"p4-9","gardien|Charge implacable":"p4-11","gardien|Adrénaline":"p4-12","gardien|Fureur froide":"p4-13","templier|Marteau ardent":"p5-1","templier|Poing de braise":"p5-4","templier|Éclat aveuglant":"p5-5","templier|Destrier de flammes":"p5-6","templier|Égide de cendre":"p5-7","templier|Lanterne des égarés":"p5-8","templier|Consécration":"p5-2","templier|Bûcher":"p5-3","templier|Imposition des flammes":"p5-9","templier|Chaînes de feu":"p6-1","templier|Phénix intérieur":"p6-2","templier|Lame de soleil":"p6-3","templier|Saut des cendres":"p6-4","templier|Jugement final":"p6-5","templier|Sceau de repentir":"p6-6","templier|Bénédiction des moissons":"p6-7","templier|Cœur de braise":"p7-1","templier|Cuirasse rougie":"p7-2","templier|Marteau chauffé à blanc":"p7-3","templier|Feu intérieur":"p7-4","templier|Cendres protectrices":"p7-5","templier|Armure de lave":"p7-6","templier|Ferveur":"p7-7","templier|Âtre éternel":"p7-8","templier|Bastion de braise":"p7-9","templier|Zèle":"p7-10","templier|Étincelles":"p7-11","templier|Combustion lente":"p7-13","templier|Jugement prompt":"p7-14","templier|Brasier":"p8-1","templier|Feu sacré":"p8-2","templier|Bûcher dévorant":"p8-3","templier|Colère du soleil":"p8-4","templier|Vœu de patience":"p8-5","templier|Piété":"p8-6","templier|Sentence":"p8-7","templier|Pèlerin":"p8-8","templier|Ferveur combative":"p8-9","templier|Marche sacrée":"p8-11","templier|Litanie":"p8-12","templier|Martyr":"p8-13","berserker|Taillade":"p9-1","berserker|Frappe sanglante":"p9-2","berserker|Charge":"p9-5","berserker|Coup de tête":"p9-6","berserker|Soif de sang":"p9-7","berserker|Bras de fer":"p9-8","berserker|Entaille hémorragique":"p9-4","berserker|Fureur":"p9-3","berserker|Coup de grâce":"p9-9","berserker|Brise-genou":"p10-1","berserker|Fléau des champs":"p10-2","berserker|Double frappe":"p10-3","berserker|Bond sauvage":"p10-4","berserker|Rage immortelle":"p10-5","berserker|Hurlement terrifiant":"p10-6","berserker|Peinture de guerre":"p10-7","berserker|Haches lourdes":"p11-1","berserker|Coups vicieux":"p11-2","berserker|Frappe sanglante améliorée":"p11-3","berserker|Second souffle":"p11-4","berserker|Lacérations":"p11-5","berserker|Brutalité":"p11-6","berserker|Os brisés":"p11-7","berserker|Rage de sang":"p11-8","berserker|Massacreur":"p11-9","berserker|Ivresse":"p11-10","berserker|Fureur aveugle":"p11-11","berserker|Fureur sans fin":"p11-12","berserker|Rage inépuisable":"p11-13","berserker|Cadence":"p11-14","berserker|Sang bouillant":"p12-1","berserker|Écume":"p12-2","berserker|Peau dure":"p12-3","berserker|Transe":"p12-4","berserker|Cuir épais":"p12-5","berserker|Instinct":"p12-6","berserker|Rugissement":"p12-7","berserker|Jambes de loup":"p12-8","berserker|Chasseur":"p12-9","berserker|Prédateur":"p12-10","berserker|Vigueur":"p12-12","berserker|Alpha":"p12-13","arcaniste|Transfiguration ovine":"p13-4","arcaniste|Contresort":"p13-5","arcaniste|Anneau de givre":"p13-6","arcaniste|Transfert":"p13-7","arcaniste|Prison de glace":"p13-8","arcaniste|Portail de voyage":"p13-9","arcaniste|Festin conjuré":"p13-10","arcaniste|Trait arcanique":"p13-1","arcaniste|Comète":"p13-3","arcaniste|Nova incendiaire":"p15-12","arcaniste|Projectiles arcaniques":"p14-1","arcaniste|Illusion":"p14-2","arcaniste|Rupture temporelle":"p14-3","arcaniste|Bombe vivante":"p14-4","arcaniste|Vague de flammes":"p14-5","arcaniste|Pyroclasme":"p14-6","arcaniste|Barrière de glace":"p14-7","arcaniste|Statue de glace":"p14-8","arcaniste|Blizzard":"p14-9","arcaniste|Focalisation":"p15-1","arcaniste|Clarté":"p15-2","arcaniste|Trait amplifié":"p15-3","arcaniste|Méditation":"p15-4","arcaniste|Esprit vif":"p15-5","arcaniste|Puissance des arcanes":"p15-6","arcaniste|Transfert amélioré":"p15-7","arcaniste|Prestidigitation":"p15-8","arcaniste|Résonance":"p15-9","arcaniste|Brûlure":"p15-10","arcaniste|Incinération":"p15-11","arcaniste|Combustion":"p15-13","arcaniste|Flammes impétueuses":"p15-14","arcaniste|Pyromanie":"p16-1","arcaniste|Cœur ardent":"p16-2","arcaniste|Embrasement":"p16-4","arcaniste|Morsure du froid":"p16-5","arcaniste|Gel profond":"p16-6","arcaniste|Givre persistant":"p16-7","arcaniste|Esprit glacé":"p16-8","arcaniste|Engelures":"p16-9","arcaniste|Hiver éternel":"p16-10","arcaniste|Glissade":"p16-11","arcaniste|Pointe de glace":"p16-12","arcaniste|Âme de l’hiver":"p16-13","rodeur|Tir précis":"p17-1","rodeur|Flèche venimeuse":"p17-4","rodeur|Piège gelé":"p17-5","rodeur|Flèche de dispersion":"p17-6","rodeur|Bond arrière":"p17-7","rodeur|Esquive acrobatique":"p17-8","rodeur|Apprivoisement":"p17-9","rodeur|Faire le mort":"p17-10","rodeur|Salve":"p17-2","rodeur|Pluie de flèches":"p17-3","rodeur|Morsure du compagnon":"p18-1","rodeur|Intimidation":"p18-2","rodeur|Fureur bestiale":"p18-3","rodeur|Tir visé":"p18-4","rodeur|Tir assommant":"p18-5","rodeur|Tir fatal":"p18-6","rodeur|Filet":"p18-7","rodeur|Feu de camp":"p18-8","rodeur|Piège explosif":"p18-9","rodeur|Lien animal":"p19-1","rodeur|Fourrure épaisse":"p19-2","rodeur|Salve de la meute":"p19-3","rodeur|Instinct partagé":"p19-4","rodeur|Férocité":"p19-5","rodeur|Esprit de la bête":"p19-6","rodeur|Course commune":"p19-7","rodeur|Dressage":"p19-8","rodeur|Chef de meute":"p19-9","rodeur|Tir appliqué":"p19-10","rodeur|Mortalité":"p19-11","rodeur|Tir précis amélioré":"p19-12","rodeur|Économie de flèches":"p19-13","rodeur|Concentration":"p19-14","rodeur|Balistique":"p20-1","rodeur|Regard perçant":"p20-2","rodeur|Pluie dense":"p20-3","rodeur|Tireur d’élite":"p20-4","rodeur|Endurance du pisteur":"p20-5","rodeur|Pièges perfectionnés":"p20-6","rodeur|Venin":"p20-7","rodeur|Pas de loup":"p20-8","rodeur|Sang-froid":"p20-9","rodeur|Survivant":"p20-10","rodeur|Rapidité":"p20-11","rodeur|Vigilance":"p20-12","rodeur|Chasseur né":"p20-13","lame|Entaille":"p21-1","lame|Coup au foie":"p21-4","lame|Assommer":"p21-5","lame|Poudre aveuglante":"p21-6","lame|Sprint":"p21-7","lame|Disparition":"p21-9","lame|Crochetage":"p21-10","lame|Vol à la tire":"p22-1","lame|Poison":"p21-2","lame|Exécution":"p21-3","lame|Embuscade":"p24-13","lame|Pas de l’ombre":"p21-8","lame|Garrot":"p22-2","lame|Coup de pied":"p22-3","lame|Mutilation":"p22-4","lame|Riposte":"p22-5","lame|Évasion":"p22-6","lame|Déluge de lames":"p22-7","lame|Désarmement":"p22-8","lame|Déguisement":"p22-9","lame|Danse de l’ombre":"p22-10","lame|Lames empoisonnées":"p23-1","lame|Malice":"p23-2","lame|Meurtre":"p23-3","lame|Souffle court":"p23-4","lame|Coups sournois":"p23-5","lame|Létalité":"p23-6","lame|Ombre furtive":"p23-7","lame|Exécution précise":"p23-8","lame|Toxines":"p23-9","lame|Ambidextrie":"p23-10","lame|Précision":"p23-11","lame|Entaille améliorée":"p23-12","lame|Endurance":"p23-13","lame|Vivacité":"p23-14","lame|Maîtrise des armes":"p24-1","lame|Agilité":"p24-2","lame|Esquive":"p24-3","lame|Bretteur":"p24-4","lame|Maître des ombres":"p24-5","lame|Camouflage":"p24-6","lame|Coups bas":"p24-7","lame|Sombre pacte":"p24-8","lame|Opportunisme":"p24-9","lame|Initiative":"p24-10","lame|Ruse":"p24-11","lame|Préparation":"p24-12","necro|Drain":"p25-1","necro|Terreur":"p25-5","necro|Hurlement d’outre-tombe":"p25-6","necro|Armure d’os":"p25-7","necro|Pierre d’âme":"p25-8","necro|Rituel d’invocation":"p25-9","necro|Peste":"p25-2","necro|Malédiction d’agonie":"p25-4","necro|Armée des morts":"p25-3","necro|Nuée de corbeaux":"p26-1","necro|Malédiction de faiblesse":"p26-2","necro|Peste noire":"p26-3","necro|Lance d’os":"p26-4","necro|Passage des ombres":"p26-5","necro|Colosse d’ossements":"p26-6","necro|Spirale mortelle":"p26-7","necro|Familier spectral":"p26-8","necro|Moisson":"p26-9","necro|Contagion":"p27-1","necro|Agonie prolongée":"p27-2","necro|Malveillance":"p27-3","necro|Pacte de sang":"p27-4","necro|Maléfices":"p27-5","necro|Pourriture":"p27-6","necro|Sombre volonté":"p27-7","necro|Épidémie":"p27-8","necro|Fléau incarné":"p27-9","necro|Os solides":"p27-10","necro|Serviteurs":"p27-11","necro|Armée sans fin":"p27-12","necro|Moelle vive":"p27-13","necro|Os aiguisés":"p27-14","necro|Nécrose":"p28-1","necro|Carapace":"p28-2","necro|Golem d’os":"p28-3","necro|Seigneur des os":"p28-4","necro|Récolte des âmes":"p28-5","necro|Effroi":"p28-6","necro|Âme sombre":"p28-8","necro|Déchirure":"p28-9","necro|Puits d’âmes":"p28-10","necro|Âme vagabonde":"p28-11","necro|Sacrifice":"p28-12","necro|Maître des âmes":"p28-13","oracle|Lumière":"p29-1","oracle|Cri psychique":"p29-5","oracle|Élan de foi":"p29-6","oracle|Égide de foi":"p29-7","oracle|Lévitation":"p29-8","oracle|Résurrection":"p29-9","oracle|Prière de groupe":"p29-2","oracle|Grâce":"p29-4","oracle|Sanctuaire":"p29-3","oracle|Bouclier de foi":"p30-1","oracle|Silence":"p30-2","oracle|Suppression de la douleur":"p30-3","oracle|Cercle de soins":"p30-4","oracle|Esprit de rédemption":"p30-5","oracle|Hymne divin":"p30-6","oracle|Contrôle mental":"p30-7","oracle|Pas de l’oracle":"p30-8","oracle|Volonté":"p31-1","oracle|Méditation":"p31-2","oracle|Lumière concentrée":"p31-3","oracle|Endurance mystique":"p31-4","oracle|Inspiration":"p31-5","oracle|Discipline":"p31-6","oracle|Égide renforcée":"p31-7","oracle|Ferveur":"p31-8","oracle|Pénitence":"p31-9","oracle|Soins améliorés":"p31-10","oracle|Bénédiction":"p31-11","oracle|Clarté":"p31-13","oracle|Foi ardente":"p31-14","oracle|Lumière intérieure":"p32-1","oracle|Pas lumineux":"p32-2","oracle|Sanctuaire béni":"p32-3","oracle|Grâce divine":"p32-4","oracle|Clairvoyance":"p32-5","oracle|Terreur mentale":"p32-6","oracle|Esprit serein":"p32-8","oracle|Intuition":"p32-9","oracle|Prophétie":"p32-10","oracle|Voile":"p32-11","oracle|Prescience":"p32-12","oracle|Vision totale":"p32-13","sylvain|Bourgeon":"p33-1","sylvain|Racines enchevêtrantes":"p33-5","sylvain|Sommeil sylvestre":"p33-6","sylvain|Forme de cerf":"p33-7","sylvain|Écorce":"p33-8","sylvain|Forme de corbeau":"p33-9","sylvain|Sentier fleuri":"p33-10","sylvain|Floraison":"p33-2","sylvain|Sève vive":"p33-4","sylvain|Fleur de vie":"p34-1","sylvain|Arbre-esprit":"p34-2","sylvain|Germination":"p34-3","sylvain|Typhon":"p34-4","sylvain|Cyclone":"p34-5","sylvain|Bond du félin":"p34-7","sylvain|Forme d’ours":"p34-8","sylvain|Racines profondes":"p35-1","sylvain|Sève":"p35-2","sylvain|Bourgeon vigoureux":"p35-3","sylvain|Patience":"p35-4","sylvain|Abondance":"p35-5","sylvain|Croissance":"p35-6","sylvain|Écorce épaisse":"p35-7","sylvain|Sève durable":"p35-8","sylvain|Arbre de vie":"p35-9","sylvain|Épines":"p35-10","sylvain|Nature sauvage":"p35-11","sylvain|Vigueur":"p35-13","sylvain|Instinct":"p35-14","sylvain|Ronces":"p36-1","sylvain|Pas sylvain":"p36-2","sylvain|Rapidité":"p36-3","sylvain|Force tellurique":"p36-4","sylvain|Fourrure":"p36-5","sylvain|Instinct primitif":"p36-6","sylvain|Course libre":"p36-8","sylvain|Griffes":"p36-9","sylvain|Esprit animal":"p36-10","sylvain|Peau d’ours":"p36-11","sylvain|Mue":"p36-12","sylvain|Grande mue":"p36-13","chantelame|Note tranchante":"p37-1","chantelame|Berceuse":"p37-5","chantelame|Contre-chant":"p37-6","chantelame|Pas de danse":"p37-7","chantelame|Ballade protectrice":"p37-8","chantelame|Concert improvisé":"p37-9","chantelame|Crescendo":"p37-2","chantelame|Requiem":"p37-3","chantelame|Canon":"p38-4","chantelame|Dissonance":"p37-4","chantelame|Arpège":"p38-1","chantelame|Accord brisé":"p38-2","chantelame|Finale":"p38-3","chantelame|Chanson à boire":"p38-5","chantelame|Symphonie":"p38-6","chantelame|Valse hypnotique":"p38-7","chantelame|Glissando":"p38-8","chantelame|Rhapsodie":"p38-9","chantelame|Fil de la lame":"p39-1","chantelame|Tempo":"p39-2","chantelame|Note aiguisée":"p39-3","chantelame|Souffle":"p39-4","chantelame|Staccato":"p39-5","chantelame|Virtuosité":"p39-6","chantelame|Danse des lames":"p39-7","chantelame|Cadence":"p39-8","chantelame|Maestro":"p39-9","chantelame|Résonance":"p39-10","chantelame|Chœur":"p39-11","chantelame|Endurance du ménestrel":"p39-13","chantelame|Harmonie parfaite":"p39-14","chantelame|Chant puissant":"p40-1","chantelame|Ballade renforcée":"p40-2","chantelame|Polyphonie":"p40-4","chantelame|Agilité":"p40-5","chantelame|Improvisation":"p40-6","chantelame|Notes envoûtantes":"p40-7","chantelame|Rythme":"p40-8","chantelame|Fioritures":"p40-9","chantelame|Brio":"p40-10","chantelame|Pirouette":"p40-11","chantelame|Vivacité":"p40-12","chantelame|Génie":"p40-13","runes|Rune de vie":"p41-1","runes|Rune de stase":"p41-5","runes|Sceau d’entrave":"p41-6","runes|Glissement runique":"p41-7","runes|Rune de garde":"p41-8","runes|Rune de retour":"p41-9","runes|Cercle runique":"p41-2","runes|Glyphe ancestral":"p41-3","runes|Rune de régénération":"p41-4","runes|Rune jumelle":"p42-1","runes|Graffiti runique":"p42-2","runes|Grand œuvre":"p42-3","runes|Prison runique":"p42-4","runes|Rempart runique":"p42-5","runes|Sceau de rédemption":"p42-6","runes|Pont runique":"p42-7","runes|Onde de choc runique":"p42-8","runes|Résonance infinie":"p42-9","runes|Burin précis":"p43-1","runes|Encre ancienne":"p43-2","runes|Rune de vie améliorée":"p43-3","runes|Patience":"p43-4","runes|Trait sûr":"p43-5","runes|Calligraphie":"p43-6","runes|Rune de garde renforcée":"p43-7","runes|Glyphe profond":"p43-8","runes|Maître graveur":"p43-9","runes|Sceaux renforcés":"p43-10","runes|Armure runique":"p43-11","runes|Esprit":"p43-13","runes|Ferveur":"p43-14","runes|Puissance des sceaux":"p44-1","runes|Pas runique":"p44-2","runes|Vivacité":"p44-3","runes|Grand sceau":"p44-4","runes|Écho":"p44-5","runes|Vibration":"p44-6","runes|Régénération résonante":"p44-7","runes|Flux":"p44-8","runes|Amplification":"p44-9","runes|Harmonique":"p44-10","runes|Accord":"p44-11","runes|Onde":"p44-12","runes|Diapason":"p44-13","gardien|Frappe héroïque":"p45-1","gardien|Frappe mortelle":"p45-2","gardien|Taille-armure":"p45-3","gardien|Sanguinaire":"p45-4","gardien|Rage aveugle":"p45-5","gardien|Frappe mortelle affûtée":"p45-6","gardien|Sanguinaire vorace":"p45-7","templier|Imposition des braises":"p46-1","templier|Bouclier vengeur":"p46-2","templier|Verdict de cendre":"p46-3","templier|Éclat de l’aube":"p46-4","templier|Flamme bienveillante":"p46-5","templier|Croisade de lumière":"p46-6","templier|Verdict brûlant":"p46-7","templier|Aube ardente":"p46-8","berserker|Tempête de lames":"p47-1","berserker|Folie furieuse":"p47-2","berserker|Coup de griffe":"p47-3","berserker|Morsure sauvage":"p47-4","berserker|Instinct de survie":"p47-5","berserker|Peau de pierre":"p47-6","arcaniste|Éclair de mana":"p48-1","arcaniste|Boule de feu":"p48-2","arcaniste|Éclair de givre":"p48-3","arcaniste|Tempête de grêle":"p48-4","arcaniste|Feu attisé":"p48-5","arcaniste|Boule de feu brûlante":"p48-6","rodeur|Ordre d’attaque":"p49-1","rodeur|Tir des arcanes":"p49-2","rodeur|Morsure de mangouste":"p49-3","rodeur|Volée de survie":"p49-4","lame|Frappe sinistre":"p50-1","lame|Déchaînement":"p50-2","lame|Hémorragie":"p50-3","lame|Assaut furtif":"p50-4","necro|Frappe d’os":"p51-1","necro|Trait d’âme":"p51-2","necro|Pacte des âmes":"p51-3","necro|Âmes affûtées":"p51-4","oracle|Châtiment sacré":"p52-1","oracle|Expiation":"p52-2","oracle|Fouet mental":"p52-3","oracle|Mot de douleur":"p52-4","oracle|Vision funeste":"p52-5","oracle|Grâce inspirée":"p52-6","oracle|Douleur durable":"p52-7","sylvain|Colère sylvestre":"p53-1","sylvain|Feu stellaire":"p53-2","sylvain|Essaim d’insectes":"p53-3","sylvain|Mutilation de l’ours":"p53-4","sylvain|Rossée":"p53-5","sylvain|Pluie d’étoiles":"p53-6","sylvain|Régénération frénétique":"p53-7","sylvain|Étoiles filantes":"p53-8","sylvain|Griffes acérées":"p53-9","chantelame|Chant apaisant":"p54-1","chantelame|Hymne choral":"p54-2","chantelame|Arpège virtuose":"p54-3","chantelame|Refrain":"p54-4","chantelame|Chœur ample":"p54-5","chantelame|Canon prolongé":"p54-6","runes|Rune de feu":"p55-1","runes|Marteau runique":"p55-2","runes|Sceau ardent":"p55-3","runes|Onde runique":"p55-4","runes|Sceau ravivé":"p55-5"};
+const giveIcons=c=>{const base=c.base||c.id;c.sp.forEach(s=>{if(s.ic==null)s.ic=ICON[base+'|'+s.n]||null});c.tr.forEach(t=>t.t.forEach(o=>{if(o.ic==null)o.ic=ICON[base+'|'+o.n]||null}))};
+// Une image par planche (icons/pN.jpg) : l’icône k est la k-ième case de la bande.
+const icoImg=f=>{const[p,k]=f.slice(1).split('-').map(Number),n=ICONLIB.find(x=>x[0]==p)?.[2]||1;return`<i class="ico" style="background-image:url(icons/p${p}.jpg);background-size:${n*100}% 100%;background-position:${n>1?(k-1)/(n-1)*100:0}% 0"></i>`};
+// Bibliothèque complète : [planche, titre, nombre d’icônes].
+const ICONLIB=[[1,"Gardien · sorts",9],[2,"Gardien · sorts",8],[3,"Gardien · talents",14],[4,"Gardien · talents",13],[5,"Templier de braise · sorts",9],[6,"Templier de braise · sorts",8],[7,"Templier de braise · talents",14],[8,"Templier de braise · talents",13],[9,"Berserker · sorts",9],[10,"Berserker · sorts",8],[11,"Berserker · talents",14],[12,"Berserker · talents",13],[13,"Arcaniste · sorts",10],[14,"Arcaniste · sorts",9],[15,"Arcaniste · talents",14],[16,"Arcaniste · talents",13],[17,"Rôdeur · sorts",10],[18,"Rôdeur · sorts",9],[19,"Rôdeur · talents",14],[20,"Rôdeur · talents",13],[21,"Lame-ombre · sorts",10],[22,"Lame-ombre · sorts",10],[23,"Lame-ombre · talents",14],[24,"Lame-ombre · talents",13],[25,"Nécromant · sorts",9],[26,"Nécromant · sorts",9],[27,"Nécromant · talents",14],[28,"Nécromant · talents",13],[29,"Oracle · sorts",9],[30,"Oracle · sorts",9],[31,"Oracle · talents",14],[32,"Oracle · talents",13],[33,"Sylvain · sorts",10],[34,"Sylvain · sorts",9],[35,"Sylvain · talents",14],[36,"Sylvain · talents",13],[37,"Chantelame · sorts",9],[38,"Chantelame · sorts",9],[39,"Chantelame · talents",14],[40,"Chantelame · talents",13],[41,"Tisseur de runes · sorts",9],[42,"Tisseur de runes · sorts",9],[43,"Tisseur de runes · talents",14],[44,"Tisseur de runes · talents",13],[45,"Gardien · compléments",7],[46,"Templier de braise · compléments",8],[47,"Berserker · compléments",6],[48,"Arcaniste · compléments",6],[49,"Rôdeur · compléments",4],[50,"Lame-ombre · compléments",4],[51,"Nécromant · compléments",4],[52,"Oracle · compléments",7],[53,"Sylvain · compléments",9],[54,"Chantelame · compléments",6],[55,"Tisseur de runes · compléments",5]];
+function iconPicker(path){const cur=get(path).ic;
+  $('#dlgc').innerHTML=`<h2>Choisir une icône</h2><p class="mu">« ${esc(get(path).n)} »</p><div class="row" style="margin-bottom:8px"><button class="btn" data-ichoose="" data-ipath="${path}" type="button">Aucune icône</button></div>
+   <div class="ilib">${ICONLIB.map(([p,t,n])=>`<h3>${esc(t)}</h3><div class="igrid">${Array.from({length:n},(_,k)=>`p${p}-${k+1}`).map(f=>`<button type="button" class="ipk" data-ichoose="${f}" data-ipath="${path}" aria-current="${f==cur}" aria-label="Icône ${f}">${icoImg(f)}</button>`).join('')}</div>`).join('')}</div>`;
+  $('#dlgok').hidden=false;$('#dlgok').textContent='Fermer';if(!$('#dlg').open)$('#dlg').showModal()}
+const tIcon=(c,o)=>{const f=o.e=='spell'?c.sp[o.a]?.ic:o.ic;return f?icoImg(f):GL[o.e]};
+const sIcon=(s,path)=>`<button type="button" class="sic" data-ipick="${path}" title="Changer l’icône" aria-label="Changer l’icône de ${esc(s.n)}" style="--kc:${KC[s.k]}">${s.ic?icoImg(s.ic):''}<b>${KN(s.k)[0]}</b></button>`;
+const ensureC=c=>{giveIcons(c);if(!c.ms)c.ms=MSTAT[c.id]||'for';if(!c.rc)c.rc=(RCDEF[c.id]||(S?.races||races0()).map(r=>r.id)).slice();return c};
+const RN=["Citadelle des Murmures","Abysses de Vel'Morath","Flèche du Crépuscule","Sanctum de l'Aube brisée","Cryptes de Noirsel"];
+const BN=[["Ossegriffe","#c9b28a"],["Valdris l'Écorché","#e46a6a"],["Mère des Brumes","#7fc8d9"],["Le Colosse runique","#9fb6ff"],["Ysolde la Parjure","#ff8fd1"],["Karnak Dévoreur","#d9773b"],["L'Oracle déchu","#ffe08a"],["Zhul'gar","#7ee0b0"]];
+const ZN=["Landes de Brisecœur","Marais de Gris-Saule","Côte des Naufrageurs","Steppes d'Orvane","Hauts de Cendreciel","Jungle de Tsal'Kor"];
+const PROJ=[
+  {k:'zone',n:'Nouvelle zone',c:40,f:16,d:'Comble le premier trou de quêtes, sinon zone de fin de jeu.'},
+  {k:'donj',n:'Donjon à 5 joueurs',c:24,f:12,d:'Du contenu rapide pour garder les joueurs actifs.'},
+  {k:'raid',n:'Nouveau raid (3 boss)',c:60,f:26,d:'Nouveau palier : boss plus forts, à équilibrer.'},
+  {k:'event',n:'Événement saisonnier',c:12,f:8,d:'Petit regain d’intérêt, peu coûteux.'},
+  {k:'classe',n:'Nouvelle classe',c:90,f:30,d:'Une classe de la réserve ou créée dans l’Atelier. Gros regain d’intérêt, mais une classe de plus à équilibrer.'},
+  {k:'fix',n:'Campagne de correctifs',c:10,f:0,d:'Supprime une dizaine de bugs.'}];
+
+function newGame(mode){const s={mode:mode||'sandbox',week:1,players:800000,sat:66,team:10,bugs:6,fresh:65,infl:1,anger:0,drafts:[],races:races0(),
+  classes:classes0().map(ensureC),sys:{xpExp:1.75,qxp:120,mxp:8,gold:6,repair:30,tax:5,loot:12,pvp:1},
+  zones:[{n:"Vallée d'Ambrelune",a:1,b:12},{n:'Marches de Cendrefer',a:10,b:24},{n:'Forêt de Sylvemort',a:22,b:36},{n:'Désert de Khaar',a:34,b:44},{n:'Pics de Givrecroc',a:52,b:60}],
+  raid:{n:"Forge d'Obsidienne",tier:1,age:0,b:[
+    {n:'Gorvak le Fondeur',col:'#d9773b',shape:0,hp:1.2e6,dmg:900,enr:360,hit:2000},
+    {n:'Sylthara, Reine des Épines',col:'#7ee0b0',shape:1,hp:2.4e6,dmg:1500,enr:330,hit:3000},
+    {n:'Azhkar, Dragon du Néant',col:'#a98bff',shape:2,hp:3.2e6,dmg:2600,enr:360,hit:5200}]},
+  proj:[],hist:[{w:1,p:800000,s:66}],tab:'classes',sel:'lame',end:false,prev:null,prevOut:{},prevShare:{},
+  posts:[{u:'L’équipe communauté',col:'#5ce1e6',t:'Bienvenue, directeur',b:'Les joueurs attendent votre premier patch. Lisez la méta des classes, testez les boss sur le PTR, puis déployez.',v:0}]};
+  return s}
+
+let S,M,SC;
+const get=p=>p.split('.').reduce((o,k)=>o[k],S);
+const set=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],S)[l]=v};
+
+/* ---------- simulation ---------- */
+const RK={tank:'do',dps:'do',heal:'hr'},ROT='dohr';
+const knows=(s,ti)=>!s.sc||s.sc==ti+1;
+function calc(c,al,ti,rc){
+  const t=c.tr[ti],role=t.role,m={dmg:0,hp:0,mana:0,cdr:0,regen:0,crit:0,armor:0,cc:0,mob:0,def:0},spm={},has={};
+  c.tr.forEach((tt,i)=>tt.t.forEach((o,k)=>{const r=al[i][k];if(!r)return;if(o.e=='spell')has[o.a]=1;else if(o.e=='sp')spm[o.a]=(spm[o.a]||0)+o.v*r;else m[o.e]+=o.v*r}));
+  // Race : stats de base et passifs.
+  const rs=rc?.st||{};if(rc){m.hp+=2*(rs.end||0);m.regen+=4*(rs.esp||0);rc.pa.forEach(p=>{if(p.e in m)m[p.e]+=p.v})}
+  const cdm=1-cl(m.cdr,0,50)/100,cm=1-cl(m.mana,0,80)/100,dm=(1+m.dmg/100)*(1+m.crit/100)*(1+2*(rs[c.ms||'for']||0)/100)*(rc?.ac?.k=='b'?1+rc.ac.d/100*Math.min(1,rc.ac.u/Math.max(1,rc.ac.cd*cdm)):1);
+  const K=c.sp.map((s,j)=>({...s,j})).filter(s=>knows(s,ti)&&(!s.tl||has[s.j]));if(rc?.ac&&'cmp'.includes(rc.ac.k))K.push({...rc.ac,j:-1});
+  const rot=K.filter(s=>RK[role].includes(s.k)).map(s=>({...s,dd:s.d*(1+(spm[s.j]||0)/100),e:s.cd>G?Math.max(G,s.cd*cdm):G}));
+  let g=T/G,tot=0,cost=0;const casts={};
+  for(const s of rot.filter(s=>s.e>G).sort((a,b)=>b.dd-a.dd)){const n=Math.min(g,Math.floor(T/s.e)+1);g-=n;tot+=n*s.dd;cost+=n*s.c*cm;casts[s.j]=n}
+  const f=rot.filter(s=>s.e<=G).sort((a,b)=>b.dd-a.dd)[0];
+  if(f){tot+=g*f.dd;cost+=g*f.c*cm;casts[f.j]=g}
+  const pool=c.mana*(1+2*(rs.int||0)/100)+c.regen*(1+m.regen/100)*T,r=Math.min(1,pool/Math.max(1,cost));
+  const hp=c.hp*(1+(m.hp+(t.hp||0))/100);let cc=1,def=1,mob=0;
+  K.forEach(s=>{const cd=Math.max(1,s.cd*cdm);
+    if(s.k=='c')cc*=1-Math.min(1,s.d*(1+m.cc/100)/cd);
+    if(s.k=='p')def*=1-Math.min(.9,s.d/100*(1+m.def/100))*Math.min(1,s.u/cd);
+    if(s.k=='m')mob+=s.d/(cd*(1-cl(m.mob,0,70)/100))*60});
+  cc=1-cc;def=1-def;const php=hp/(1-.5*def),dmgRot=role=='heal'?[]:rot;
+  return{role,out:OUTK*tot*dm/T*(.35+.65*r),hp,php,ehp:php*(1+(c.armor+(t.ar||0)+m.armor)/100),mr:r,dm,oom:r<1?pool/(cost/T):0,cc,def,mob,casts,has,
+    burst:.75*Math.max(0,...dmgRot.map(s=>s.dd))*dm,bn:(dmgRot.reduce((a,s)=>!a||s.dd>a.dd?s:a,null)||{n:''}).n}}
+const OUTK=.58;
+const val=st=>(st.role=='tank'?st.out+st.ehp*.06:st.out+st.php*.004)*(1+.02*st.cc+.02*Math.min(1,st.mob/300)+.05*st.def);
+// Build joué par les joueurs d’une spé : 31 points pour atteindre l’ultime de son arbre, 20 ailleurs.
+function build(c,main){
+  const al=c.tr.map(t=>t.t.map(()=>0)),pts=c.tr.map(()=>0);let left=51;
+  const step=ok=>{const base=val(calc(c,al,main));let best=null,bv=-Infinity;
+    c.tr.forEach((t,i)=>t.t.forEach((o,k)=>{if(!ok(i,o)||al[i][k]>=o.r||pts[i]<5*o.tr)return;al[i][k]++;const v=(val(calc(c,al,main))-base)/base+(i==main?1e-9:0);al[i][k]--;if(v>bv){bv=v;best=[i,k]}}));
+    if(!best)return false;al[best[0]][best[1]]++;pts[best[0]]++;left--;return true};
+  while(left>0&&pts[main]<30&&step((i,o)=>i==main&&o.tr<6));
+  while(left>0&&step((i,o)=>i==main&&o.tr==6));
+  while(left>0&&step(()=>true));
+  return al}
+function analyze(c){return{specs:c.tr.map((t,i)=>{const al=build(c,i),st=calc(c,al,i);return{ti:i,role:t.role,al,st,v:val(st),pts:al.map(a=>a.reduce((x,y)=>x+y,0))}})}}
+const AC=new Map();
+function analyzeC(c){const k=JSON.stringify([c.hp,c.mana,c.regen,c.armor,c.sp,c.tr]);let r=AC.get(k);if(!r){r=analyze(c);if(AC.size>300)AC.clear();AC.set(k,r)}return r}
+// Moyennes par rôle de toutes les spés en jeu : la puissance d’une spé est comparée à celles de son rôle.
+function roleAvg(L){return{mo:L.reduce((s,x)=>s+x.st.out,0)/L.length,me:L.reduce((s,x)=>s+x.st.ehp,0)/L.length}}
+const ratioOf=(st,av)=>st.role=='tank'?.5*st.out/av.mo+.5*st.ehp/av.me:st.out/av.mo;
+let MS=[];
+function meta(){
+  const R={};MS=[];
+  S.classes.forEach(c=>{ensureC(c);const RL=S.races.filter(r=>c.rc.includes(r.id));
+    const x=R[c.id]={c,specs:analyzeC(c).specs.map(s=>{if(!RL.length)return{...s,c,rcs:[],norace:1};
+      const L=RL.map(r=>{const st=calc(c,s.al,s.ti,r);return{r,st,v:val(st)}}),vm=Math.max(...L.map(q=>q.v));
+      L.forEach(q=>q.w=Math.exp(25*(q.v/vm-1))*(q.r.hype||1));const sw=L.reduce((a,q)=>a+q.w,0);L.forEach(q=>q.p=q.w/sw);L.sort((a,b)=>b.p-a.p);
+      const st={...L[0].st};['out','ehp','php','hp','cc','mob','def','mr','burst','oom'].forEach(k=>st[k]=L.reduce((a,q)=>a+q.p*q.st[k],0));
+      return{...s,c,st,v:val(st),rcs:L}})};MS.push(...x.specs)});
+  for(const r of ['tank','dps','heal']){const L=MS.filter(s=>s.role==r);if(!L.length)continue;const av=roleAvg(L);
+    L.forEach(s=>s.ratio=ratioOf(s.st,av));
+    const W=L.map(s=>s.norace?0:Math.exp(3.5*(s.ratio-1))*s.c.hype),sw=W.reduce((a,b)=>a+b,0)||1;
+    L.forEach((s,i)=>{s.share=W[i]/sw*RSH[r];s.fair=RSH[r]/L.length})}
+  Object.values(R).forEach(x=>{const sp=x.specs,c=x.c;x.share=sp.reduce((a,s)=>a+s.share,0);x.sh=sp.map(s=>s.share/(x.share||1));
+    x.main=x.best=sp.reduce((b,s,i)=>s.share>sp[b].share?i:b,0);const m=sp[x.main];x.st=m.st;x.ratio=m.ratio;x.role=m.role;
+    x.taken=c.tr.map((t,i)=>t.t.map((o,k)=>sp.reduce((a,s,si)=>a+(s.al[i][k]?x.sh[si]:0),0)));
+    x.deadT=[];x.taken.forEach((r,i)=>r.forEach((p,k)=>{if(p<.03)x.deadT.push([i,k])}));
+    x.deadS=[];c.sp.forEach((s,j)=>{if(s.tl||!ROT.includes(s.k))return;if(!sp.some(q=>x.sh[q.ti]>.02&&(q.st.casts[j]||0)>0))x.deadS.push(j)});
+    x.rsh={};sp.forEach(s=>s.rcs.forEach(q=>x.rsh[q.r.id]=(x.rsh[q.r.id]||0)+s.share*q.p))});
+  // Parts de joueurs par race, par faction, et par rôle dans chaque faction.
+  RD={by:{},fac:[0,0],fr:[{tank:0,dps:0,heal:0},{tank:0,dps:0,heal:0}]};S.races.forEach(r=>RD.by[r.id]=0);
+  MS.forEach(s=>s.rcs.forEach(q=>{RD.by[q.r.id]+=s.share*q.p;RD.fac[q.r.f]+=s.share*q.p;RD.fr[q.r.f][s.role]+=s.share*q.p}));
+  return R}
+let RD={by:{},fac:[.5,.5],fr:[]};
+function lvl(){const s=S.sys,o=[];for(let l=1;l<60;l++){const cv=S.zones.some(z=>l>=z.a&&l<=z.b);o.push({l,gap:!cv,h:40*l**s.xpExp/(l*(s.qxp*4*(cv?1:.3)+s.mxp*40))})}return o}
+function gaps(){const r=[];let a=0;for(let l=1;l<=60;l++){const cv=S.zones.some(z=>l>=z.a&&l<=z.b);if(!cv&&!a)a=l;if((cv||l==60)&&a){r.push([a,cv?l-1:l]);a=0}}return r}
+const gear=()=>(1+Math.min(.3,S.raid.age*.03))*1.25**(S.raid.tier-1);
+function raidStats(R){
+  const av=r=>{const L=MS.filter(x=>x.role==r),s=L.reduce((a,x)=>a+x.share,0)||1;return k=>L.reduce((a,x)=>a+x.share/s*x.st[k],0)};
+  const t=av('tank'),d=av('dps'),h=av('heal');
+  return{dps:14*d('out')+2*t('out'),hps:4*h('out'),pool:2*t('php')+14*d('php')+4*h('php'),ehp:t('ehp')}}
+function fight(b,R,sk){const g=gear(),d=R.dps*sk*g,h=R.hps*sk*g,ttk=b.hp/d,def=b.dmg-h,wt=def>0?R.pool*g/def:1e9,tk=R.ehp*g>=b.hit*3;
+  let res='win',t=ttk;
+  if(!tk){res='tank';t=Math.min(ttk,15+20*sk)}else if(wt<ttk&&wt<b.enr){res='heal';t=wt}else if(ttk>b.enr){res='enrage';t=b.enr}
+  return{res,t,d,h,def,pool:R.pool*g}}
+function clear(b,R){let n=0;for(let i=0;i<100;i++)if(fight(b,R,.55+.5*i/99).res=='win')n++;return n}
+const SW=[['bal','Équilibre des classes',.16],['tal','Diversité des spés',.08],['kit','Richesse des sorts',.06],['fac','Factions & races',.08],['pvp','JcJ',.08],['lv','Leveling',.1],['eco','Économie',.09],['raid','Raids',.13],['fresh','Contenu & butin',.14],['stab','Stabilité',.08]];
+// Factions & races : factions à égalité, chaque race jouée, chaque faction capable de monter un raid, aucune classe sans race.
+function facScore(){const tot=RD.fac[0]+RD.fac[1]||1,fa=RD.fac[0]/tot,iss=[];let pen=Math.max(0,Math.abs(fa-.5)-.05)*250;
+  if(Math.abs(fa-.5)>.05)iss.push(['fac',fa>.5?0:1]);
+  [0,1].forEach(f=>{const L=S.races.filter(r=>r.f==f);if(!L.length){pen+=30;return}const fair=1/L.length,ft=RD.fac[f]||1e-9;
+    L.forEach(r=>{const q=RD.by[r.id]/ft;if(q<.35*fair){pen+=(1-q/(.35*fair))*10;iss.push(['rare',r])}if(q>2.2*fair){pen+=(q-2.2*fair)*60;iss.push(['dom',r])}});
+    ['tank','heal'].forEach(ro=>{const k=RD.fr[f][ro]/ft;if(k<.55*RSH[ro]){pen+=15*(1-k/(.55*RSH[ro]));iss.push(['role',f,ro])}})});
+  S.classes.forEach(c=>{if(!S.races.some(r=>c.rc?.includes(r.id))){pen+=25;iss.push(['norace',c])}});
+  return{fac:cl(100-pen,0,100),fa,iss}}
+function kitDed(x){const ks=new Set(x.c.sp.filter((s,j)=>knows(s,x.main)&&(!s.tl||x.st.has[j])).map(s=>s.k));
+  return(ks.has('c')?0:10)+(ks.has('m')?0:x.role=='heal'?4:8)+(ks.has('p')?0:6)+(ks.has('f')?0:4)+x.deadS.length*6+Math.min(15,x.deadT.length*1.5)}
+function scores(R){
+  const X=Object.values(R);
+  const bal=cl(100-300*MS.reduce((s,x)=>s+Math.abs(x.ratio-1),0)/MS.length,0,100);
+  const via=MS.reduce((a,s)=>a+Math.min(1,s.share/s.fair),0)/MS.length;
+  const tal=cl((via-.6)/.35*100,0,100);
+  const kit=cl(100-2.5*X.reduce((a,x)=>a+kitDed(x),0)/X.length,0,100);
+  const cm=X.reduce((a,x)=>x.st.cc>a.st.cc?x:a);
+  const ah=X.reduce((s,x)=>s+x.st.php,0)/X.length,ao=X.reduce((s,x)=>s+x.st.out,0)/X.length;
+  const ttk=ah/(ao*S.sys.pvp);
+  let burst=0,bc=null,bs='';MS.forEach(x=>{const b=x.st.burst*S.sys.pvp;if(b>burst){burst=b;bc=x;bs=x.st.bn}});
+  const br=burst/Math.min(...X.map(x=>x.st.hp));
+  const pvp=cl(100-(ttk<8?(8-ttk)*8:ttk>16?(ttk-16)*5:0)-(br>.7?(br-.7)*80:0)-(cm.st.cc>.55?(cm.st.cc-.55)*150:0),0,100);
+  const L=lvl(),H=L.reduce((s,x)=>s+x.h,0),ng=L.filter(x=>x.gap).length;
+  const lv=cl(100-(H<25?(25-H)*3:H>45?(H-45)*2:0)-ng*3,0,100);
+  const s=S.sys,net=(s.gold-(s.repair*.06+s.tax*.35))/s.gold;
+  const eco=cl(100-Math.abs(S.infl-1)*150-Math.max(0,s.repair-60)*.8-Math.max(0,s.tax-15)*3-Math.max(0,3-s.gold)*10,0,100);
+  const RS=raidStats(R),rates=S.raid.b.map(b=>clear(b,RS));
+  const raid=cl(100-rates.reduce((a,r)=>a+(r<20?20-r:r>75?r-75:0),0)/rates.length*1.3,0,100);
+  const fresh=cl(S.fresh-Math.max(0,8-s.loot)*6,0,100);
+  const stab=cl(100-S.bugs*4,0,100);
+  const F=facScore();
+  const o={fac:F.fac,fa:F.fa,fiss:F.iss,bal,tal,kit,cm,pvp,lv,eco,raid,fresh,stab,ttk,br,bc,bs,H,ng,net,R:RS,rates};
+  o.tgt=cl(SW.reduce((a,[k,,w])=>a+o[k]*w,0)-S.anger,0,100);
+  return o}
+
+/* ---------- drawing helpers ---------- */
+function heroSVG(c,s=44,role){role=role||(M&&M[c.id]?.role)||c.tr?.[0]?.role||'dps';const w=role=='tank'?`<rect x="4" y="20" width="10" height="15" rx="3" fill="${c.col}" stroke="#0008"/>`:role=='heal'?`<line x1="34" y1="11" x2="34" y2="45" stroke="#8a6a44" stroke-width="2.5"/><circle cx="34" cy="9" r="4" fill="#fff6c0"/>`:`<line x1="30" y1="35" x2="39" y2="12" stroke="#dfe6f0" stroke-width="3" stroke-linecap="round"/>`;
+  return`<svg viewBox="0 0 44 50" width="${s}" height="${s}" aria-hidden="true"><ellipse cx="22" cy="47" rx="12" ry="3" fill="#0006"/><rect x="15" y="34" width="5" height="12" fill="#2a2238"/><rect x="24" y="34" width="5" height="12" fill="#2a2238"/><path d="M12 37Q12 20 22 19Q32 20 32 37Z" fill="${c.col}"/><path d="M22 19Q32 20 32 37L22 37Z" fill="#0003"/><circle cx="22" cy="13" r="7" fill="#f0c9a2"/><path d="M14 13Q22 1 30 13L30 9Q22-1 14 9Z" fill="${c.col}"/>${w}</svg>`}
+function bossSVG(b,s=64){const c=b.col;const ex=b.shape==2?`<path d="M10 30L0 12L18 24Z M54 30L64 12L46 24Z" fill="${c}" opacity=".7"/>`:b.shape==1?`<path d="M20 10l4-8 4 8 4-8 4 8 4-8 4 8z" fill="#ffd166"/>`:`<rect x="2" y="32" width="12" height="16" rx="5" fill="${c}"/><rect x="50" y="32" width="12" height="16" rx="5" fill="${c}"/>`;
+  return`<svg viewBox="0 0 64 64" width="${s}" height="${s}" aria-hidden="true">${ex}<ellipse cx="32" cy="40" rx="20" ry="18" fill="${c}"/><path d="M32 22A20 18 0 0 1 52 40A20 18 0 0 1 32 58Z" fill="#0003"/><circle cx="32" cy="22" r="12" fill="${c}"/><path d="M22 14L16 2L26 12Z M42 14L48 2L38 12Z" fill="#e8e0d0"/><circle cx="27" cy="22" r="2.6" fill="#ffef7a"/><circle cx="37" cy="22" r="2.6" fill="#ffef7a"/></svg>`}
+function hero(X,x,y,col,role,f,s,dir){
+  X.save();X.translate(x,y);X.scale(s*dir,s);
+  X.fillStyle='rgba(0,0,0,.35)';X.beginPath();X.ellipse(0,0,7,2,0,0,7);X.fill();
+  const k=Math.sin(f)*2.5;X.fillStyle='#241d36';X.fillRect(-4+k*.6,-8,3,8);X.fillRect(1-k*.6,-8,3,8);
+  X.fillStyle=col;X.beginPath();X.moveTo(-6,-7);X.quadraticCurveTo(-6,-19,0,-19);X.quadraticCurveTo(6,-19,6,-7);X.fill();
+  X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.moveTo(0,-19);X.quadraticCurveTo(6,-19,6,-7);X.lineTo(0,-7);X.fill();
+  X.fillStyle='#f0c9a2';X.beginPath();X.arc(0,-23,4,0,7);X.fill();
+  X.fillStyle=col;X.beginPath();X.arc(0,-24,4.4,Math.PI,0);X.fill();
+  if(role=='tank'){X.fillStyle=col;X.strokeStyle='#0009';X.lineWidth=1;X.fillRect(-10,-17,5,9);X.strokeRect(-10,-17,5,9)}
+  else if(role=='heal'){X.strokeStyle='#8a6a44';X.lineWidth=1.6;X.beginPath();X.moveTo(7,-1);X.lineTo(7,-26);X.stroke();X.fillStyle='#fff6c0';X.beginPath();X.arc(7,-27,2.2,0,7);X.fill()}
+  else{X.strokeStyle='#e6ecf5';X.lineWidth=2;X.lineCap='round';X.beginPath();X.moveTo(5,-11);X.lineTo(10,-22);X.stroke()}
+  X.restore()}
+function fit(cv){const d=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(cv.width!=Math.round(w*d)||cv.height!=Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}const X=cv.getContext('2d');X.setTransform(d,0,0,d,0,0);return[X,w,h]}
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- world ---------- */
+const wcv=$('#world');let walkers=[],stars=[];
+for(let i=0;i<70;i++)stars.push([Math.random(),Math.random()*.55,Math.random()*1.4+.3]);
+const online=()=>Math.round(S.players*cl(.1+.0015*S.fresh+.0015*S.sat,.05,.4));
+function populate(){
+  const X=Object.values(M),n=cl(Math.round(online()/3500),6,90);walkers=[];
+  for(let i=0;i<n;i++){let r=Math.random(),c=MS[0];for(const x of MS){r-=x.share;if(r<=0){c=x;break}}
+    walkers.push({x:Math.random(),d:Math.random(),v:rnd(.00015,.0004)*(Math.random()<.5?-1:1),f:Math.random()*7,c:c.c,role:c.role})}
+  walkers.sort((a,b)=>a.d-b.d)}
+function ridge(X,w,h,base,amp,a,b,col){X.fillStyle=col;X.beginPath();X.moveTo(0,h);for(let x=0;x<=w;x+=8)X.lineTo(x,base-(Math.sin(x*a)*.6+Math.sin(x*b+1.3)*.4)*amp-amp);X.lineTo(w,h);X.fill()}
+function drawWorld(){
+  const[X,w,h]=fit(wcv);
+  const g=X.createLinearGradient(0,0,0,h);g.addColorStop(0,'#15123a');g.addColorStop(1,'#35577a');X.fillStyle=g;X.fillRect(0,0,w,h);
+  X.fillStyle='#fff';stars.forEach(([x,y,r])=>{X.globalAlpha=.4+.6*r/1.7;X.fillRect(x*w,y*h,r,r)});X.globalAlpha=1;
+  X.fillStyle='#f4efdc';X.beginPath();X.arc(w*.83,h*.24,Math.min(26,h*.12),0,7);X.fill();X.fillStyle='#35577a';X.beginPath();X.arc(w*.83+9,h*.24-4,Math.min(22,h*.1),0,7);X.globalAlpha=.25;X.fill();X.globalAlpha=1;
+  X.fillStyle='#c7b6ff';X.beginPath();X.arc(w*.7,h*.14,6,0,7);X.fill();
+  ridge(X,w,h,h*.62,h*.14,.006,.013,'#2e3a6e');
+  // castle
+  const cx=w*.6,cb=h*.6;X.fillStyle='#1f2550';
+  [[-46,40,10],[-30,62,14],[-12,50,26],[16,74,16],[36,44,12]].forEach(([dx,ht,wd])=>{X.fillRect(cx+dx,cb-ht,wd,ht);X.beginPath();X.moveTo(cx+dx-3,cb-ht);X.lineTo(cx+dx+wd/2,cb-ht-wd*1.1);X.lineTo(cx+dx+wd+3,cb-ht);X.fill()});
+  X.fillStyle='#ffd166';[[-26,40],[-22,50],[22,56],[24,40],[-6,36],[40,30]].forEach(([dx,dy])=>X.fillRect(cx+dx,cb-dy,3,4));
+  ridge(X,w,h,h*.74,h*.07,.011,.02,'#232b57');
+  const gg=X.createLinearGradient(0,h*.72,0,h);gg.addColorStop(0,'#1c2148');gg.addColorStop(1,'#120f2a');X.fillStyle=gg;X.fillRect(0,h*.74,w,h*.26);
+  X.fillStyle='#2a2f5e';X.fillRect(0,h*.8,w,h*.1);
+  walkers.forEach(p=>{if(!RM){p.x+=p.v;p.f+=.18;if(p.x>1.03)p.x=-.03;if(p.x<-.03)p.x=1.03}
+    hero(X,p.x*w,h*.77+p.d*h*.2,p.c.col,p.role,p.f,.9+p.d*.7,p.v>0?1:-1)});
+  if(!RM)requestAnimationFrame(drawWorld)}
+
+/* ---------- UI ---------- */
+function sl(p,l,a,b,st){const v=get(p);return`<label class="sl"><span>${l}</span><input type="range" id="i-${p.replace(/\./g,'-')}" data-p="${p}" min="${a}" max="${b}" step="${st}" value="${v}"><output>${fv(v)}</output></label>`}
+function top(){
+  const h=S.hist,pv=h.length>1?h[h.length-2]:null,dp=pv?S.players-pv.p:0,on=online(),dO=pv&&pv.o!=null?on-pv.o:0,em=d=>d?`<em class="${d>0?'up':'dn'}">${d>0?'+':''}${fk(d)}</em>`:'';
+  $('#stats').innerHTML=[['Semaine',S.week+' / 52'],['Abonnés',fk(S.players)+em(dp)],['Connectés',fk(on)+em(dO)],['Satisfaction',Math.round(S.sat)+`<em class="${SC.tgt>=S.sat?'up':'dn'}">→ ${Math.round(SC.tgt)}</em>`],['Bugs',Math.round(S.bugs)],['Mode',S.mode=='story'?'Histoire':'Bac à sable']].map(([a,b])=>`<div class="st"><span>${a}</span><b>${b}</b></div>`).join('');
+  $('#deploy').textContent=`Déployer le patch 1.${S.raid.tier-1}.${S.week}`}
+const col=v=>v<50?'var(--bad)':v<70?'var(--warn)':'var(--ac)';
+
+const tDesc=(c,o,v,role)=>o.e=='spell'?`Apprend « ${c.sp[o.a].n} » : ${c.sp[o.a].x}`:o.e=='sp'?`+${fv(v)} % de ${'hr'.includes(c.sp[o.a].k)?'soins':'dégâts'} de ${c.sp[o.a].n}`:ET[o.e](fv(v),role=='heal');
+const RTAG={tank:'Tank',dps:'Dégâts',heal:'Soins'};
+// Change le rôle d’une spé : ses propres sorts (spé et talents) passent des dégâts aux soins ou l’inverse.
+function setRole(c,ti,r){const t=c.tr[ti],old=t.role;if(old==r)return 0;t.role=r;let n=0;
+  const conv=r=='heal'?{d:'h',o:'r'}:{h:'d',r:'o'};
+  c.sp.forEach(s=>{if((s.sc==ti+1||s.tl==ti+1)&&conv[s.k]){s.k=conv[s.k];n++}});
+  if(r=='tank'&&!t.hp&&!t.ar){t.hp=50;t.ar=35}if(old=='tank'&&r!='tank'){t.hp=0;t.ar=0}return n}
+const roleWarn=(c,ti)=>{const t=c.tr[ti];return c.sp.some(s=>knows(s,ti)&&!s.tl&&RK[t.role].includes(s.k)&&s.cd<=G)?'':`Spé ${t.n} : aucun sort de ${t.role=='heal'?'soins':'dégâts'} à 1,5 s connu de cette spé, elle ne fait rien entre deux sorts. Ajoutez-en un ou changez la famille d’un de ses sorts.`};
+const kchip=k=>`<span class="tag" style="color:${KC[k]};background:${KC[k]}1f">${KN(k)}</span>`;
+function spellSliders(p,s){
+  return ROT.includes(s.k)?sl(p+'.d','hr'.includes(s.k)?'Soins':'Dégâts',50,9000,10)+sl(p+'.c','Coût en mana',0,1500,5)+sl(p+'.cd','Recharge (s)',1.5,120,.5)
+    :s.k=='c'?sl(p+'.d','Durée du contrôle (s)',.5,20,.5)+sl(p+'.cd','Recharge (s)',5,180,1)
+    :s.k=='m'?sl(p+'.d','Distance (m)',5,60,1)+sl(p+'.cd','Recharge (s)',5,180,1)
+    :s.k=='p'?sl(p+'.d','Réduction des dégâts %',5,100,1)+sl(p+'.u','Durée (s)',1,30,.5)+sl(p+'.cd','Recharge (s)',10,600,5):''}
+function spellHTML(c,i,s,j){const sls=spellSliders(`classes.${i}.sp.${j}`,s);
+  return`<div class="spell"><div class="h"><b>${esc(s.n)}</b>${kchip(s.k)}${s.tl?`<span class="tag">Talent</span>`:''}<small id="ss-${j}"></small></div><div class="x">${esc(s.x)}</div>${sls?`<div class="sls">${sls}</div>`:''}</div>`}
+// Sorts regroupés : ceux de la classe (communs aux trois spés), puis ceux de chaque spé.
+const spellGroups=c=>[{n:'Sorts de classe — communs aux trois spés',L:c.sp.map((s,j)=>[s,j]).filter(([s])=>!s.sc&&!s.tl)},...c.tr.map((t,ti)=>({n:`Spé ${t.n} · ${RTAG[t.role]}`,L:c.sp.map((s,j)=>[s,j]).filter(([s])=>s.sc==ti+1||s.tl==ti+1)}))].map(g=>({...g,L:g.L.sort((a,b)=>KORD.indexOf(a[0].k)-KORD.indexOf(b[0].k))}));
+function rClasses(){
+  const c=S.classes.find(c=>c.id==S.sel)||S.classes[0],i=S.classes.indexOf(c);S.sel=c.id;
+  const ct=S.ctab||'talents';let body='';
+  if(ct=='stats')body=`<h3>Statistiques de la classe</h3><div class="sls">${sl(`classes.${i}.hp`,'Points de vie',2000,16000,100)}${sl(`classes.${i}.mana`,'Mana max',500,8000,100)}${sl(`classes.${i}.regen`,'Régén. mana /s',5,120,1)}${sl(`classes.${i}.armor`,'Armure %',0,80,1)}</div>
+    ${c.tr.map((t,ti)=>`<h3>Spé ${esc(t.n)}</h3><div class="fgrid"><label class="fl"><span>Rôle de la spé</span><select data-role="${i}-${ti}">${['tank','dps','heal'].map(r=>`<option value="${r}"${r==t.role?' selected':''}>${RTAG[r]}</option>`).join('')}</select></label></div><div id="rw-${ti}"></div><div class="sls">${sl(`classes.${i}.tr.${ti}.hp`,'Bonus de PV de la spé %',0,150,1)}${sl(`classes.${i}.tr.${ti}.ar`,'Armure de la spé %',0,80,1)}</div>`).join('')}
+    <h3>Statistique principale et races</h3><div class="fgrid">${tsel(`classes.${i}.ms`,c.ms,'Statistique principale',[['for','Force'],['agi','Agilité'],['int','Intelligence']])}</div><div class="row" style="flex-wrap:wrap;gap:6px 14px">${S.races.map(r=>rcBox(r,c,0)).join('')}</div>
+    <h3>Les trois spés</h3><div class="prof" id="profs"></div>`;
+  if(ct=='sorts')body=`<p class="mu">Les sorts de classe sont connus des trois spés : les modifier change toutes les spés en même temps. Une spé de soins ne lance que des sorts de soins, une spé tank ou dégâts que des sorts de dégâts. Tout est modifiable : nom, famille, spé, description, valeurs.</p>`+spellsEditor(c,`classes.${i}`,'ss');
+  if(ct=='talents'){
+    const st=validSel(c,S.selT);S.selT=st;
+    body=`<p class="mu">51 points au niveau 60. Chaque palier demande 5 points dans l’arbre, le talent ultime en demande 30. Chaque arbre est une spé avec son rôle. Cliquez un arbre pour voir le build de sa spé, et un talent pour le modifier entièrement (nom, effet, palier, rangs) ou le supprimer. En pointillés rouges : talents que personne ne prend.</p>
+    <div class="trees">${c.tr.map((t,ti)=>`<div class="tree" id="tr-${ti}"><button class="th" data-spec="${ti}" type="button"><b>${esc(t.n)}</b><span class="tag">${RTAG[t.role]}</span> <span id="tsh-${ti}"></span></button><div class="tg" id="tg-${ti}"></div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-act="tadd" data-ti="${ti}" type="button">+ Talent</button></div></div>`).join('')}</div>
+    ${talentEditor(c,`classes.${i}`,st)}`}
+  $('#main').innerHTML=`<div class="g2"><div class="card stick"><h2>Méta actuelle</h2><p class="mu">Chaque spé est comparée aux autres spés de son rôle (trait blanc = moyenne). Les joueurs suivent la méta : une spé trop forte vide les autres.</p><div id="meta"></div></div>
+  <div class="card"><div class="edh"><span id="chero">${heroSVG(c,56)}</span><div><h2>${esc(c.n)}</h2>${c.tr.map(t=>`<span class="tag">${RTAG[t.role]}</span>`).join(' ')}</div><div id="cst" class="cst"></div></div>
+  <div id="cwarn"></div><div class="sub" role="tablist">${[['talents','Arbres de talents'],['sorts',`Sorts (${c.sp.length})`],['stats','Stats et rôles']].map(([k,l])=>`<button type="button" role="tab" data-ctab="${k}" aria-selected="${k==ct}">${l}</button>`).join('')}</div>${body}</div></div>`;oClasses()}
+function oClasses(){
+  $('#meta').innerHTML=['tank','dps','heal'].map(r=>`<div class="role">${ROLE[r]}</div>`+MS.filter(s=>s.role==r).sort((a,b)=>b.ratio-a.ratio).map(s=>`<button class="mrow" data-sel="${s.c.id}" data-spec="${s.ti}" aria-current="${s.c.id==S.sel&&s.ti==(S.vspec??M[S.sel].main)}"><span class="nm">${heroSVG(s.c,26,r)}<span>${esc(s.c.n)}<small style="display:block;text-align:left">${esc(s.c.tr[s.ti].n)}</small></span></span><span class="bar"><i style="width:${cl(s.ratio/1.6*100,2,100)}%;background:${s.c.col}"></i><span class="mid" style="left:62.5%"></span></span><small>${Math.round(s.ratio*100)} · ${(s.share*100).toFixed(1).replace('.',',')}%</small></button>`).join('')).join('')+`<p class="mu" style="margin-top:10px">Chiffres : puissance relative dans le rôle · part des joueurs.</p>`;
+  const x=M[S.sel],c=x.c,vs=S.vspec??x.main,sp=x.specs[vs],st=sp.st,hl=sp.role=='heal';
+  $('#chero').innerHTML=heroSVG(c,56,sp.role);
+  $('#cst').innerHTML=[['Spé',esc(c.tr[vs].n)],[hl?'Soins/s':'Dégâts/s',Math.round(st.out)],['PV',fk(st.hp)],...(sp.role=='tank'?[['PV effectifs',fk(st.ehp)]]:[]),['Puissance',Math.round(sp.ratio*100)+' %'],['Mana',st.mr<1?'à sec à '+Math.round(st.oom)+' s':'tient le combat'],['Contrôle',Math.round(st.cc*100)+' %'],['Joueurs',(sp.share*100).toFixed(1).replace('.',',')+' %']].map(([a,b])=>`<div>${a}<b class="${(a=='Mana'&&st.mr<1)||(a=='Contrôle'&&st.cc>.55)||(a=='Puissance'&&(sp.ratio>1.12||sp.ratio<.88))?'dn':''}">${b}</b></div>`).join('');
+  if($('#cwarn')){const w=fcheck(c,x).filter(([,t])=>!t.includes('nom')),nb=w.filter(q=>q[0]=='bad').length;
+    $('#cwarn').innerHTML=w.length?`<details class="wbox"${S.wopen!==false?' open':''}><summary><b class="${nb?'dn':''}">${w.length} souci${w.length>1?'s':''} sur cette classe</b>${nb?` · ${nb} grave${nb>1?'s':''}`:''}</summary><div class="wlist">${w.map(([k,t])=>`<div class="note ${k}">${esc(t)}</div>`).join('')}</div></details>`:'<div class="note ok" style="margin:10px 0 0">Aucun souci sur cette classe.</div>'}
+  c.tr.forEach((t,ti)=>{const e=$('#rw-'+ti);if(e){const w=roleWarn(c,ti);e.innerHTML=w?`<div class="note bad">${esc(w)}</div>`:''}});
+  if($('#profs'))$('#profs').innerHTML=x.specs.map(s=>`<div>${esc(c.tr[s.ti].n)} · ${RTAG[s.role]}<b>${Math.round(s.st.out)} ${s.role=='heal'?'soins':'dégâts'}/s · ${Math.round(s.ratio*100)} %</b>PV ${fk(s.st.hp)} · contrôle ${Math.round(s.st.cc*100)} % · mobilité ${Math.round(s.st.mob)} m/min · ${(s.share*100).toFixed(1).replace('.',',')} % des joueurs<br>${s.rcs.length?'Races : '+s.rcs.slice(0,3).map(q=>`${esc(q.r.n)} ${Math.round(q.p*100)} %`).join(' · '):'<span class="dn">Aucune race ne peut la jouer</span>'}</div>`).join('');
+  c.sp.forEach((s,j)=>{const e=$('#ss-'+j);if(!e)return;let t='',bad=false;
+    if(ROT.includes(s.k)){const users=x.specs.filter(q=>knows(s,q.ti)&&RK[q.role].includes(s.k)&&(!s.tl||q.st.has[j]));
+      if(!users.length){t=s.tl?'Talent que personne ne prend':'Aucune spé ne peut s’en servir';bad=true}
+      else{t=users.map(q=>`${c.tr[q.ti].n} : ${Math.round(q.st.casts[j]||0)}`).join(' · ')+' lancers / 2 min';bad=users.every(q=>!(q.st.casts[j]>0))}}
+    else if(s.tl&&!x.specs.some(q=>q.st.has[j])){t='Talent que personne ne prend';bad=true}
+    else if(s.k=='c')t=`Contrôle ${Math.round(Math.min(1,s.d/s.cd)*100)} % du temps`;
+    else if(s.k=='m')t=`${Math.round(s.d/s.cd*60)} m/min`;
+    else if(s.k=='p')t=`−${Math.round(s.d*Math.min(1,s.u/s.cd))} % de dégâts en moyenne`;
+    else t='Pour le plaisir des joueurs';
+    e.textContent=t;e.className=(e.closest('.srow')?'sst ':'')+(bad?'dn':'')});
+  c.tr.forEach((t,ti)=>{const g=$('#tg-'+ti);if(!g)return;const al=x.specs[vs].al;
+    $('#tr-'+ti).classList.toggle('on',ti==vs);
+    $('#tsh-'+ti).textContent=`· ${(x.specs[ti].share*100).toFixed(1).replace('.',',')} % des joueurs · build ${x.specs[ti].pts.join('/')}`;
+    g.innerHTML=t.t.map((o,k)=>{const r=al[ti][k],dead=x.taken[ti][k]<.03,cur=S.selT&&S.selT[0]==ti&&S.selT[1]==k;
+      return`<button type="button" class="ti${r?' on':''}${dead?' dead':''}${o.tr==6?' cap':''}" style="--cc:${c.col};grid-row:${o.tr+1};grid-column:${tcol(t,o)}" data-tal="${ti}-${k}" aria-current="${!!cur}" title="${esc(o.n)} : ${esc(tDesc(c,o,o.v,t.role))}" aria-label="${esc(o.n)}, ${r} sur ${o.r}">${tIcon(c,o)}<span class="rk">${r}/${o.r}</span></button>`}).join('')});
+  if(S.selT&&$('#tdesc')){const[ti,k]=S.selT,o=c.tr[ti].t[k],role=c.tr[ti].role;
+    $('#tdesc').textContent=(o.r>1&&o.e!='spell'?'Par rang : ':'')+tDesc(c,o,o.v,role)+(o.r>1&&o.e!='spell'?` (au rang ${o.r} : ${tDesc(c,o,o.v*o.r,role)})`:'');
+    const p=x.taken[ti][k];$('#tpop').innerHTML=`Pris par <b class="${p<.03?'dn':''}">${Math.round(p*100)} %</b> des joueurs de la classe${p<.03?' : talent mort, personne ne le prend':''}.`}}
+function rSys(){
+  const s=k=>sl('sys.'+k,SYS[k][0],SYS[k][1],SYS[k][2],SYS[k][3]);
+  $('#main').innerHTML=`<div class="g3">
+  <div class="card"><h2>Économie</h2><p class="mu">L’or qui entre doit ressortir via les réparations et la taxe, sinon les prix s’envolent.</p>${s('gold')}${s('repair')}${s('tax')}<div id="eco-o"></div></div>
+  <div class="card"><h2>Butin</h2><p class="mu">Plus de butin = joueurs contents, mais le contenu est « consommé » plus vite.</p>${s('loot')}<div id="loot-o"></div></div>
+  <div class="card"><h2>Joueur contre joueur</h2><p class="mu">Multiplicateur appliqué à tous les dégâts en JcJ. Cible : 8 à 16 s pour tuer quelqu’un.</p>${s('pvp')}<div id="pvp-o"></div></div></div>`;oSys()}
+function oSys(){
+  const s=S.sys,sk=s.repair*.06+s.tax*.35,tr=SC.net*4;
+  $('#eco-o').innerHTML=`<div class="row" style="margin-top:10px"><div><div class="big">${S.infl.toFixed(2).replace('.',',')}</div><small class="mu">indice des prix (1 = stable)</small></div><div><div class="big ${tr>0.3?'dn':tr<-0.3?'up':''}">${tr>0?'+':''}${tr.toFixed(1).replace('.',',')} %</div><small class="mu">par semaine</small></div></div>
+  <div class="note ${Math.abs(SC.net)<.12?'ok':Math.abs(SC.net)<.3?'warn':'bad'}">Or créé ${fv(s.gold)} · or détruit ${fv(sk)} par monstre.</div>${s.repair>60?'<div class="note bad">Réparations jugées abusives par les joueurs.</div>':''}${s.tax>15?'<div class="note bad">Taxe de l’hôtel des ventes trop élevée.</div>':''}`;
+  const dec=2.5+s.loot*.12;
+  $('#loot-o').innerHTML=`<div style="margin-top:10px"><div class="big">−${dec.toFixed(1).replace('.',',')}</div><small class="mu">fraîcheur du contenu perdue chaque semaine (actuelle : ${Math.round(S.fresh)})</small></div>${s.loot<8?'<div class="note bad">Trop peu de butin : frustration.</div>':s.loot>25?'<div class="note warn">Le contenu va s’épuiser très vite.</div>':'<div class="note ok">Taux de butin raisonnable.</div>'}`;
+  $('#pvp-o').innerHTML=`<div style="margin-top:10px"><div class="big">${SC.ttk.toFixed(1).replace('.',',')} s</div><small class="mu">temps moyen pour tuer un joueur</small></div>${SC.br>.7?`<div class="note bad">${esc(SC.bs)} (${esc(SC.bc.c.n)}) retire ${Math.round(SC.br*100)}% de la vie de la classe la plus fragile en un coup.</div>`:'<div class="note ok">Pas de one-shot.</div>'}${SC.cm.st.cc>.55?`<div class="note bad">${esc(SC.cm.c.n)} peut contrôler ses adversaires ${Math.round(SC.cm.st.cc*100)} % du temps (étourdissements, peurs, pièges…). Au-delà de 55 %, le JcJ devient frustrant.</div>`:`<div class="note ok">Contrôle maximal : ${esc(SC.cm.c.n)}, ${Math.round(SC.cm.st.cc*100)} % du temps.</div>`}`}
+
+function rLvl(){
+  $('#main').innerHTML=`<div class="g2"><div class="card"><h2>Rythme de progression</h2><p class="mu">Cible : 25 à 45 heures du niveau 1 au niveau 60.</p>${sl('sys.xpExp',SYS.xpExp[0],1.2,2.4,.05)}${sl('sys.qxp',SYS.qxp[0],20,400,5)}${sl('sys.mxp',SYS.mxp[0],1,30,1)}<div id="lv-o"></div></div>
+  <div class="card"><h2>Heures par niveau</h2><p class="mu">En rouge : niveaux sans zone de quêtes, les joueurs doivent farmer des monstres.</p><div id="lv-c"></div><h3>Zones</h3><div id="zones"></div></div></div>`;oLvl()}
+function oLvl(){
+  const L=lvl(),mx=Math.max(...L.map(x=>x.h));
+  $('#lv-o').innerHTML=`<div class="row" style="margin-top:12px"><div><div class="big">${Math.round(SC.H)} h</div><small class="mu">pour atteindre le niveau 60</small></div></div><div class="note ${SC.lv>=70?'ok':SC.lv>=50?'warn':'bad'}">${SC.H>45?'Trop long : les nouveaux joueurs décrochent.':SC.H<25?'Trop court : niveau max en un week-end.':'Durée idéale.'}${SC.ng?` ${SC.ng} niveaux sans quêtes.`:''}</div>`;
+  $('#lv-c').innerHTML=`<div class="lchart">${L.map(x=>`<i class="${x.gap?'gap':''}" style="height:${x.h/mx*100}%" title="Niveau ${x.l} : ${x.h.toFixed(1)} h"></i>`).join('')}</div><div class="ax"><span>1</span><span>20</span><span>40</span><span>60</span></div>`;
+  $('#zones').innerHTML=S.zones.slice().sort((a,b)=>a.a-b.a).map(z=>`<div class="zone"><span>${esc(z.n)}</span><span class="zt"><i style="left:${(z.a-1)/60*100}%;width:${(z.b-z.a+1)/60*100}%"></i></span></div>`).join('')+gaps().map(([a,b])=>`<div class="zone"><span class="dn">Trou ${a}–${b}</span><span class="zt"><i class="gap" style="left:${(a-1)/60*100}%;width:${(b-a+1)/60*100}%"></i></span></div>`).join('')}
+
+function rRaid(){
+  const r=S.raid;
+  $('#main').innerHTML=`<div class="g2"><div><h2>${esc(r.n)}</h2><p class="mu">Palier ${r.tier} · ouvert depuis ${r.age} sem. (l’équipement des joueurs progresse chaque semaine). Cible : 20 à 75 % des guildes tuent chaque boss.</p>
+  ${r.b.map((b,i)=>`<div class="card" style="margin-bottom:12px"><div class="boss">${bossSVG(b)}<div style="flex:1"><h3 style="margin:0;color:var(--ink)">${esc(b.n)}</h3><div class="gauge"><span class="z"></span><i id="rg-${i}"></i></div><small class="mu" id="rr-${i}"></small></div></div>
+  <div class="sls">${sl(`raid.b.${i}.hp`,'Points de vie',2e5,2e7,5e4)}${sl(`raid.b.${i}.dmg`,'Dégâts de raid /s',100,9000,50)}${sl(`raid.b.${i}.enr`,'Enrage (s)',120,900,10)}${sl(`raid.b.${i}.hit`,'Frappe sur le tank',500,20000,100)}</div></div>`).join('')}</div>
+  <div class="card" style="align-self:start"><h2>Serveur de test</h2><p class="mu">Lancez une guilde sur un boss pour voir le combat.</p>
+  <div class="row"><select id="fb" aria-label="Boss">${r.b.map((b,i)=>`<option value="${i}">${esc(b.n)}</option>`).join('')}</select><select id="fs" aria-label="Niveau de guilde"><option value=".65">Guilde casual</option><option value=".8" selected>Guilde moyenne</option><option value="1">Guilde élite</option></select><button class="btn" data-act="fight">Lancer le combat</button></div>
+  <canvas id="fcv" style="margin-top:12px"></canvas><div class="note" id="fres">Composition : 2 tanks, 4 soigneurs, 14 dégâts, selon la popularité des classes.</div></div></div>`;
+  oRaid();drawFight(null,0)}
+function oRaid(){S.raid.b.forEach((b,i)=>{const r=SC.rates[i],f=fight(b,SC.R,.8),e=$('#rg-'+i);if(!e)return;e.style.left=r+'%';e.style.background=r<20||r>75?'var(--bad)':'var(--ac)';
+  $('#rr-'+i).innerHTML=`<b class="${r<20||r>75?'dn':'up'}">${r} %</b> des guildes · `+({win:`guilde moyenne : victoire en ${mmss(f.t)}`,enrage:'mur de dégâts : enrage atteint',heal:`mur de soins : raid mort à ${mmss(f.t)}`,tank:'le tank meurt en trois coups'})[f.res]})}
+
+let fAnim=0;
+function drawFight(st,p){
+  const cv=$('#fcv');if(!cv)return;const[X,w,h]=fit(cv);
+  const g=X.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1d1740');g.addColorStop(1,'#3a2a3a');X.fillStyle=g;X.fillRect(0,0,w,h);
+  X.fillStyle='#2a2140';X.beginPath();X.ellipse(w/2,h*.82,w*.55,h*.22,0,0,7);X.fill();
+  const b=S.raid.b[+($('#fb')?.value||0)],bx=w*.74,by=h*.72,bs=Math.min(w,h*1.6)/260;
+  // boss
+  X.save();X.translate(bx,by);X.scale(bs,bs);const sh=st&&st.f.res=='win'&&p>=1;
+  if(sh)X.globalAlpha=.35;
+  X.fillStyle='rgba(0,0,0,.35)';X.beginPath();X.ellipse(0,6,60,12,0,0,7);X.fill();
+  X.fillStyle=b.col;
+  if(b.shape%3==2){X.globalAlpha*=.75;X.beginPath();X.moveTo(-20,-60);X.lineTo(-90,-120);X.lineTo(-40,-40);X.fill();X.beginPath();X.moveTo(20,-60);X.lineTo(90,-120);X.lineTo(40,-40);X.fill();X.globalAlpha=sh?.35:1}
+  if(b.shape%3==0){X.beginPath();X.ellipse(-58,-30,16,22,0,0,7);X.ellipse(58,-30,16,22,0,0,7);X.fill()}
+  X.beginPath();X.ellipse(0,-40,50,44,0,0,7);X.fill();
+  X.fillStyle='rgba(0,0,0,.25)';X.beginPath();X.ellipse(0,-40,50,44,0,-Math.PI/2,Math.PI/2);X.lineTo(0,-84);X.fill();
+  X.fillStyle=b.col;X.beginPath();X.arc(-10,-92,26,0,7);X.fill();
+  X.fillStyle='#e8e0d0';X.beginPath();X.moveTo(-28,-108);X.lineTo(-44,-136);X.lineTo(-18,-114);X.fill();X.beginPath();X.moveTo(6,-110);X.lineTo(14,-140);X.lineTo(14,-110);X.fill();
+  if(b.shape%3==1){X.fillStyle='#ffd166';for(let k=-2;k<=2;k++){X.beginPath();X.moveTo(-10+k*9-4,-116);X.lineTo(-10+k*9,-128);X.lineTo(-10+k*9+4,-116);X.fill()}}
+  X.fillStyle='#ffef7a';X.beginPath();X.arc(-20,-94,4,0,7);X.arc(-2,-94,4,0,7);X.fill();
+  X.restore();X.globalAlpha=1;
+  // raid
+  const comp=raidComp();
+  comp.forEach((c,k)=>{const dead=st&&((st.f.res=='tank'&&c.role=='tank'&&p>.9)||(st.f.res!='win'&&p>=1));
+    const[x,y]=c.pos(w,h);X.globalAlpha=dead?.3:1;hero(X,x,y,c.col,c.role,p*40+k,1.3,1);X.globalAlpha=1;
+    if(st&&p<1&&!RM&&Math.random()<.12){X.strokeStyle=c.role=='heal'?'#fff6c0':c.col;X.lineWidth=2;X.beginPath();if(c.role=='heal'){X.arc(x,y-20,10,0,7)}else{const q=Math.random();X.moveTo(x+(bx-x)*q,y-14+(by-60-y)*q);X.lineTo(x+(bx-x)*(q+.06),y-14+(by-60-y)*(q+.06))}X.stroke()}});
+  // bars
+  const t=st?st.f.t*Math.min(1,p):0,bh=st?cl(1-st.f.d*t/b.hp,0,1):1,rh=st?cl(1-Math.max(0,st.f.def)*t/st.f.pool,0,1)*(st.f.res!='win'&&p>=1?0:1):1;
+  const bar=(x,y,ww,v,c,l)=>{X.fillStyle='#0008';X.fillRect(x,y,ww,12);X.fillStyle=c;X.fillRect(x,y,ww*v,12);X.fillStyle='#f3efff';X.font='600 13px Inter,sans-serif';X.fillText(l,x,y-4)};
+  bar(w*.52,22,w*.44,bh,'#ff6b81',b.n);bar(w*.04,22,w*.4,rh,'#5ce1e6','Raid');
+  X.fillStyle='#f3efff';X.font='700 18px Cinzel,serif';X.textAlign='center';X.fillText(mmss(t),w/2,h-14);X.textAlign='start'}
+function raidComp(){
+  const X=Object.values(M),o=[];
+  const fill=(r,n,rows)=>{const L=MS.filter(x=>x.role==r);const s=L.reduce((a,x)=>a+x.share,0);let acc=[];L.forEach(x=>{const k=Math.round(x.share/s*n);for(let i=0;i<k;i++)acc.push(x.c)});while(acc.length<n)acc.push(L.reduce((a,b)=>b.share>a.share?b:a).c);acc=acc.slice(0,n);
+    acc.forEach((c,i)=>o.push({col:c.col,role:r,pos:(w,h)=>rows(i,w,h)}))};
+  fill('tank',2,(i,w,h)=>[w*.52,h*.66+i*h*.14]);
+  fill('dps',14,(i,w,h)=>[w*(.2+(i%7)*.042),h*(.6+Math.floor(i/7)*.16+(i%2)*.04)]);
+  fill('heal',4,(i,w,h)=>[w*(.06+(i%2)*.05),h*(.6+Math.floor(i/2)*.17)]);
+  return o}
+function runFight(){
+  const i=+$('#fb').value,sk=+$('#fs').value,b=S.raid.b[i],f=fight(b,SC.R,sk),st={f},t0=performance.now();cancelAnimationFrame(fAnim);
+  $('#fres').className='note';$('#fres').textContent='Combat en cours…';
+  const step=now=>{const p=RM?1:Math.min(1,(now-t0)/5000);drawFight(st,p);if(p<1)fAnim=requestAnimationFrame(step);else{
+    $('#fres').className='note '+(f.res=='win'?'ok':'bad');
+    $('#fres').textContent=({win:`Victoire en ${mmss(f.t)} (enrage à ${mmss(b.enr)}). Dégâts du raid : ${fk(f.d)}/s.`,enrage:`Défaite : enrage à ${mmss(b.enr)}. Il manquait ${Math.round((b.hp/b.enr/f.d-1)*100)} % de dégâts.`,heal:`Défaite à ${mmss(f.t)} : les soigneurs rendent ${fk(f.h)}/s contre ${fk(b.dmg)}/s de dégâts.`,tank:`Défaite : la frappe de ${fk(b.hit)} tue le tank en trois coups.`})[f.res]}};
+  fAnim=requestAnimationFrame(step)}
+
+const avail=()=>{const q=new Set(S.proj.map(p=>p.cid).filter(Boolean));return[...RESERVE(),...(S.drafts||[])].filter(c=>!S.classes.some(x=>x.id==c.id)&&!q.has(c.id))};
+function rProd(){
+  const av=avail();
+  $('#main').innerHTML=`<div class="g2"><div class="card"><h2>Bilan du jeu</h2><p class="mu">Ce qui fera monter ou baisser la satisfaction au prochain patch (prévision ${Math.round(SC.tgt)}).</p><div id="scs"></div>
+   <h3>Abonnés et joueurs connectés</h3><svg class="hist" id="hist"></svg><div class="row mu" style="font-size:13px;gap:14px"><span><b style="color:#5ce1e6">●</b> Abonnés</span><span><b style="color:#ffd166">●</b> Connectés au pic du soir</span></div>
+   <p class="mu" style="margin-top:8px">Les abonnés suivent la satisfaction. La part d’abonnés qui se connectent chaque soir dépend aussi de la fraîcheur du contenu : un jeu sans nouveautés garde ses abonnés un temps, mais les serveurs se vident.</p>
+   <div class="row"><button class="btn" data-act="reset" id="reset">Nouvelle partie</button></div></div>
+  <div class="card"><h2>Production</h2><p class="mu">L’équipe de ${S.team} développeurs produit ${S.team} points par semaine, dépensés dans l’ordre de la file. La QA coûte 40 % de plus mais divise les bugs.</p>
+  <h3>File de production</h3>${S.proj.length?S.proj.map((p,i)=>`<div class="q"><div><b>${esc(p.n)}</b>${p.qa?' · avec QA':''}<div class="pick" style="margin-top:4px"><i style="width:${p.done/p.c*100}%"></i></div><small class="mu">${p.done} / ${p.c} pts · ~${Math.ceil((p.c-p.done)/S.team)} sem.</small></div><button class="btn" data-act="cancel" data-i="${i}">Annuler</button></div>`).join(''):'<p class="mu">Rien en production. Le contenu perd de sa fraîcheur chaque semaine.</p>'}
+  <h3>Lancer un projet</h3><div class="g3">${PROJ.map(p=>`<div class="tal proj"><b>${p.n}</b><small>${p.d}</small><small>${p.c} pts${p.f?` · fraîcheur +${p.f}`:''}</small>${p.k=='classe'?(av.length?`<select id="cls-pick" aria-label="Classe à sortir">${av.map(c=>`<option value="${c.id}">${esc(c.n)}${c.custom?' (Atelier)':''}</option>`).join('')}</select>`:'<small class="dn">Aucune classe prête : créez-en une dans l’Atelier de classes.</small>'):''}<label><input type="checkbox" id="qa-${p.k}" ${p.k=='fix'?'disabled':''}> Avec QA</label><button class="btn" data-act="start" data-k="${p.k}" ${p.k=='classe'&&!av.length?'disabled':''}>Ajouter</button></div>`).join('')}</div></div></div>`;oProd()}
+function oProd(){
+  $('#scs').innerHTML=SW.map(([k,l,w])=>`<div class="sc"><span>${l} <small class="mu">×${Math.round(w*100)}</small></span><span class="bar"><i style="width:${SC[k]}%;background:${col(SC[k])}"></i></span><b>${Math.round(SC[k])}</b></div>`).join('')+(S.anger>1?`<div class="note bad">Colère après les nerfs : −${Math.round(S.anger)}</div>`:'');
+  const sv=$('#hist'),w=sv.clientWidth||400,h=140,H=S.hist.map(x=>({...x,o:x.o??Math.round(x.p*.3)})),all=H.flatMap(x=>[x.p,x.o]),mx=Math.max(...all)*1.05,mn=Math.min(...all)*.9,n=Math.max(H.length-1,1);
+  const line=(k,c)=>{const pts=H.map((x,i)=>[8+i/n*(w-16),h-20-(x[k]-mn)/(mx-mn||1)*(h-40)]);return`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${c}"/>`).join('')}`};
+  sv.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  sv.innerHTML=line('p','#5ce1e6')+line('o','#ffd166')+`<text x="8" y="14" fill="#b8aedc" font-size="13">${fk(mx/1.05)}</text><text x="8" y="${h-4}" fill="#b8aedc" font-size="13">${fk(mn/.9)}</text>`}
+
+/* ---------- atelier de classes ---------- */
+const tcol=(t,o)=>{const same=t.t.filter(q=>q.tr==o.tr),i=same.indexOf(o);return same.length==1?2:same.length==2?i*2+1:Math.min(3,i+1)};
+const ENAME={dmg:'Dégâts / soins %',crit:'Coup critique %',hp:'Points de vie %',armor:'Armure %',mana:'Coût en mana −%',regen:'Régén. de mana %',cdr:'Recharge −%',cc:'Durée des contrôles %',mob:'Recharge mobilité −%',def:'Efficacité des défensifs %',sp:'Améliore un sort %',spell:'Apprend un nouveau sort'};
+const KDEF={d:{d:800,c:100,cd:8},o:{d:900,c:120,cd:12},h:{d:900,c:180,cd:8},r:{d:900,c:150,cd:12},c:{d:4,c:0,cd:30},m:{d:20,c:0,cd:20},p:{d:40,u:8,c:0,cd:120},f:{d:0,c:0,cd:30}};
+function blankClass(){const k=Date.now().toString(36);
+  const tree=(n,role,ss,ul)=>Tr(n,role,ss,[['Puissance','dmg',1,5],['Précision','crit',1,5],['Amélioration','sp',5,5,ss[0].n],['Économie','mana',3,3],L(ul[0]),['Concentration','cdr',3,3],['Maîtrise','dmg',1,5],['Agilité','mob',10,2],['Vitalité','hp',2,3],L(ul[1]),['Apogée','crit',1,5],L(ul[2])],role=='tank'?{hp:60,ar:35}:{});
+  const c=mkC('cu'+k,'Nouvelle classe','#ff7ac6',5000,2600,55,0,[
+    D('Attaque de classe',700,120,6,'Une attaque signature que toutes les spés connaissent.'),D('Frappe puissante',900,160,8,'Un coup fort à recharge moyenne, commun aux trois spés.'),
+    C('Étourdissement',3,30,'Étourdit la cible.'),Mv('Bond',20,20,'Saute vers l’avant.'),P('Protection',40,8,120,'Réduit les dégâts subis.'),F('Danse de victoire',30,'Une petite danse pour fêter un duel gagné.')],
+    [tree('Protection','tank',[D('Frappe du protecteur',380,40,1.5,'Un coup qui attire les ennemis.'),D('Onde protectrice',1400,250,20,'Une onde qui frappe tout autour.')],[P('Garde inébranlable',30,15,60,'Encaisse mieux les coups.'),C('Entrave',4,30,'Immobilise la cible.'),P('Ultime du protecteur',80,6,300,'Devient presque invulnérable.')]),
+     tree('Fureur','dps',[D('Frappe vive',450,60,1.5,'Une attaque rapide et précise.'),D('Déchaînement',2600,400,30,'Une rafale de coups.')],[D('Coup double',700,90,6,'Deux coups d’un coup.'),Mv('Pas éclair',20,25,'Disparaît et réapparaît plus loin.'),D('Ultime de la fureur',2400,350,25,'Le sort ultime de cette spé.')]),
+     tree('Guérison','heal',[H('Soin rapide',480,100,1.5,'Un soin simple sur un allié.'),R('Régénération',900,150,12,'Soigne au fil du temps.')],[H('Vague de soins',1300,300,8,'Soigne tout le groupe.'),F('Familier',60,'Invoque un petit compagnon qui le suit partout.'),H('Ultime de la guérison',2600,600,30,'Un soin massif sur le raid.')])]);
+  c.custom=1;return c}
+const draft=()=>{const d=(S.drafts||[]).find(d=>d.id==S.fsel);return d&&ensureC(d)};
+function fixRefs(c,j){c.tr.forEach(t=>t.t.forEach(o=>{if(o.a==null)return;if(o.a==j){if(o.e=='sp')o.a=Math.max(0,c.sp.findIndex(s=>ROT.includes(s.k)));}else if(o.a>j)o.a--}))}
+function delSpell(c,j){c.sp.splice(j,1);fixRefs(c,j)}
+function setEff(c,ti,k,e){const o=c.tr[ti].t[k];if(o.e==e)return;
+  if(o.e=='spell'&&o.a!=null){const j=o.a;o.a=null;delSpell(c,j)}
+  o.e=e;if(e=='spell'){const h=c.tr[ti].role=='heal';c.sp.push({...(h?H('Sort de talent',1200,250,15,'Appris grâce au talent.'):D('Sort de talent',1200,200,15,'Appris grâce au talent.')),tl:ti+1});o.a=c.sp.length-1;o.r=1;o.v=0}
+  else if(e=='sp'){o.a=Math.max(0,c.sp.findIndex(s=>ROT.includes(s.k)));o.v=o.v||5}else{o.a=null;o.v=o.v||1}}
+const tin=(p,v,lab,w)=>`<label class="fl" style="${w||''}"><span>${lab}</span><input type="text" data-tp="${p}" value="${esc(v)}" maxlength="60"></label>`;
+// Premier talent valide à afficher dans l’éditeur (null si les arbres sont vides).
+const validSel=(c,sel)=>{if(sel&&c.tr[sel[0]]?.t[sel[1]])return sel;const ti=c.tr.findIndex(t=>t.t.length);return ti<0?null:[ti,0]};
+// Éditeur complet des sorts, partagé par l’onglet Classes et l’Atelier.
+// Liste compacte des sorts : une ligne par sort, un seul sort déplié à la fois pour le modifier.
+const sSum=s=>({d:`${s.d} dégâts`,o:`${s.d} dégâts`,h:`${s.d} soins`,r:`${s.d} soins`,c:`${s.d} s de contrôle`,m:`${s.d} m`,p:`−${s.d} % · ${s.u} s`,f:'fun'})[s.k]+(ROT.includes(s.k)?` · ${s.c} mana`:'')+(s.cd>G||s.k=='f'?` · ${s.cd} s`:' · en boucle');
+function spellsEditor(c,p,sid){return spellGroups(c).map((g,gi)=>`<h3>${esc(g.n)} (${g.L.length})</h3><div class="sgrid">`+g.L.map(([s,j])=>{const q=`${p}.sp.${j}`;
+    if(S.openS!=j)return`<div class="srow" style="--kc:${KC[s.k]}">${sIcon(s,q)}<button type="button" class="sopen" data-sopen="${j}" aria-expanded="false"><b>${esc(s.n)}</b><small>${KN(s.k)} · ${esc(sSum(s))}</small></button><small class="sst" id="${sid}-${j}"></small></div>`;
+    const sls=spellSliders(q,s);
+    return`<div class="spell open"><div class="sicw">${sIcon(s,q)}<div class="fgrid" style="flex:1">${tin(q+'.n',s.n,'Nom')}${tsel(q+'.k',s.k,'Famille',KORD.map(k=>[k,KN(k)]),'kind')}${s.tl?`<span class="tag" style="align-self:end">Appris par un talent de ${esc(c.tr[s.tl-1].n)}</span>`:tsel(q+'.sc',s.sc||0,'Appartient à',[[0,'Classe (3 spés)'],...c.tr.map((t,ti)=>[ti+1,'Spé '+t.n])],'num')}<div class="row" style="align-self:end;gap:6px">${s.tl?'':`<button class="btn" data-act="sdel" data-j="${j}" type="button">Supprimer</button>`}<button class="btn" data-sopen="-1" type="button" aria-expanded="true">Replier</button></div></div></div>${tin(q+'.x',s.x,'Description','display:flex')}${sls?`<div class="sls">${sls}</div>`:''}<small class="mu" id="${sid}-${j}"></small></div>`}).join('')+`</div><div class="row" style="margin:6px 0 2px"><button class="btn sm" data-act="sadd" data-sc="${gi}" type="button">+ Ajouter un sort ${gi?'à la spé '+esc(c.tr[gi-1].n):'de classe'}</button></div>`).join('')}
+// Éditeur complet d’un talent.
+function talentEditor(c,p,st){if(!st)return'<p class="mu">Aucun talent : ajoutez-en avec les boutons « + Talent ».</p>';
+  const o=c.tr[st[0]].t[st[1]],q=`${p}.tr.${st[0]}.t.${st[1]}`,tier=c.tr[st[0]].t,rot=c.sp.map((s,j)=>[j,s]).filter(([,s])=>ROT.includes(s.k));
+  return`<div class="ted"><div class="edh" style="margin-bottom:6px"><button type="button" class="ti on ${o.tr==6?'cap':''}" style="--cc:${c.col};width:52px;height:52px" data-ipick="${o.e=='spell'?p+'.sp.'+o.a:q}" title="Changer l’icône" aria-label="Changer l’icône de ${esc(o.n)}">${tIcon(c,o)}</button><div><b>${esc(o.n)}</b><div class="mu" style="margin:0">Arbre ${esc(c.tr[st[0]].n)}</div></div></div>
+    <div class="fgrid">${tin(q+'.n',o.n,'Nom du talent')}${tsel(q+'.e',o.e,'Effet',Object.keys(ENAME).map(k=>[k,ENAME[k],k=='sp'&&!rot.length]),'teff')}${tsel(q+'.tr',o.tr,'Palier',[0,1,2,3,4,5,6].map(t=>[t,`Palier ${t+1} (${t*5} pts requis)`,t!=o.tr&&tier.filter(x=>x.tr==t).length>=3]),'num')}${o.e=='spell'?'':tsel(q+'.r',o.r,'Rangs',[1,2,3,4,5].map(r=>[r,r+' rang'+(r>1?'s':'')]),'num')}${o.e=='sp'?tsel(q+'.a',o.a,'Sort amélioré',rot.map(([j,s])=>[j,s.n]),'num'):''}</div>
+    ${o.e=='spell'?`<p class="mu">Ce talent apprend « ${esc(c.sp[o.a]?.n||'?')} », modifiable dans l’onglet Sorts.</p>`:sl(q+'.v','Effet par rang',0,Math.max(MAXV[o.e],o.v),.5)}<p id="tdesc" style="margin:8px 0 4px"></p><small class="mu" id="tpop"></small><div class="row" style="margin-top:8px"><button class="btn" data-act="tdel" type="button">Supprimer ce talent</button></div></div>`}
+const tsel=(p,v,lab,opts,fx)=>`<label class="fl"><span>${lab}</span><select data-sp="${p}"${fx?` data-fx="${fx}"`:''}>${opts.map(([k,l,dis])=>`<option value="${k}"${k==v?' selected':''}${dis?' disabled':''}>${esc(l)}</option>`).join('')}</select></label>`;
+function rForge(){
+  S.drafts=S.drafts||[];const c=draft(),di=S.drafts.indexOf(c);
+  const list=`<div class="card"><h2>Atelier de classes</h2><p class="mu">Créez vos propres classes avec la même structure que les autres : des sorts de classe communs, trois spés qui ont chacune leur rôle (tank, dégâts ou soins) et leurs propres sorts, et trois arbres de talents à 51 points. Une fois prête, la classe se lance depuis l’onglet Production.</p>
+    <div class="row"><button class="btn" data-act="fnew" type="button">+ Classe vierge</button><select id="fbase" aria-label="Classe modèle">${[...S.classes,...RESERVE().filter(r=>!S.classes.some(x=>x.id==r.id))].map(x=>`<option value="${x.id}">${esc(x.n)}</option>`).join('')}</select><button class="btn" data-act="fcopy" type="button">Copier ce modèle</button></div>
+    <h3>Vos classes en préparation</h3>${S.drafts.length?S.drafts.map(d=>`<button class="mrow" style="grid-template-columns:minmax(0,1fr) auto" data-fsel="${d.id}" aria-current="${d.id==S.fsel}" type="button"><span class="nm">${heroSVG(d,26)}${esc(d.n)}</span><small>${d.tr.map(t=>RTAG[t.role]).join(' · ')}${S.proj.some(p=>p.cid==d.id)?' · en production':''}</small></button>`).join(''):'<p class="mu">Aucune pour l’instant.</p>'}
+    ${S.classes.some(x=>x.custom)?`<h3>Déjà en jeu</h3><p class="mu">${S.classes.filter(x=>x.custom).map(x=>esc(x.n)).join(', ')}, à régler dans l’onglet Classes.</p>`:''}
+    ${c?`<h3>Aperçu en jeu</h3><div id="fprev"></div>`:''}</div>`;
+  if(!c){$('#main').innerHTML=`<div class="g2">${list}<div class="card"><h2>Aucune classe sélectionnée</h2><p class="mu">Créez une classe vierge, ou copiez une classe existante pour partir de sa base et la transformer.</p></div></div>`;return}
+  const p=`drafts.${di}`,ft=S.ftab||'id';let body='';
+  if(ft=='id')body=`<div class="fgrid">${tin(p+'.n',c.n,'Nom de la classe')}<label class="fl"><span>Couleur</span><input type="color" data-tp="${p}.col" value="${c.col}"></label></div>
+    <div class="fgrid">${tsel(p+'.ms',c.ms||'for','Statistique principale',[['for','Force'],['agi','Agilité'],['int','Intelligence']])}</div><h3>Races jouables</h3><div class="row" style="flex-wrap:wrap;gap:6px 14px">${S.races.map(r=>rcBox(r,c,0)).join('')}</div>
+    <h3>Statistiques de la classe</h3><div class="sls">${sl(p+'.hp','Points de vie',2000,16000,100)}${sl(p+'.mana','Mana max',500,8000,100)}${sl(p+'.regen','Régén. mana /s',5,120,1)}${sl(p+'.armor','Armure %',0,80,1)}</div>
+    ${c.tr.map((t,ti)=>`<h3>Spé ${ti+1}</h3><div class="fgrid">${tin(`${p}.tr.${ti}.n`,t.n,'Nom de la spé')}${tsel(`${p}.tr.${ti}.role`,t.role,'Rôle',[['tank','Tank'],['dps','Dégâts'],['heal','Soins']],'role')}</div><div class="sls">${sl(`${p}.tr.${ti}.hp`,'Bonus de PV de la spé %',0,150,1)}${sl(`${p}.tr.${ti}.ar`,'Armure de la spé %',0,80,1)}</div>`).join('')}`;
+  if(ft=='sorts')body=`<p class="mu">« Classe » = sort connu des trois spés. Chaque spé a besoin d’au moins un sort à 1,5 s de son type (dégâts pour tank et dégâts, soins pour soins) : c’est le sort qu’elle lance en boucle. Les sorts appris par un talent se suppriment depuis leur talent.</p>`+spellsEditor(c,p,'fs');
+  if(ft=='talents'){const st=validSel(c,S.fT);S.fT=st;
+    body=`<p class="mu">Cliquez un talent pour le modifier. 3 talents maximum par palier. Pour que le talent ultime (palier 7) soit atteignable, il faut au moins 30 rangs dans les paliers 1 à 6.</p>
+    <div class="trees">${c.tr.map((t,ti)=>`<div class="tree"><div style="padding:0 4px 8px"><b style="font-family:Cinzel,serif">${esc(t.n)}</b> <span class="tag">${RTAG[t.role]}</span><br><small class="mu" id="fts-${ti}"></small></div><div class="tg">${t.t.map((o,k)=>`<button type="button" class="ti on${o.tr==6?' cap':''}" style="--cc:${c.col};grid-row:${o.tr+1};grid-column:${tcol(t,o)}" data-ftal="${ti}-${k}" aria-current="${!!st&&st[0]==ti&&st[1]==k}" title="${esc(o.n)}" aria-label="${esc(o.n)}">${tIcon(c,o)}<span class="rk">${o.r}</span></button>`).join('')}</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-act="tadd" data-ti="${ti}" type="button">+ Talent</button></div></div>`).join('')}</div>${talentEditor(c,p,st)}`}
+  const queued=S.proj.some(x=>x.cid==c.id);
+  $('#main').innerHTML=`<div class="g2">${list}<div class="card"><div class="edh">${heroSVG(c,56)}<div><h2>${esc(c.n)}</h2>${c.tr.map(t=>`<span class="tag">${RTAG[t.role]}</span>`).join(' ')}</div></div>
+    <div class="sub" role="tablist">${[['id','Identité et spés'],['sorts',`Sorts (${c.sp.length})`],['talents','Arbres de talents']].map(([k,l])=>`<button type="button" role="tab" data-ftab="${k}" aria-selected="${k==ft}">${l}</button>`).join('')}</div>${body}
+    <h3>Finaliser</h3><div class="row"><button class="btn" data-act="fbal" type="button">Équilibrer chaque spé sur la moyenne de son rôle</button><button class="go" data-act="fprod" type="button" ${queued?'disabled':''}>${queued?'Déjà en production':'Mettre en production (90 pts)'}</button><button class="btn" data-act="fdel" type="button">Supprimer la classe</button></div></div></div>`;oForge()}
+function specRatio(st){const L=MS.filter(s=>s.role==st.role);if(!L.length)return{r:1,mo:st.out,me:st.ehp};const av=roleAvg(L);return{r:ratioOf(st,av),...av}}
+function fcheck(c,a){const w=[];
+  if(!c.n.trim())w.push(['bad','La classe n’a pas de nom.']);
+  if([...S.classes,...(S.drafts||[])].some(x=>x!==c&&x.id!=c.id&&x.n.trim().toLowerCase()==c.n.trim().toLowerCase()))w.push(['bad','Une autre classe porte déjà ce nom.']);
+  c.tr.forEach((t,ti)=>{if(!c.sp.some(s=>knows(s,ti)&&!s.tl&&RK[t.role].includes(s.k)&&s.cd<=G))w.push(['bad',`Spé ${t.n} : aucun sort de ${t.role=='heal'?'soins':'dégâts'} à 1,5 s, elle ne fait rien entre deux sorts.`]);
+    const pre=t.t.filter(o=>o.tr<6).reduce((s,o)=>s+o.r,0);if(!t.t.some(o=>o.tr==6))w.push(['warn',`L’arbre ${t.n} n’a pas de talent ultime (palier 7).`]);else if(pre<30)w.push(['bad',`L’ultime de ${t.n} est inatteignable : ${pre} rangs avant le palier 7, il en faut 30.`])});
+  if(!c.sp.some(s=>!s.sc&&!s.tl))w.push(['warn','Aucun sort de classe : les trois spés n’ont rien en commun.']);
+  if(!S.races.some(r=>c.rc?.includes(r.id)))w.push(['bad','Aucune race ne peut jouer cette classe : cochez au moins une race.']);
+  const tot=c.tr.reduce((s,t)=>s+t.t.reduce((a,o)=>a+o.r,0),0);if(tot<51)w.push(['warn',`Seulement ${tot} rangs de talents au total : les joueurs auront des points en trop (51 à dépenser).`]);
+  const ks=new Set(c.sp.map(s=>s.k));[['c','contrôle'],['m','mobilité'],['p','défensif'],['f','utilitaire & fun']].forEach(([k,l])=>{if(!ks.has(k))w.push(['warn',`Aucun sort de ${l}, contrairement aux autres classes.`])});
+  c.sp.forEach((s,j)=>{if(s.tl||!ROT.includes(s.k))return;const users=a.specs.filter(q=>knows(s,q.ti)&&RK[q.role].includes(s.k));if(!users.length)w.push(['warn',`« ${s.n} » : aucune spé ne peut s’en servir (une spé de soins ne lance que des soins, les autres que des dégâts).`]);else if(!users.some(q=>q.st.casts[j]>0))w.push(['warn',`« ${s.n} » n’est jamais lancé : trop faible face aux autres sorts.`])});
+  a.specs.forEach(s=>{const r=specRatio(s.st).r;if(r>1.12||r<.88)w.push(['warn',`Spé ${c.tr[s.ti].n} : ${Math.round(r*100)} % de la puissance moyenne des ${ROLE[s.role].toLowerCase()}.`]);if(s.st.cc>.55)w.push(['bad',`Spé ${c.tr[s.ti].n} : trop de contrôle (${Math.round(s.st.cc*100)} % du temps en JcJ).`])});
+  return w}
+function oForge(){
+  const c=draft();if(!c||!$('#fprev'))return;const a=analyzeC(c);
+  const w=fcheck(c,a);
+  $('#fprev').innerHTML=a.specs.map(s=>{const r=specRatio(s.st).r;return`<div class="mrow" style="grid-template-columns:130px minmax(0,1fr) 60px;pointer-events:none"><span class="nm">${heroSVG(c,24,s.role)}<span>${esc(c.tr[s.ti].n)}<small style="display:block;text-align:left">${RTAG[s.role]}</small></span></span><span class="bar"><i style="width:${cl(r/1.6*100,2,100)}%;background:${c.col}"></i><span class="mid" style="left:62.5%"></span></span><small class="${r>1.12||r<.88?'dn':''}">${Math.round(r*100)} %</small></div>`}).join('')+`
+    <p class="mu" style="margin:6px 0">Chaque spé est comparée aux spés de son rôle déjà en jeu (trait blanc = 100 %). Entre 88 et 112 %, elle s’intégrera sans casser la méta.</p>
+    <div class="prof">${a.specs.map(s=>`<div>${esc(c.tr[s.ti].n)}<b>${Math.round(s.st.out)} ${s.role=='heal'?'soins':'dégâts'}/s</b>PV ${fk(s.st.hp)} · contrôle ${Math.round(s.st.cc*100)} % · build ${s.pts.join('/')}</div>`).join('')}</div>
+    ${w.length?w.map(([k,t])=>`<div class="note ${k}">${esc(t)}</div>`).join(''):'<div class="note ok">Classe complète et cohérente avec les autres. Prête pour la production.</div>'}`;
+  c.sp.forEach((s,j)=>{const e=$('#fs-'+j);if(!e)return;if(!ROT.includes(s.k)){e.textContent='';return}const users=a.specs.filter(q=>knows(s,q.ti)&&RK[q.role].includes(s.k));e.textContent=users.length?users.map(q=>`${c.tr[q.ti].n} : ${Math.round(q.st.casts[j]||0)}`).join(' · ')+' lancers / 2 min':'Aucune spé ne peut s’en servir';e.className=(e.closest('.srow')?'sst ':'')+(users.some(q=>q.st.casts[j]>0)?'':'dn')});
+  c.tr.forEach((t,ti)=>{const e=$('#fts-'+ti);if(e)e.textContent=`${t.t.reduce((s,o)=>s+o.r,0)} rangs · build ${a.specs[ti].pts.join('/')}`});
+  if(S.fT&&$('#tdesc')){const o=c.tr[S.fT[0]].t[S.fT[1]],role=c.tr[S.fT[0]].role;if(o)$('#tdesc').textContent=(o.e=='spell'?'':(o.r>1?'Par rang : ':''))+tDesc(c,o,o.v,role)+(o.r>1&&o.e!='spell'?` · au rang ${o.r} : ${tDesc(c,o,o.v*o.r,role)}`:'')}}
+function forgeAct(a,t){
+  S.drafts=S.drafts||[];const inF=S.tab=='forge',c=inF?draft():S.classes.find(x=>x.id==S.sel),sk=inF?'fT':'selT';
+  if(a=='fnew'){const n=blankClass();S.drafts.push(n);S.fsel=n.id;S.ftab='id'}
+  if(a=='fcopy'){const id=$('#fbase').value,src=[...S.classes,...RESERVE()].find(x=>x.id==id);if(!src)return;const n=clone(src);n.base=src.base||src.id;n.id='cu'+Date.now().toString(36);n.n=src.n+' (variante)';n.custom=1;n.hype=1;S.drafts.push(n);S.fsel=n.id;S.ftab='id'}
+  if(!c&&a!='fnew'&&a!='fcopy')return;
+  if(a=='sadd'){const sc=+(t.dataset.sc||0),h=sc&&c.tr[sc-1].role=='heal',n=(h?H:D)('Nouveau sort',800,120,8,'Décrivez ce que fait le sort.');if(sc)n.sc=sc;c.sp.push(n);S.openS=c.sp.length-1}
+  if(a=='sdel'){const j=+t.dataset.j;if(c.sp[j]&&!c.sp[j].tl)delSpell(c,j);S.openS=null}
+  if(a=='tadd'){const ti=+t.dataset.ti,tr=c.tr[ti];const tier=[0,1,2,3,4,5,6].find(x=>tr.t.filter(o=>o.tr==x).length<3);if(tier==null)return;tr.t.push({n:'Nouveau talent',e:'dmg',v:1,r:3,tr:tier,a:null});S[sk]=[ti,tr.t.length-1]}
+  if(a=='tdel'&&S[sk]){const[ti,k]=S[sk],o=c.tr[ti].t[k];if(!o)return;c.tr[ti].t.splice(k,1);if(o.e=='spell'&&o.a!=null)delSpell(c,o.a);S[sk]=validSel(c,null)}
+  if(a=='fbal'){for(let it=0;it<3;it++){const an=analyze(c);an.specs.forEach(s=>{const{mo,me}=specRatio(s.st),k=cl(mo/Math.max(1,s.st.out),.5,2);
+      c.sp.forEach(sp=>{if((sp.sc==s.ti+1||sp.tl==s.ti+1)&&RK[s.role].includes(sp.k))sp.d=Math.max(50,Math.round(sp.d*k/10)*10)});
+      if(s.role=='tank'){const t=c.tr[s.ti];t.hp=cl(Math.round(((100+t.hp)*me/Math.max(1,s.st.ehp))-100),0,150)}})}}
+  if(a=='fprod'){if(S.proj.some(x=>x.cid==c.id))return;S.proj.push({k:'classe',n:'Nouvelle classe : '+c.n,cid:c.id,f:30,c:90,done:0,qa:false})}
+  if(a=='fdel'){if(!t.dataset.ok){t.dataset.ok=1;t.textContent='Confirmer la suppression ?';return}S.proj=S.proj.filter(x=>x.cid!=c.id);S.drafts=S.drafts.filter(x=>x!==c);S.fsel=S.drafts[0]?.id}
+  if(inF)rForge();else{refresh();rClasses()}save()}
+
+/* ---------- races & factions ---------- */
+const pct=v=>(v*100).toFixed(1).replace('.',',')+' %';
+const PEFF=['dmg','crit','hp','armor','mana','regen','cdr','cc','mob','def'];
+const rcBox=(r,c,small)=>`<label class="rcb" title="${esc(r.n)} ${esc(c.n)}"><input type="checkbox" data-rc="${r.id}|${c.id}"${c.rc?.includes(r.id)?' checked':''} aria-label="${esc(r.n)} peut jouer ${esc(c.n)}">${small?`<small id="rx-${r.id}-${c.id}"></small>`:esc(r.n)}</label>`;
+function rRaces(){
+  const r=S.races.find(x=>x.id==S.rsel)||S.races[0];S.rsel=r?.id;const ri=S.races.indexOf(r),p=`races.${ri}`;
+  const ed=r?`<div class="edh"><span class="rdot" style="background:${r.col}"></span><div><h2>${esc(r.n)}</h2><span class="tag" style="color:${FAC[r.f].col}">${esc(FAC[r.f].n)}</span></div><div id="rst" class="cst"></div></div>
+    <div class="fgrid">${tin(p+'.n',r.n,'Nom de la race')}${tsel(p+'.f',r.f,'Faction',FAC.map((f,i)=>[i,f.n]),'num')}<label class="fl"><span>Couleur</span><input type="color" data-tp="${p}.col" value="${r.col}"></label></div>${tin(p+'.x',r.x||'','Description','display:flex')}
+    <h3>Statistiques de base</h3><p class="mu">Chaque classe a une statistique principale (Force, Agilité ou Intelligence) : seule celle-là augmente ses dégâts et ses soins. Une race forte pour une classe peut être mauvaise pour une autre.</p>
+    <div class="sls">${Object.keys(STN).map(k=>sl(`${p}.st.${k}`,STN[k],-5,5,1)).join('')}</div><small class="mu">${Object.keys(STN).map(k=>`${STN[k]} : ${STX[k]}`).join(' · ')}</small>
+    <h3>Passifs (${r.pa.length})</h3>${r.pa.map((q,k)=>`<div class="spell"><div class="fgrid">${tin(`${p}.pa.${k}.n`,q.n,'Nom')}${tsel(`${p}.pa.${k}.e`,q.e,'Effet',[...PEFF.map(e=>[e,ENAME[e]]),['none','Aucun (ambiance)']])}<button class="btn" data-act="rpdel" data-k="${k}" type="button" style="align-self:end">Supprimer</button></div>${tin(`${p}.pa.${k}.x`,q.x||'','Description','display:flex')}${q.e=='none'?'':`<div class="sls">${sl(`${p}.pa.${k}.v`,'Valeur',0,Math.max(MAXV[q.e],q.v),.5)}</div>`}<small class="mu">${esc(pDesc(q))}</small></div>`).join('')}
+    <div class="row" style="margin:8px 0"><button class="btn" data-act="rpadd" type="button">+ Ajouter un passif</button></div>
+    <h3>Compétence raciale active</h3><div class="spell"><div class="fgrid">${tin(p+'.ac.n',r.ac.n,'Nom')}${tsel(p+'.ac.k',r.ac.k,'Type',Object.entries(RACT),'rkind')}</div>${tin(p+'.ac.x',r.ac.x||'','Description','display:flex')}
+      <div class="sls">${r.ac.k=='c'?sl(p+'.ac.d','Durée du contrôle (s)',0,10,.5):r.ac.k=='m'?sl(p+'.ac.d','Distance (m)',0,40,1):r.ac.k=='p'?sl(p+'.ac.d','Réduction des dégâts %',0,60,1)+sl(p+'.ac.u','Durée (s)',0,20,1):r.ac.k=='b'?sl(p+'.ac.d','Bonus de dégâts et soins %',0,40,1)+sl(p+'.ac.u','Durée (s)',0,30,1):''}${sl(p+'.ac.cd','Recharge (s)',10,300,5)}</div><small class="mu">${esc(aDesc(r.ac))}</small></div>
+    <h3>Classes jouables</h3><div class="row" style="flex-wrap:wrap;gap:6px 14px">${S.classes.map(c=>rcBox(r,c,0).replace(`>${esc(r.n)}</label>`,`>${esc(c.n)}</label>`)).join('')}</div>
+    <h3>Gérer</h3><div class="row"><button class="btn" data-act="rcopy" type="button">Copier cette race</button><button class="btn" data-act="rdel" type="button">Supprimer la race</button></div>`:'<p class="mu">Aucune race.</p>';
+  $('#main').innerHTML=`<div class="g2"><div class="card"><h2>Factions</h2><p class="mu">Chaque joueur choisit une race, donc une faction. Les joueurs prennent la race la plus efficace pour leur spé : un passif trop fort vide les autres races. Il faut aussi que les deux factions restent à égalité et puissent chacune monter un raid (tanks et soigneurs).</p>
+    <div id="fbar" class="fbar"></div><div id="rlist"></div><div class="row" style="margin-top:10px"><button class="btn" data-act="rnew" type="button">+ Nouvelle race</button></div><div id="fiss"></div></div>
+    <div class="card">${ed}</div></div>
+    <div class="card" style="margin-top:16px"><h2>Combinaisons race / classe</h2><p class="mu">Cochez les classes que chaque race peut jouer. Le chiffre indique la part des joueurs du jeu sur cette combinaison. Une classe réservée à une faction change l’équilibre entre les deux.</p><div style="overflow-x:auto"><table class="mx"><thead><tr><th></th>${S.classes.map(c=>`<th class="v" style="color:${c.col}">${esc(c.n)}</th>`).join('')}<th class="v">Total</th></tr></thead><tbody>${[0,1].map(f=>`<tr><th colspan="${S.classes.length+2}" style="color:${FAC[f].col};text-align:left;padding-top:10px">${esc(FAC[f].n)}</th></tr>`+S.races.filter(x=>x.f==f).map(x=>`<tr><th style="text-align:left"><button class="lnk" data-rsel="${x.id}" type="button">${esc(x.n)}</button></th>${S.classes.map(c=>`<td>${rcBox(x,c,1)}</td>`).join('')}<td id="rt-${x.id}"></td></tr>`).join('')).join('')}</tbody></table></div></div>`;oRaces()}
+function oRaces(){
+  const tot=RD.fac[0]+RD.fac[1]||1;
+  $('#fbar').innerHTML=[0,1].map(f=>`<span style="width:${RD.fac[f]/tot*100}%;background:${FAC[f].col}">${esc(FAC[f].n)} · ${Math.round(RD.fac[f]/tot*100)} %</span>`).join('');
+  $('#rlist').innerHTML=[0,1].map(f=>{const L=S.races.filter(r=>r.f==f),ft=RD.fac[f]||1e-9;return`<div class="role" style="color:${FAC[f].col}">${esc(FAC[f].n)}</div>`+L.map(r=>{const q=RD.by[r.id]/ft,fair=1/L.length,bad=q<.35*fair||q>2.2*fair;
+    return`<button class="mrow" data-rsel="${r.id}" aria-current="${r.id==S.rsel}" type="button"><span class="nm"><span class="rdot" style="background:${r.col}"></span>${esc(r.n)}</span><span class="bar"><i style="width:${cl(q*100,1,100)}%;background:${r.col}"></i><span class="mid" style="left:${fair*100}%"></span></span><small class="${bad?'dn':''}">${Math.round(q*100)} %</small></button>`}).join('')}).join('')+`<p class="mu" style="margin-top:8px">Part de la faction · trait blanc = part équitable.</p>`;
+  const msg={fac:([,f])=>`${cap(FAC[f].le)} a trop de joueurs (${Math.round((f?1-SC.fa:SC.fa)*100)} %) : files d’attente et zones désertes chez l’autre faction.`,rare:([,r])=>`Presque personne ne joue ${r.n} : ses bonus ne valent rien pour les classes qu’elle peut jouer.`,dom:([,r])=>`${r.n} est la race obligatoire de sa faction : ses bonus écrasent ceux des autres.`,role:([,f,ro])=>`${cap(FAC[f].le)} manque de ${ro=='tank'?'tanks':'soigneurs'} pour monter des raids.`,norace:([,c])=>`${c.n} : aucune race ne peut jouer cette classe.`};
+  $('#fiss').innerHTML=`<h3>Factions & races : ${Math.round(SC.fac)}/100</h3>`+(SC.fiss.length?SC.fiss.map(i=>`<div class="note ${i[0]=='rare'?'warn':'bad'}">${esc(msg[i[0]](i))}</div>`).join(''):'<div class="note ok">Factions équilibrées et toutes les races sont jouées.</div>');
+  S.races.forEach(r=>{let t=0;S.classes.forEach(c=>{const v=M[c.id]?.rsh?.[r.id]||0;t+=v;const e=$(`#rx-${r.id}-${c.id}`);if(e)e.textContent=c.rc?.includes(r.id)?(v>=.0005?(v*100).toFixed(1).replace('.',','):'0'):''});const e=$('#rt-'+r.id);if(e)e.textContent=pct(t)});
+  const r=S.races.find(x=>x.id==S.rsel);if(!r||!$('#rst'))return;
+  const ft=RD.fac[r.f]||1e-9,best=[];MS.forEach(s=>{const i=s.rcs.findIndex(q=>q.r.id==r.id);if(i>=0)best.push([s,s.rcs[i].p,i])});best.sort((a,b)=>b[1]*b[0].share-a[1]*a[0].share);
+  $('#rst').innerHTML=[['Joueurs',pct(RD.by[r.id])],['Dans sa faction',Math.round(RD.by[r.id]/ft*100)+' %'],['Classes',`${S.classes.filter(c=>c.rc?.includes(r.id)).length} / ${S.classes.length}`],['Race n°1 de',best.filter(b=>b[2]==0).length+' spés']].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')+
+    `<div style="grid-column:1/-1">Ses joueurs : ${best.slice(0,4).map(([s,p])=>`${esc(s.c.n)} ${esc(s.c.tr[s.ti].n)} (${Math.round(p*100)} % de la spé)`).join(', ')||'aucun : cochez des classes'}</div>`}
+function raceAct(a,t){
+  const r=S.races.find(x=>x.id==S.rsel);
+  if(a=='rnew'){const n={id:'r'+Date.now().toString(36),n:'Nouvelle race',f:0,col:'#c9a0ff',x:'Décrivez votre race.',hype:1.5,st:{for:0,agi:0,end:0,int:0,esp:0},pa:[{n:'Nouveau passif',e:'crit',v:1,x:'Décrivez le passif.'}],ac:{n:'Compétence raciale',k:'b',d:10,u:10,cd:120,x:'Décrivez la compétence.'}};S.races.push(n);S.rsel=n.id}
+  if(!r&&a!='rnew')return;
+  if(a=='rcopy'){const n=clone(r);n.id='r'+Date.now().toString(36);n.n=r.n+' (variante)';n.hype=1.5;S.races.push(n);S.classes.forEach(c=>{if(c.rc.includes(r.id))c.rc.push(n.id)});S.rsel=n.id}
+  if(a=='rdel'){if(!t.dataset.ok){t.dataset.ok=1;t.textContent='Confirmer la suppression ?';return}S.races=S.races.filter(x=>x!==r);[...S.classes,...(S.drafts||[])].forEach(c=>c.rc=(c.rc||[]).filter(id=>id!=r.id));S.rsel=S.races[0]?.id}
+  if(a=='rpadd')r.pa.push({n:'Nouveau passif',e:'crit',v:1,x:'Décrivez le passif.'});
+  if(a=='rpdel')r.pa.splice(+t.dataset.k,1);
+  refresh();rRaces();save()}
+function rForum(){
+  $('#main').innerHTML=`<h2>Forums officiels</h2><p class="mu">Ce que disent les joueurs après le dernier patch, trié par votes.</p>`+S.posts.map(p=>`<div class="post"><div class="av" style="background:${p.col}">${esc(p.u[0])}</div><div><h4>${esc(p.t)}</h4><p>${esc(p.b)}</p><div class="meta">${esc(p.u)}${p.v?` · ${nf.format(p.v)} votes`:''}</div></div></div>`).join('')}
+
+const R_={classes:rClasses,sys:rSys,lvl:rLvl,raid:rRaid,prod:rProd,forge:rForge,races:rRaces,forum:rForum},O_={classes:oClasses,sys:oSys,lvl:oLvl,raid:oRaid,prod:oProd,forge:oForge,races:oRaces};
+function render(){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==S.tab));R_[S.tab]()}
+function refresh(){M=meta();SC=scores(M);top();O_[S.tab]?.()}
+
+/* ---------- turn ---------- */
+function diff(){const P=S.prev,o=[];if(!P)return o;
+  S.classes.forEach(c=>{const p=P.classes.find(x=>x.id==c.id);if(!p)return;
+    const ch=(l,a,b)=>{if(a!=b)o.push({c:c.col,t:`${c.n} — ${l} : ${fv(a)} → ${fv(b)}`})};
+    ch('points de vie',p.hp,c.hp);ch('mana',p.mana,c.mana);ch('régén. mana',p.regen,c.regen);ch('armure',p.armor,c.armor);
+    c.sp.forEach(s=>{const q=p.sp?.find(x=>x.n==s.n);if(!q){o.push({c:c.col,t:`${c.n} — nouveau sort : ${s.n}`});return}const dl={d:'dégâts',o:'dégâts',h:'soins',r:'soins',c:'durée',m:'distance',p:'réduction'}[s.k];
+      if(q.k!=s.k)o.push({c:c.col,t:`${c.n} — ${s.n} : ${KN(q.k)} → ${KN(s.k)}`});if((q.sc||0)!=(s.sc||0))o.push({c:c.col,t:`${c.n} — ${s.n} : ${q.sc?'spé '+(c.tr[q.sc-1]?.n||'?'):'sort de classe'} → ${s.sc?'spé '+c.tr[s.sc-1].n:'sort de classe'}`});
+      if(dl)ch(`${s.n}, ${dl}`,q.d,s.d);if(ROT.includes(s.k))ch(`${s.n}, coût`,q.c,s.c);if(s.k=='p')ch(`${s.n}, durée`,q.u,s.u);if(s.k!='f')ch(`${s.n}, recharge`,q.cd,s.cd)});
+    (p.sp||[]).forEach(q=>{if(!c.sp.some(s=>s.n==q.n))o.push({c:c.col,t:`${c.n} — sort retiré : ${q.n}`})});
+    c.tr.forEach((t,i)=>{const q=p.tr?.[i];if(!q)return;if(q.role&&q.role!=t.role)o.push({c:c.col,t:`${c.n} — spé ${t.n} : ${RTAG[q.role]} → ${RTAG[t.role]}`});ch(`spé ${t.n}, bonus de PV %`,q.hp||0,t.hp||0);ch(`spé ${t.n}, armure`,q.ar||0,t.ar||0);
+      t.t.forEach(o2=>{const qq=q.t.find(x=>x.n==o2.n);if(!qq){o.push({c:c.col,t:`${c.n} — nouveau talent dans ${t.n} : ${o2.n}`});return}if(qq.e!=o2.e||(o2.a!=null&&p.sp?.[qq.a]?.n!=c.sp[o2.a]?.n))o.push({c:c.col,t:`${c.n} — talent ${o2.n} refondu : ${tDesc(c,o2,o2.v,t.role)}`});else ch(`talent ${o2.n}`,qq.v,o2.v);ch(`talent ${o2.n}, rangs`,qq.r,o2.r);if(qq.tr!=o2.tr)o.push({c:c.col,t:`${c.n} — talent ${o2.n} : palier ${qq.tr+1} → ${o2.tr+1}`})});
+      q.t.forEach(qq=>{if(!t.t.some(x=>x.n==qq.n))o.push({c:c.col,t:`${c.n} — talent retiré de ${t.n} : ${qq.n}`})})})});
+  if(P.races)S.races.forEach(r=>{const q=P.races.find(x=>x.id==r.id);if(!q){o.push({c:r.col,t:`Nouvelle race : ${r.n} (${FAC[r.f].n})`});return}
+    const ch=(l,a,b)=>{if(a!=b)o.push({c:r.col,t:`${r.n} — ${l} : ${fv(a)} → ${fv(b)}`})};if(q.f!=r.f)o.push({c:r.col,t:`${r.n} rejoint ${FAC[r.f].le}`});
+    Object.keys(STN).forEach(k=>ch(STN[k],q.st[k],r.st[k]));r.pa.forEach(p=>{const qp=q.pa.find(x=>x.n==p.n);if(!qp)o.push({c:r.col,t:`${r.n} — nouveau passif : ${p.n} (${pDesc(p)})`});else if(qp.e!=p.e)o.push({c:r.col,t:`${r.n} — ${p.n} refondu : ${pDesc(p)}`});else ch(p.n,qp.v,p.v)});
+    q.pa.forEach(qp=>{if(!r.pa.some(p=>p.n==qp.n))o.push({c:r.col,t:`${r.n} — passif retiré : ${qp.n}`})});
+    if(q.ac.k!=r.ac.k||q.ac.n!=r.ac.n)o.push({c:r.col,t:`${r.n} — compétence raciale : ${r.ac.n} (${aDesc(r.ac)})`});else{ch(r.ac.n,q.ac.d,r.ac.d);ch(r.ac.n+', durée',q.ac.u,r.ac.u);ch(r.ac.n+', recharge',q.ac.cd,r.ac.cd)}});
+  (P.races||[]).forEach(q=>{if(!S.races.some(r=>r.id==q.id))o.push({c:q.col,t:`Race retirée : ${q.n}`})});
+  S.classes.forEach(c=>{const p=P.classes.find(x=>x.id==c.id);if(!p||!p.rc)return;S.races.forEach(r=>{const a=p.rc.includes(r.id),b=c.rc.includes(r.id);if(a!=b&&P.races?.some(x=>x.id==r.id))o.push({c:r.col,t:`${r.n} ${b?'peut désormais':'ne peut plus'} jouer ${c.n}`})});if(p.ms&&p.ms!=c.ms)o.push({c:c.col,t:`${c.n} — statistique principale : ${STN[p.ms]} → ${STN[c.ms]}`})});
+  Object.keys(SYS).forEach(k=>{if(P.sys[k]!=S.sys[k])o.push({c:'#5ce1e6',t:`${SYS[k][0]} : ${fv(P.sys[k])} → ${fv(S.sys[k])}`})});
+  if(P.raid.n==S.raid.n)S.raid.b.forEach((b,i)=>{const q=P.raid.b[i];[['hp','PV'],['dmg','dégâts de raid'],['enr','enrage'],['hit','frappe sur le tank']].forEach(([k,l])=>{if(q[k]!=b[k])o.push({c:b.col,t:`${b.n} — ${l} : ${fv(q[k])} → ${fv(b[k])}`})})});
+  return o}
+function snap(){S.prev=clone({classes:S.classes,sys:S.sys,raid:S.raid,races:S.races});S.prevOut={};S.prevShare={};Object.values(M).forEach(x=>{S.prevOut[x.c.id]=x.st.out;S.prevShare[x.c.id]=x.share})}
+function newRaid(t){const k=1.3**(t-1),sh=[...BN].sort(()=>Math.random()-.5).slice(0,3);
+  return{n:RN[(t-2)%RN.length],tier:t,age:0,b:sh.map(([n,col],i)=>({n,col,shape:i,hp:Math.round((1.2e6+i*1e6)*k*rnd(.7,1.5)/5e4)*5e4,dmg:Math.round((900+i*800)*k*rnd(.7,1.4)/50)*50,enr:Math.round(rnd(30,42))*10,hit:Math.round((2000+i*1600)*k*rnd(.8,1.3)/100)*100}))}}
+function release(p){
+  let b=p.qa?Math.round(rnd(1,3)):Math.round(rnd(4,10)),t=p.n;
+  S.fresh=cl(S.fresh+p.f,0,100);
+  if(p.k=='zone'){const g=gaps()[0];if(g){const a=Math.max(1,g[0]-1),z=Math.min(60,g[1]+1),n=ZN.find(n=>!S.zones.some(x=>x.n==n))||'Terres oubliées';S.zones.push({n,a,b:z});t=`Nouvelle zone : ${n} (niveaux ${a}–${z})`}else t='Nouvelle zone de fin de jeu'}
+  if(p.k=='raid'){S.raid=newRaid(S.raid.tier+1);t=`Nouveau raid : ${S.raid.n} — trois boss à équilibrer`}
+  if(p.k=='classe'){const src=[...(S.drafts||[]),...RESERVE()].find(c=>c.id==p.cid)||RESERVE().find(c=>!S.classes.some(x=>x.id==c.id));
+    if(src&&!S.classes.some(x=>x.id==src.id)){const r=clone(src);r.hype=2;S.classes.push(r);S.drafts=(S.drafts||[]).filter(d=>d.id!=r.id);t=`Nouvelle classe : ${r.n}`}else{t='Nouvelle classe annulée : la classe n’existe plus';b=0}}
+  if(p.k=='fix'){S.bugs=Math.max(0,S.bugs-10);b=0;t='Campagne de correctifs : −10 bugs'}
+  S.bugs+=b;return t+(b?` (+${b} bugs)`:'')}
+const EV=[
+  ()=>{const c=pick(S.classes);c.hype=1.8;return`Un streamer star joue ${c.n} : la classe est à la mode.`},
+  ()=>{S.bugs+=4;S.sat-=3;return'Panne de serveur pendant le week-end : 6 h d’indisponibilité.'},
+  ()=>{S.infl+=.12;return'Une faille de duplication d’or a été exploitée : les prix bondissent.'},
+  ()=>{S.fresh=cl(S.fresh+6,0,100);return'Un tournoi communautaire relance l’intérêt pour le jeu.'},
+  ()=>{S.players=Math.round(S.players*1.03);return'Le jeu est en promotion : afflux de nouveaux joueurs.'}];
+function forum(R,X2,nerfed){
+  const X=Object.values(R),P=[],cs=S.classes;
+  const add=(t,b,v,c)=>{const pc=c||pick(cs);P.push({u:pick(NAMES),col:pc.col,t,b:b+` — ${pc.n}`,v:Math.round(v*rnd(.7,1.3))})};
+  const SN=s=>`${s.c.n} ${s.c.tr[s.ti].n}`;
+  MS.filter(s=>s.ratio>1.12).forEach(s=>add(`${SN(s)} complètement abusé`,`${Math.round(s.share/RSH[s.role]*100)} % des ${ROLE[s.role].toLowerCase()} en raid jouent ${SN(s)}. Équilibrez svp.`,900*s.ratio,s.c));
+  MS.filter(s=>s.ratio<.88).forEach(s=>add(`${SN(s)} injouable`,`Personne ne veut de cette spé en raid, on est ${Math.round((1-s.ratio)*100)} % en dessous des autres ${ROLE[s.role].toLowerCase()}.`,700,s.c));
+  MS.filter(s=>s.st.mr<.8&&s.share>.005).forEach(s=>add(`${SN(s)} à sec de mana`,`Plus de mana au bout de ${Math.round(s.st.oom)} secondes de combat. C’est voulu ?`,500,s.c));
+  X.forEach(x=>{if(x.deadT.length>=6){const n=x.deadT.slice(0,2).map(([i,k])=>x.c.tr[i].t[k].n);add(`Talents inutiles chez ${x.c.n}`,`${x.deadT.length} talents que personne ne prend, comme « ${n.join(' » ou « ')} ». Une refonte svp.`,300,x.c)}});
+  X.forEach(x=>x.deadS.forEach(j=>add(`${x.c.sp[j].n} ne sert à rien`,`Aucun ${x.c.n} ne lance ce sort, il est trop faible face aux autres.`,320,x.c)));
+  X.filter(x=>x.st.cc>.55).forEach(x=>add(`${x.c.n} : contrôlé du début à la fin`,`Étourdi, aveuglé, assommé… ${Math.round(x.st.cc*100)} % du combat sans pouvoir jouer face à un ${x.c.n}.`,750));
+  X.filter(x=>x.role!='heal'&&x.st.mob<20).forEach(x=>add(`${x.c.n} se fait kiter`,`Aucun sort de mobilité : en JcJ on court après tout le monde sans jamais rattraper personne.`,380,x.c));
+  if(X2.br>.8)add(`${X2.bc.c.n} tue en un coup en JcJ`,`${X2.bs} retire ${Math.round(X2.br*100)} % de vie. Le JcJ n’est plus jouable.`,800);
+  else if(X2.ttk>18)add('Combats JcJ interminables',`${Math.round(X2.ttk)} secondes pour tuer quelqu’un, on s’endort.`,400);
+  else if(X2.ttk<7)add('JcJ trop rapide','On meurt avant de pouvoir réagir.',400);
+  X2.fiss.forEach(i=>{const R0=i[1];
+    if(i[0]=='fac'){const f=R0,o2=1-f;add(`${cap(FAC[o2].le)} est désert${o2?'':'e'}`,`Les joueurs ${FAC[f].de} sont bien plus nombreux : 40 minutes d’attente en champ de bataille, et nos zones sont envahies.`,700,{col:FAC[o2].col,n:FAC[o2].n})}
+    if(i[0]=='dom'){const top=MS.filter(s=>s.rcs[0]?.r.id==R0.id).sort((a,b)=>b.share-a.share)[0];add(`Tout le monde joue ${R0.n}`,`${top?`${Math.round(top.rcs[0].p*100)} % des ${top.c.n} ${top.c.tr[top.ti].n} sont ${R0.n}. `:''}« ${R0.ac.n} » et ses passifs sont obligatoires, les autres races ne servent à rien.`,650,{col:R0.col,n:R0.n})}
+    if(i[0]=='rare')add(`Plus personne ne joue ${R0.n}`,`Ses bonus ne servent à rien pour les classes qu’elle peut jouer. Un petit buff svp.`,350,{col:R0.col,n:R0.n});
+    if(i[0]=='role')add(`Pas de ${i[2]=='tank'?'tanks':'soigneurs'} chez les joueurs ${FAC[R0].de}`,`Impossible de monter un raid, on attend des heures un ${i[2]=='tank'?'tank':'soigneur'}.`,600,{col:FAC[R0].col,n:FAC[R0].n});
+    if(i[0]=='norace')add(`${R0.n} injouable`,`Aucune race ne peut choisir cette classe à la création du personnage !`,800,R0)});
+  gaps().forEach(([a,b])=>add(`Trou de quêtes ${a}–${b}`,`Aucune zone pour ces niveaux, on farme des loups pendant des heures.`,600));
+  if(X2.H>50)add('Leveling interminable',`${Math.round(X2.H)} heures pour monter niveau 60, mes amis ont abandonné.`,650);
+  if(X2.H<20)add('Niveau max en un week-end',`${Math.round(X2.H)} heures et c’est fini, le monde ne sert à rien.`,400);
+  if(S.infl>1.15)add('Les prix explosent',`Une potion coûte ${Math.round(S.infl*100)} % de son prix d’il y a deux mois.`,550);
+  if(S.infl<.88)add('Plus personne n’a d’or','Impossible de payer les réparations.',550);
+  if(S.sys.tax>15)add('Taxe de l’hôtel des ventes abusive','Le studio se sert au passage, merci.',400);
+  if(S.sys.repair>60)add('Réparations hors de prix','Chaque wipe me ruine.',400);
+  if(S.sys.loot<8)add('Aucun butin depuis des semaines','Toujours rien qui tombe pour moi.',600);
+  S.raid.b.forEach((b,i)=>{const r=X2.rates[i];if(r>85)add(`${b.n} trop facile`,`Tué en quelques minutes par ${r} % des guildes.`,500);if(r<8)add(`${b.n} impossible`,`Même les meilleures guildes n’y arrivent pas.`,600)});
+  if(S.bugs>12)add('Le jeu est truffé de bugs',`${Math.round(S.bugs)} bugs connus, ça devient n’importe quoi.`,700);
+  if(S.fresh<35)add('Plus rien à faire','J’ai tout fini, je pense arrêter mon abonnement.',650);
+  nerfed.forEach(([c,d])=>add(`Pourquoi ce nerf de ${c.n} ?`,`−${Math.round(d*100)} % de dégâts d’un coup, je résilie.`,900,c));
+  if(S.sat>72)add('Meilleur patch depuis longtemps','Le jeu n’a jamais été aussi agréable, bravo l’équipe.',500);
+  if(!P.length)add('Calme plat','Rien à redire cette semaine.',50);
+  return P.sort((a,b)=>b.v-a.v).slice(0,8)}
+
+function deploy(){
+  if(S.end)return;
+  const notes=diff(),old=M;let ang=0,joy=0;const nerfed=[];
+  Object.values(old).forEach(x=>{const o=S.prevOut[x.c.id];if(!o)return;const d=x.st.out/o-1,sh=S.prevShare[x.c.id]??x.share;if(d<-.03){ang+=sh*-d*250;if(d<-.1)nerfed.push([x.c,-d])}else if(d>.03&&x.ratio<1.05)joy+=sh*d*60});
+  S.anger=cl(S.anger*.5+ang-joy,0,40);
+  let pts=S.team;const rel=[];
+  while(pts>0&&S.proj.length){const p=S.proj[0],u=Math.min(p.c-p.done,pts);p.done+=u;pts-=u;if(p.done>=p.c){S.proj.shift();rel.push(release(p))}}
+  S.classes.forEach(c=>c.hype=1+(c.hype-1)*.7);
+  const ev=Math.random()<.25?pick(EV)():null;
+  S.fresh=cl(S.fresh-(2.5+S.sys.loot*.12),0,100);
+  S.infl=cl(S.infl*(1+((S.sys.gold-(S.sys.repair*.06+S.sys.tax*.35))/S.sys.gold)*.04),.6,3);
+  S.raid.age++;S.bugs+=.4;
+  M=meta();SC=scores(M);
+  const s0=S.sat,p0=S.players,o0=S.hist[S.hist.length-1].o??online();
+  S.sat=cl(S.sat*.55+SC.tgt*.45,0,100);
+  S.players=Math.round(S.players*(1+cl((S.sat-60)/500,-.06,.05)+rnd(-.004,.004)));
+  S.posts=forum(M,SC,nerfed);
+  const on=online();
+  S.week++;S.hist.push({w:S.week,p:S.players,s:Math.round(S.sat),o:on});
+  snap();populate();save();
+  const dP=S.players-p0,dS=S.sat-s0,dO=on-o0;
+  const fin=S.week>52||S.players<150000;if(fin)S.end=true;
+  $('#dlgc').innerHTML=`<h2>${fin?(S.players<150000?'Le jeu ferme ses portes':'Fin de la première année'):'Patch déployé'}</h2><p class="mu">Semaine ${S.week-1} terminée.</p>
+   <div class="res"><div class="st"><span>Abonnés</span><b>${fk(S.players)}</b><em class="${dP>=0?'up':'dn'}">${dP>=0?'+':''}${fk(dP)}</em></div><div class="st"><span>Connectés</span><b>${fk(on)}</b><em class="${dO>=0?'up':'dn'}">${dO>=0?'+':''}${fk(dO)}</em></div><div class="st"><span>Satisfaction</span><b>${Math.round(S.sat)}</b><em class="${dS>=0?'up':'dn'}">${dS>=0?'+':''}${Math.round(dS)}</em></div></div>
+   ${fin?`<p>${S.players<150000?'Il reste trop peu d’abonnés : les serveurs ferment.':`Score final : <b>${fk(S.players)}</b> abonnés, ${fk(on)} connectés le soir, satisfaction ${Math.round(S.sat)}. Le jeu ${S.players>800000?'a grandi sous votre direction.':'a perdu des abonnés cette année.'}`}</p><button class="btn" data-act="reset2">Nouvelle partie</button>`:''}
+   <h3>Notes de patch</h3>${notes.length?`<ul>${notes.map(n=>`<li><span style="color:${n.c}">●</span> ${esc(n.t)}</li>`).join('')}</ul>`:'<p class="mu">Aucun changement d’équilibrage.</p>'}
+   ${rel.length?`<h3>Contenu sorti</h3><ul>${rel.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}
+   ${ev?`<h3>Événement</h3><div class="note warn">${esc(ev)}</div>`:''}
+   ${S.anger>2?`<div class="note bad">Les joueurs des classes affaiblies sont en colère (−${Math.round(S.anger)} de satisfaction).</div>`:''}
+   <h3>Sur les forums</h3><p class="mu" style="margin:0">${esc(S.posts[0].t)} · ${nf.format(S.posts[0].v)} votes</p>`;
+  $('#dlgok').hidden=false;$('#dlgok').textContent='Continuer';$('#dlg').showModal();render();refresh()}
+
+// Écran de choix du mode : le bac à sable est jouable, le mode histoire arrive plus tard.
+function chooseMode(first){
+  $('#dlgc').innerHTML=`<h2>${first?'Bienvenue, directeur':'Nouvelle partie'}</h2><p class="mu">Choisissez un mode de jeu.${first?'':' La partie en cours sera effacée.'}</p>
+   <div class="modes"><button class="mode" data-act="mode" data-m="sandbox" type="button"><b>Bac à sable</b><span>Vous dirigez le MMORPG librement pendant un an : 8 classes au lancement, des classes toutes faites et l’atelier pour en créer d’autres, races et factions à équilibrer.</span></button>
+   <button class="mode" type="button" disabled><b>Histoire</b><span>Une campagne avec des objectifs et des événements scénarisés. Bientôt disponible.</span></button></div>`;
+  $('#dlgok').hidden=!first;$('#dlgok').textContent=first?'Plus tard':'Continuer';if(!first)$('#dlgc').insertAdjacentHTML('beforeend','<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="mclose" type="button">Annuler</button></div>');
+  if(!$('#dlg').open)$('#dlg').showModal()}
+function newRun(m){S=newGame(m);M=meta();SC=scores(M);snap();populate();save();render();refresh()}
+function save(){try{localStorage.setItem('mmo-dir-v1',JSON.stringify(S))}catch(e){}}
+function start(d){
+  let s=d&&d.S;
+  if(!s){try{s=JSON.parse(localStorage.getItem('mmo-dir-v1'))}catch(e){}}
+  const fresh=!(s&&s.classes);S=fresh?newGame('sandbox'):s;if(!S.mode)S.mode='sandbox';
+  // Anciennes sauvegardes : talents sans arbres, ou rôle porté par la classe au lieu de la spé.
+  const oldDraft=c=>{c.tr.forEach(t=>{t.role=t.role||c.role||'dps';t.hp=t.hp||0;t.ar=t.ar||0});if(c.role=='heal')c.sp.forEach(s=>{if(s.k=='d')s.k='h';if(s.k=='o')s.k='r'});if(c.role=='tank'){c.tr.forEach(t=>t.ar=c.armor);c.armor=0}delete c.role};
+  if(!S.classes[0].tr||!S.classes[0].tr[0].role){const all=[...classes0(),...RESERVE()];S.classes=S.classes.map(c=>{const n=all.find(x=>x.id==c.id);if(!n){if(c.tr)oldDraft(c);return c}n.hype=c.hype||1;return n}).filter(c=>c.tr);S.prev=null}
+  (S.drafts||[]).forEach(d=>{if(!d.tr[0].role)oldDraft(d)});
+  if(!S.races){S.races=races0();S.prev=null}S.classes.forEach(ensureC);(S.drafts||[]).forEach(ensureC);
+  M=meta();SC=scores(M);if(!S.prev)snap();populate();render();refresh();
+  if(RM)drawWorld();else requestAnimationFrame(drawWorld);
+  window.claude?.hot?.snapshot?.(()=>({S}));
+  if(fresh)chooseMode(true)}
+
+let rq=0;
+document.addEventListener('input',e=>{const p=e.target.dataset.p;if(!p||!S)return;const v=+e.target.value;set(p,v);e.target.nextElementSibling.textContent=fv(v);if(!rq)rq=requestAnimationFrame(()=>{rq=0;refresh();save()})});
+document.addEventListener('input',e=>{const p=e.target.dataset.tp;if(!p||!S)return;set(p,e.target.value);if(!rq)rq=requestAnimationFrame(()=>{rq=0;refresh();save()})});
+document.addEventListener('change',e=>{if(e.target.id=='fb')drawFight(null,0);
+  const p=e.target.dataset.sp;if(!p||!S)return;const v=e.target.value,fx=e.target.dataset.fx,c=S.tab=='forge'?draft():S.classes.find(x=>x.id==S.sel);
+  if(fx=='kind'){const s=get(p.replace(/\.k$/,''));s.k=v;Object.assign(s,KDEF[v])}
+  else if(fx=='role'){const m=p.match(/tr\.(\d+)\.role$/);setRole(c,+m[1],v)}
+  else if(fx=='rkind'){}
+  else if(fx=='teff'){const m=p.match(/tr\.(\d+)\.t\.(\d+)\.e$/);setEff(c,+m[1],+m[2],v)}
+  else set(p,fx=='num'?+v:v);
+  if(fx=='rkind'){const a=get(p.replace(/\.k$/,''));a.k=v;Object.assign(a,RADEF[v])}
+  refresh();R_[S.tab]();save()});
+document.addEventListener('change',e=>{if(e.target.dataset.tp&&S&&['forge','classes','races'].includes(S.tab)){R_[S.tab]();save()}});
+document.addEventListener('change',e=>{const v=e.target.dataset.rc;if(!v||!S)return;const[rid,cid]=v.split('|'),c=[...S.classes,...(S.drafts||[])].find(x=>x.id==cid);if(!c)return;ensureC(c);c.rc=c.rc.filter(x=>x!=rid);if(e.target.checked)c.rc.push(rid);refresh();R_[S.tab]();save()});
+document.addEventListener('change',e=>{const r=e.target.dataset.role;if(!r||!S)return;const[i,ti]=r.split('-').map(Number);setRole(S.classes[i],ti,e.target.value);S.vspec=ti;refresh();rClasses();populate();save()});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tab],[data-sel],[data-act],[data-ctab],[data-tal],[data-spec],[data-fsel],[data-ftab],[data-ftal],[data-rsel],[data-ipick],[data-ichoose],[data-sopen]');if(!t)return;
+  if(t.dataset.sopen!=null&&!t.dataset.ipick){const j=+t.dataset.sopen;S.openS=j<0?null:j;R_[S.tab]();if(j>=0)document.querySelector('.spell.open')?.scrollIntoView?.({block:'nearest'});return}
+  if(t.dataset.ipick){iconPicker(t.dataset.ipick);return}
+  if(t.dataset.ichoose!=null){get(t.dataset.ipath).ic=t.dataset.ichoose||'';$('#dlg').close();R_[S.tab]();save();return}
+  if(t.dataset.rsel){S.rsel=t.dataset.rsel;rRaces();return}
+  if(['rnew','rcopy','rdel','rpadd','rpdel'].includes(t.dataset.act)){raceAct(t.dataset.act,t);return}
+  if(t.dataset.tab){S.tab=t.dataset.tab;render();refresh();return}
+  if(t.dataset.sel){S.sel=t.dataset.sel;S.vspec=t.dataset.spec!=null?+t.dataset.spec:null;S.selT=null;S.openS=null;rClasses();return}
+  if(t.dataset.ctab){S.ctab=t.dataset.ctab;rClasses();save();return}
+  if(t.dataset.fsel){S.fsel=t.dataset.fsel;S.fT=null;S.openS=null;rForge();return}
+  if(t.dataset.ftab){S.ftab=t.dataset.ftab;rForge();return}
+  if(t.dataset.ftal){S.fT=t.dataset.ftal.split('-').map(Number);rForge();return}
+  if(['fnew','fcopy','sadd','sdel','tadd','tdel','fbal','fprod','fdel'].includes(t.dataset.act)){forgeAct(t.dataset.act,t);refresh();return}
+  if(t.dataset.tal){S.selT=t.dataset.tal.split('-').map(Number);S.vspec=S.selT[0];rClasses();return}
+  if(t.dataset.spec){S.vspec=+t.dataset.spec;oClasses();return}
+  const a=t.dataset.act;
+  if(a=='fight')runFight();
+  if(a=='start'){const p=PROJ.find(x=>x.k==t.dataset.k),qa=$('#qa-'+p.k)?.checked,cid=p.k=='classe'?$('#cls-pick')?.value:null,cc=cid&&[...(S.drafts||[]),...RESERVE()].find(c=>c.id==cid);if(p.k=='classe'&&!cc)return;S.proj.push({k:p.k,n:cc?'Nouvelle classe : '+cc.n:p.n,cid,f:p.f,c:Math.round(p.c*(qa?1.4:1)),done:0,qa:!!qa});rProd()}
+  if(a=='cancel'){S.proj.splice(+t.dataset.i,1);rProd()}
+  if(a=='reset')chooseMode(false);
+  if(a=='reset2')chooseMode(false);
+  if(a=='mode'){$('#dlg').close();newRun(t.dataset.m);return}
+  if(a=='mclose'){$('#dlg').close();return}
+  save()});
+document.addEventListener('toggle',e=>{if(e.target.classList?.contains('wbox')&&S)S.wopen=e.target.open},true);
+$('#deploy').addEventListener('click',deploy);
+$('#dlgok').addEventListener('click',()=>$('#dlg').close());
+const ro=new ResizeObserver(()=>{if(RM)drawWorld();if(S&&S.tab=='prod')oProd();if(S&&S.tab=='raid')drawFight(null,0)});ro.observe(document.body);
+const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>

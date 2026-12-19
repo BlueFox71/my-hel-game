@@ -1,0 +1,24 @@
+{
+  "name": "my-hel-game",
+  "productName": "My Hel Game",
+  "version": "0.1.0",
+  "description": "Dirige le game design d'un MMORPG fantasy : classes, races, raids, leveling, patchs.",
+  "main": "electron/main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "fonts": "node scripts/copy-fonts.cjs",
+    "build": "npm run fonts && electron-builder --win portable",
+    "publier": "npm run fonts && electron-builder --win portable --publish always && node scripts/publish-notes.mjs",
+    "release:notes": "node scripts/publish-notes.mjs",
+    "visuals": "electron scripts/visuals.cjs"
+  },
+  "devDependencies": {
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "BlueFox71",
+  "repository": "github:BlueFox71/my-hel-game"
+}
