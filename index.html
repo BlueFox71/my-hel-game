@@ -18,8 +18,8 @@ h2{font-size:24px;margin-bottom:6px}h3{font-size:17px;margin:18px 0 8px;color:va
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .mu{color:var(--mu);font-size:15px;margin:0 0 12px}
-.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px max(16px,3vw);background:#111317;border-bottom:1px solid var(--ln)}
-.brand{margin-right:auto}.brand h1{font-size:clamp(22px,3vw,32px);font-weight:900;letter-spacing:.5px}.brand small{color:var(--mu);font-size:15px}
+.top{display:flex;flex-wrap:nowrap;gap:10px 14px;align-items:center;padding:12px max(16px,3vw);background:#111317;border-bottom:1px solid var(--ln)}
+.brand{margin-right:auto;flex:1;min-width:0}.brand small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top>.stats,.top>.dep{flex:none}@media(max-width:1180px){.top{flex-wrap:wrap}}.brand h1{font-size:clamp(22px,3vw,32px);font-weight:900;letter-spacing:.5px}.brand small{color:var(--mu);font-size:15px}
 .stats{display:flex;flex-wrap:wrap;gap:8px}
 .st{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:5px 12px;min-width:84px}
 .st span{display:block;font-size:15px;color:var(--mu)}.st b{font-size:18px;white-space:nowrap}.st em{font-style:normal;font-size:15px;margin-left:4px}
@@ -150,7 +150,7 @@ dialog ul{padding-left:18px;margin:6px 0;font-size:15px;max-height:220px;overflo
 </head>
 <body>
 <header class="top">
-  <div class="brand"><h1>My Hel Game</h1><small>Bureau du directeur de jeu · <button class="lnk" id="mmoname" data-act="mmorename" type="button" title="Renommer ton MMORPG"></button> · <button class="lnk" data-act="saves" type="button">Sauvegardes</button> <span id="savest" class="mu" style="font-size:13px"></span></small></div>
+  <div class="brand"><h1>My Hel Game</h1><small>Bureau du directeur de jeu</small><small><button class="lnk" id="mmoname" data-act="mmorename" type="button" title="Renommer ton MMORPG"></button> · <button class="lnk" id="savest" data-act="saves" type="button">Sauvegardes</button></small></div>
   <div class="stats" id="stats"></div>
   <div class="dep"><select id="wks" aria-label="Semaines à passer"><option value="1">Une semaine</option><option value="2">Passer 2 semaines</option><option value="4">Passer 4 semaines</option><option value="8">Passer 8 semaines</option></select><button class="go" id="deploy" type="button">Déployer le patch</button></div>
 </header>
@@ -1270,7 +1270,8 @@ function deploy(){
 function chooseMode(first){
   $('#dlgc').innerHTML=`<h2>${first?'Bienvenue, directeur':'Nouvelle partie'}</h2><p class="mu">Donnez un nom à votre MMORPG, puis choisissez un mode de jeu.${first?'':' Ta partie en cours reste dans tes sauvegardes.'}</p>
    <label class="fl" style="margin-top:10px"><span>Nom de ton MMORPG</span><div class="row"><input type="text" id="mmo-in" maxlength="40" value="${esc(first&&S.mmo||randName(S&&S.mmo))}" style="flex:1"><button class="btn" data-act="mmodice" type="button" title="Une autre idée">🎲</button></div></label>
-   <div class="modes"><button class="mode" data-act="mode" data-m="sandbox" type="button"><b>Bac à sable</b><span>Ton MMORPG ouvre en accès anticipé : quelques centaines de joueurs, deux classes, une zone. Fais-le grandir pendant un an. Classes, races et réglages sont tirés au hasard à chaque partie.</span></button>
+   <div class="modes"><button class="mode" data-act="mode" data-m="sandbox" data-v="early" type="button"><b>Bac à sable · Depuis le début</b><span>Ton MMORPG ouvre en accès anticipé : quelques centaines de joueurs, deux classes, une race par faction, une zone. Fais-le grandir pendant un an.</span></button>
+   <button class="mode" data-act="mode" data-m="sandbox" data-v="full" type="button"><b>Bac à sable · Monde complet</b><span>Un MMORPG déjà lancé et mal équilibré : toutes les classes et les races, des centaines de milliers d’abonnés, un raid, des donjons et des zones en nombre aléatoire.</span></button>
    <button class="mode" type="button" disabled><b>Histoire</b><span>Une campagne avec des objectifs et des événements scénarisés. Bientôt disponible.</span></button></div>`;
   $('#dlgok').hidden=!first;$('#dlgok').textContent=first?'Plus tard':'Continuer';if(!first)$('#dlgc').insertAdjacentHTML('beforeend','<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="mclose" type="button">Annuler</button></div>');
   if(!$('#dlg').open)$('#dlg').showModal()}
@@ -1332,7 +1333,7 @@ function earlyStart(){const r=(a,b,st=1)=>Math.round(rnd(a,b)/st)*st;S.early=tru
   S.zones=[{n:S.zones[0].n,a:1,b:r(12,18),f:2}];S.donj=[];S.dsel=0;S.raid.open=false;
   S.players=r(120,450,10);S.peak=S.players;S.sat=r(64,72);S.bugs=r(2,6);S.fresh=r(60,80);S.team=r(6,9);S.hist=[{w:1,p:S.players,s:S.sat}];
   S.posts[0].b='Ton MMO ouvre en accès anticipé : une zone, deux classes, une race par faction et quelques centaines de joueurs. Tant qu’il est petit, ils patientent ; plus il grandit, plus ils réclameront de contenu (zones, donjons, raid, classes). Les valeurs des classes et des races sont tirées au hasard à chaque partie.'}
-function newRun(m,nm){if(S)save();S=newGame(m);S.slot=newId();if(S.mode=='sandbox'){shuffleWorld();earlyStart()}S.mmo=nm||randName();M=meta();SC=scores(M);snap();populate();save();render();refresh()}
+function newRun(m,nm,v){if(S)save();S=newGame(m);S.slot=newId();if(S.mode=='sandbox'){shuffleWorld();if(v!='full')earlyStart()}S.mmo=nm||randName();M=meta();SC=scores(M);snap();populate();save();render();refresh()}
 // Sauvegardes. Chaque MMO a son emplacement, sauvegardé automatiquement à chaque action (mmo-dir-g:<id>).
 // L'index (mmo-dir-index) liste les MMO et retient le dernier joué. Les sauvegardes manuelles d'un MMO sont des
 // copies de la partie à un instant donné (mmo-dir-m:<id>), pour revenir en arrière. L'ancienne sauvegarde unique
@@ -1342,7 +1343,7 @@ const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const rj=k=>{try{return JSON.parse(LS.getItem(k))}catch(e){return null}};
 function idx(){let x=rj('mmo-dir-index');if(!x){x={cur:null,games:[]};const old=rj('mmo-dir-v1');if(old&&old.classes){const id=newId();old.slot=id;LS.setItem('mmo-dir-g:'+id,JSON.stringify(old));x.cur=id;x.games.push({id,mmo:old.mmo||'Royaumes d’Ardent',mode:old.mode||'sandbox',week:old.week,players:old.players,t:Date.now()})}LS.setItem('mmo-dir-index',JSON.stringify(x));LS.removeItem('mmo-dir-v1')}return x}
 function save(){if(!S)return;if(!S.slot)S.slot=newId();try{LS.setItem('mmo-dir-g:'+S.slot,JSON.stringify(S));const x=idx();let g=x.games.find(q=>q.id==S.slot);if(!g)x.games.push(g={id:S.slot});Object.assign(g,{mmo:S.mmo,mode:S.mode,week:S.week,players:S.players,t:Date.now()});x.cur=S.slot;LS.setItem('mmo-dir-index',JSON.stringify(x));saveErr=false;lastSave=Date.now()}catch(e){saveErr=true}showSave()}
-const showSave=()=>{const e=$('#savest');if(e)e.textContent=saveErr?'⚠ sauvegarde impossible (stockage plein)':lastSave?'sauvegardé à '+new Date(lastSave).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';if(e)e.className=saveErr?'dn':''};
+const showSave=()=>{const e=$('#savest');if(!e)return;e.textContent=saveErr?'Sauvegardes ⚠':'Sauvegardes ✓';e.title=saveErr?'Sauvegarde impossible : stockage plein. Supprime des sauvegardes manuelles ou d’anciens MMO.':lastSave?'Sauvegarde automatique à '+new Date(lastSave).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'Sauvegarde automatique';e.className='lnk'+(saveErr?' dn':'')};
 const mList=id=>rj('mmo-dir-m:'+id)||[];
 const when=t=>new Date(t).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});
 function savesUI(msg){const x=idx(),L=mList(S.slot);
@@ -1425,7 +1426,7 @@ document.addEventListener('click',e=>{
   if(a=='rush'){const p=S.proj[+t.dataset.i];if(p)p.rush=!p.rush;save();rProd()}
   if(a=='reset')chooseMode(false);
   if(a=='reset2')chooseMode(false);
-  if(a=='mode'){const nm=($('#mmo-in')?.value||'').trim();$('#dlg').close();newRun(t.dataset.m,nm);return}
+  if(a=='mode'){const nm=($('#mmo-in')?.value||'').trim();$('#dlg').close();newRun(t.dataset.m,nm,t.dataset.v);return}
   if(a=='mmodice'){const i=$('#mmo-in');if(i)i.value=randName(i.value);return}
   if(a=='mmorename'){renameMMO();return}
   if(a=='mmosave'){const nm=($('#mmo-in')?.value||'').trim();if(nm){S.mmo=nm;showName();if(S.tab=='forum')render()}$('#dlg').close()}
