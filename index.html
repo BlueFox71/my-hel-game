@@ -118,6 +118,7 @@ main{padding:20px max(16px,2vw) 48px}
 .boss{display:flex;gap:12px;align-items:center;margin-bottom:8px}
 .gauge{position:relative;height:14px;background:#ffffff10;border-radius:7px;margin:8px 0 2px}
 .gauge .z{position:absolute;top:0;bottom:0;left:20%;width:55%;background:#5ce1e624;border-left:1px dashed #5ce1e6aa;border-right:1px dashed #5ce1e6aa}
+.dlist{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.dj{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 14px;border-radius:10px;border:1px solid var(--ln,#ffffff22);background:var(--pn2);color:var(--ink);font:inherit;cursor:pointer;min-width:190px}.dj b{font-family:Cinzel,serif}.dj small{color:var(--mu)}.dj.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}.dj:hover{border-color:var(--ac)}.dgs{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .gauge i{position:absolute;top:2px;width:4px;height:10px;margin-left:-2px;border-radius:2px;background:#fff}
 #fcv{display:block;width:100%;height:300px;border-radius:12px;background:#0f0c1d}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -152,6 +153,7 @@ dialog ul{padding-left:18px;margin:6px 0;font-size:14px;max-height:220px;overflo
   <button data-tab="classes" role="tab">Classes</button>
   <button data-tab="sys" role="tab">Systèmes</button>
   <button data-tab="raid" role="tab">Raids</button>
+  <button data-tab="donj" role="tab">Donjons</button>
   <button data-tab="lvl" role="tab">Leveling & quêtes</button>
   <button data-tab="prod" role="tab">Production</button>
   <button data-tab="races" role="tab">Races & factions</button>
@@ -400,10 +402,24 @@ const sIcon=(s,path)=>`<button type="button" class="sic" data-ipick="${path}" ti
 const ensureC=c=>{giveIcons(c);if(!c.ms)c.ms=MSTAT[c.id]||'for';if(!c.rc)c.rc=(RCDEF[c.id]||(S?.races||races0()).map(r=>r.id)).slice();return c};
 const RN=["Citadelle des Murmures","Abysses de Vel'Morath","Flèche du Crépuscule","Sanctum de l'Aube brisée","Cryptes de Noirsel"];
 const BN=[["Ossegriffe","#c9b28a"],["Valdris l'Écorché","#e46a6a"],["Mère des Brumes","#7fc8d9"],["Le Colosse runique","#9fb6ff"],["Ysolde la Parjure","#ff8fd1"],["Karnak Dévoreur","#d9773b"],["L'Oracle déchu","#ffe08a"],["Zhul'gar","#7ee0b0"]];
+// Donjons à 5 joueurs : 1 tank, 1 soigneur, 3 dégâts, en groupe aléatoire.
+const DN=["Catacombes de Sombrelame","Bastion des Hurlevents","Grottes de Givrecroc","Temple englouti de Xal","Forteresse de Brisecendre","Nécropole d'Ombreval","Serres de la Reine-Ronce","Puits de Malcendre"];
+const DBN=[["Grimace le Geôlier","#c9b28a"],["Sœur Morvenne","#ff8fd1"],["Le Rongeur d'os","#d9b36b"],["Kessra la Venimeuse","#7ee0b0"],["Brann Cœur-de-Forge","#d9773b"],["L'Écho glacé","#7fc8d9"],["Archiviste Tholl","#ffe08a"],["Vorgal l'Enchaîné","#e46a6a"],["La Chose dans le puits","#a98bff"],["Capitaine Sel-Noir","#9fb6ff"]];
+function donj0(){return[
+  {n:'Mines de Brisefer',packs:12,b:[
+    {n:'Contremaître Grak',col:'#d9b36b',shape:0,hp:2.2e5,dmg:330,enr:240,hit:1800},
+    {n:'Golem de rouille',col:'#9fb6ff',shape:1,hp:3e5,dmg:380,enr:240,hit:2200},
+    {n:'Vexa la Mineuse d’âmes',col:'#a98bff',shape:2,hp:3.6e5,dmg:430,enr:270,hit:2600}]},
+  {n:'Sanctuaire noyé',packs:22,b:[
+    {n:'Ondine corrompue',col:'#7fc8d9',shape:1,hp:2.6e5,dmg:350,enr:240,hit:2000},
+    {n:'Le Gardien des marées',col:'#5ce1e6',shape:0,hp:3.4e5,dmg:400,enr:240,hit:2400},
+    {n:'Néréa, Voix des abysses',col:'#ff8fd1',shape:2,hp:5.2e5,dmg:560,enr:270,hit:3600}]}]}
+function newDonj(t){const k=1.3**(t-1),used=new Set(S.donj.map(d=>d.n)),sh=[...DBN].sort(()=>Math.random()-.5).slice(0,3);
+  return{n:DN.find(n=>!used.has(n))||'Donjon oublié '+(S.donj.length+1),packs:Math.round(rnd(9,24)),b:sh.map(([n,col],i)=>({n,col,shape:i,hp:Math.round((2.2e5+i*.7e5)*k*rnd(.75,1.3)/1e4)*1e4,dmg:Math.round((330+i*50)*k*rnd(.8,1.2)/10)*10,enr:Math.round(rnd(22,28))*10,hit:Math.round((1800+i*400)*k*rnd(.8,1.3)/100)*100}))}}
 const ZN=["Landes de Brisecœur","Marais de Gris-Saule","Côte des Naufrageurs","Steppes d'Orvane","Hauts de Cendreciel","Jungle de Tsal'Kor"];
 const PROJ=[
   {k:'zone',n:'Nouvelle zone',c:40,f:16,d:'Comble le premier trou de quêtes, sinon zone de fin de jeu.'},
-  {k:'donj',n:'Donjon à 5 joueurs',c:24,f:12,d:'Du contenu rapide pour garder les joueurs actifs.'},
+  {k:'donj',n:'Nouveau donjon (3 boss)',c:24,f:12,d:'Un donjon à 5 joueurs à équilibrer dans l’onglet Donjons. Du contenu rapide pour garder les joueurs actifs.'},
   {k:'raid',n:'Nouveau raid (3 boss)',c:60,f:26,d:'Nouveau palier : boss plus forts, à équilibrer.'},
   {k:'event',n:'Événement saisonnier',c:12,f:8,d:'Petit regain d’intérêt, peu coûteux.'},
   {k:'classe',n:'Nouvelle classe',c:90,f:30,d:'Une classe de la réserve ou créée dans l’Atelier. Gros regain d’intérêt, mais une classe de plus à équilibrer.'},
@@ -416,6 +432,7 @@ function newGame(mode){const s={mode:mode||'sandbox',week:1,players:800000,sat:6
     {n:'Gorvak le Fondeur',col:'#d9773b',shape:0,hp:1.2e6,dmg:900,enr:360,hit:2000},
     {n:'Sylthara, Reine des Épines',col:'#7ee0b0',shape:1,hp:2.4e6,dmg:1500,enr:330,hit:3000},
     {n:'Azhkar, Dragon du Néant',col:'#a98bff',shape:2,hp:3.2e6,dmg:2600,enr:360,hit:5200}]},
+  donj:donj0(),dsel:0,
   proj:[],hist:[{w:1,p:800000,s:66}],tab:'classes',sel:'lame',end:false,prev:null,prevOut:{},prevShare:{},
   posts:[{u:'L’équipe communauté',col:'#5ce1e6',t:'Bienvenue, directeur',b:'Les joueurs attendent votre premier patch. Lisez la méta des classes, testez les boss sur le PTR, puis déployez.',v:0}]};
   return s}
@@ -493,16 +510,26 @@ let RD={by:{},fac:[.5,.5],fr:[]};
 function lvl(){const s=S.sys,o=[];for(let l=1;l<60;l++){const cv=S.zones.some(z=>l>=z.a&&l<=z.b);o.push({l,gap:!cv,h:40*l**s.xpExp/(l*(s.qxp*4*(cv?1:.3)+s.mxp*40))})}return o}
 function gaps(){const r=[];let a=0;for(let l=1;l<=60;l++){const cv=S.zones.some(z=>l>=z.a&&l<=z.b);if(!cv&&!a)a=l;if((cv||l==60)&&a){r.push([a,cv?l-1:l]);a=0}}return r}
 const gear=()=>(1+Math.min(.3,S.raid.age*.03))*1.25**(S.raid.tier-1);
+const roleAv=r=>{const L=MS.filter(x=>x.role==r),s=L.reduce((a,x)=>a+x.share,0)||1;return k=>L.reduce((a,x)=>a+x.share/s*x.st[k],0)};
 function raidStats(R){
-  const av=r=>{const L=MS.filter(x=>x.role==r),s=L.reduce((a,x)=>a+x.share,0)||1;return k=>L.reduce((a,x)=>a+x.share/s*x.st[k],0)};
-  const t=av('tank'),d=av('dps'),h=av('heal');
+  const t=roleAv('tank'),d=roleAv('dps'),h=roleAv('heal');
   return{dps:14*d('out')+2*t('out'),hps:4*h('out'),pool:2*t('php')+14*d('php')+4*h('php'),ehp:t('ehp')}}
+// Un groupe de donjon : 1 tank, 1 soigneur, 3 dégâts.
+function groupStats(){
+  const t=roleAv('tank'),d=roleAv('dps'),h=roleAv('heal');
+  return{dps:3*d('out')+t('out'),hps:h('out'),pool:t('php')+3*d('php')+h('php'),ehp:t('ehp')}}
 function fight(b,R,sk){const g=gear(),d=R.dps*sk*g,h=R.hps*sk*g,ttk=b.hp/d,def=b.dmg-h,wt=def>0?R.pool*g/def:1e9,tk=R.ehp*g>=b.hit*3;
   let res='win',t=ttk;
   if(!tk){res='tank';t=Math.min(ttk,15+20*sk)}else if(wt<ttk&&wt<b.enr){res='heal';t=wt}else if(ttk>b.enr){res='enrage';t=b.enr}
   return{res,t,d,h,def,pool:R.pool*g}}
-function clear(b,R){let n=0;for(let i=0;i<100;i++)if(fight(b,R,.55+.5*i/99).res=='win')n++;return n}
-const SW=[['bal','Équilibre des classes',.16],['tal','Diversité des spés',.08],['kit','Richesse des sorts',.06],['fac','Factions & races',.08],['pvp','JcJ',.08],['lv','Leveling',.1],['eco','Économie',.09],['raid','Raids',.13],['fresh','Contenu & butin',.14],['stab','Stabilité',.08]];
+function clear(b,R,lo=.55,hi=1.05){let n=0;for(let i=0;i<100;i++)if(fight(b,R,lo+(hi-lo)*i/99).res=='win')n++;return n}
+// Durée d'un donjon (min) pour un groupe de niveau sk : boss, groupes de monstres (30 % des PV moyens d'un boss + 25 s de marche) et 2 min de mise en route.
+function djDur(d,G,sk){const ds=G.dps*sk*gear(),ph=d.b.reduce((a,b)=>a+b.hp,0)/d.b.length*.3;return(d.b.reduce((a,b)=>a+b.hp/ds,0)+d.packs*(ph/ds+25)+120)/60}
+// Groupes aléatoires de niveau .5 à 1 : part de ceux qui tuent les trois boss.
+function djEval(d,G){let n=0;for(let i=0;i<100;i++){const sk=.5+.5*i/99;if(d.b.every(b=>fight(b,G,sk).res=='win'))n++}
+  const dur=djDur(d,G,.8),br=d.b.map(b=>clear(b,G,.5,1));
+  return{rate:n,dur,br,pen:(n<45?45-n:n>90?n-90:0)+(dur<20?(20-dur)*2.5:dur>40?(dur-40)*2.5:0)}}
+const SW=[['bal','Équilibre des classes',.15],['tal','Diversité des spés',.08],['kit','Richesse des sorts',.06],['fac','Factions & races',.08],['pvp','JcJ',.08],['lv','Leveling',.08],['eco','Économie',.09],['raid','Raids',.1],['dj','Donjons',.08],['fresh','Contenu & butin',.12],['stab','Stabilité',.08]];
 // Factions & races : factions à égalité, chaque race jouée, chaque faction capable de monter un raid, aucune classe sans race.
 function facScore(){const tot=RD.fac[0]+RD.fac[1]||1,fa=RD.fac[0]/tot,iss=[];let pen=Math.max(0,Math.abs(fa-.5)-.05)*250;
   if(Math.abs(fa-.5)>.05)iss.push(['fac',fa>.5?0:1]);
@@ -531,10 +558,11 @@ function scores(R){
   const eco=cl(100-Math.abs(S.infl-1)*150-Math.max(0,s.repair-60)*.8-Math.max(0,s.tax-15)*3-Math.max(0,3-s.gold)*10,0,100);
   const RS=raidStats(R),rates=S.raid.b.map(b=>clear(b,RS));
   const raid=cl(100-rates.reduce((a,r)=>a+(r<20?20-r:r>75?r-75:0),0)/rates.length*1.3,0,100);
+  const G=groupStats(),dd=S.donj.map(d=>djEval(d,G)),dj=dd.length?cl(100-dd.reduce((a,x)=>a+x.pen,0)/dd.length*1.3,0,100):30;
   const fresh=cl(S.fresh-Math.max(0,8-s.loot)*6,0,100);
   const stab=cl(100-S.bugs*4,0,100);
   const F=facScore();
-  const o={fac:F.fac,fa:F.fa,fiss:F.iss,bal,tal,kit,cm,pvp,lv,eco,raid,fresh,stab,ttk,br,bc,bs,H,ng,net,R:RS,rates};
+  const o={fac:F.fac,fa:F.fa,fiss:F.iss,bal,tal,kit,cm,pvp,lv,eco,raid,fresh,stab,ttk,br,bc,bs,H,ng,net,R:RS,rates,G,dd,dj};
   o.tgt=cl(SW.reduce((a,[k,,w])=>a+o[k]*w,0)-S.anger,0,100);
   return o}
 
@@ -690,12 +718,42 @@ function rRaid(){
 function oRaid(){S.raid.b.forEach((b,i)=>{const r=SC.rates[i],f=fight(b,SC.R,.8),e=$('#rg-'+i);if(!e)return;e.style.left=r+'%';e.style.background=r<20||r>75?'var(--bad)':'var(--ac)';
   $('#rr-'+i).innerHTML=`<b class="${r<20||r>75?'dn':'up'}">${r} %</b> des guildes · `+({win:`guilde moyenne : victoire en ${mmss(f.t)}`,enrage:'mur de dégâts : enrage atteint',heal:`mur de soins : raid mort à ${mmss(f.t)}`,tank:'le tank meurt en trois coups'})[f.res]})}
 
+function rDonj(){
+  const L=S.donj;if(!L[S.dsel])S.dsel=0;const di=S.dsel,d=L[di];
+  $('#main').innerHTML=`<div class="g2"><div><h2>Donjons à 5 joueurs</h2><p class="mu">Des groupes formés au hasard : 1 tank, 1 soigneur, 3 dégâts. Cible : 45 à 90 % des groupes vont au bout, en 20 à 40 minutes. Les donjons deviennent plus faciles à mesure que l’équipement progresse.</p>
+  <div class="dlist">${L.map((x,i)=>`<button class="dj${i==di?' on':''}" data-dsel="${i}" type="button"><b>${esc(x.n)}</b><small id="dl-${i}"></small></button>`).join('')}</div>
+  ${d?`<div class="card" style="margin:12px 0"><h3 style="margin:0 0 6px;color:var(--ink)">${esc(d.n)}</h3><div class="dgs">
+   <div><small class="mu">Groupes qui vont au bout</small><div class="gauge"><span class="z" style="left:45%;width:45%"></span><i id="dg-r"></i></div><small class="mu" id="dt-r"></small></div>
+   <div><small class="mu">Durée (groupe moyen)</small><div class="gauge"><span class="z" style="left:33.33%;width:33.33%"></span><i id="dg-t"></i></div><small class="mu" id="dt-t"></small></div></div>
+   <div class="sls" style="margin-top:8px">${sl(`donj.${di}.packs`,'Groupes de monstres',4,30,1)}</div></div>
+  ${d.b.map((b,i)=>`<div class="card" style="margin-bottom:12px"><div class="boss">${bossSVG(b,52)}<div style="flex:1"><h3 style="margin:0;color:var(--ink)">${esc(b.n)}</h3><div class="gauge"><span class="z" style="left:45%;width:55%"></span><i id="dbg-${i}"></i></div><small class="mu" id="dbr-${i}"></small></div></div>
+  <div class="sls">${sl(`donj.${di}.b.${i}.hp`,'Points de vie',5e4,3e6,1e4)}${sl(`donj.${di}.b.${i}.dmg`,'Dégâts de groupe /s',50,3000,10)}${sl(`donj.${di}.b.${i}.enr`,'Enrage (s)',60,600,10)}${sl(`donj.${di}.b.${i}.hit`,'Frappe sur le tank',300,15000,100)}</div></div>`).join('')}`:'<div class="note">Aucun donjon ouvert : lancez-en un dans Production.</div>'}</div>
+  <div class="card" style="align-self:start"><h2>Serveur de test</h2><p class="mu">Envoyez un groupe sur un boss du donjon choisi.</p>
+  ${d?`<div class="row"><select id="fb" aria-label="Boss">${d.b.map((b,i)=>`<option value="${i}">${esc(b.n)}</option>`).join('')}</select><select id="fs" aria-label="Niveau du groupe"><option value=".6">Groupe aléatoire maladroit</option><option value=".8" selected>Groupe aléatoire moyen</option><option value="1">Groupe d’amis rodé</option></select><button class="btn" data-act="fight">Lancer le combat</button></div>
+  <canvas id="fcv" style="margin-top:12px"></canvas><div class="note" id="fres">Groupe : 1 tank, 1 soigneur, 3 dégâts, selon la popularité des classes.</div>`:''}</div></div>`;
+  oDonj();if(d)drawFight(null,0)}
+function oDonj(){S.donj.forEach((d,i)=>{const e=SC.dd[i],l=$('#dl-'+i);if(l)l.innerHTML=`<span class="${e.pen>0?'dn':'up'}">${e.rate} % · ${Math.round(e.dur)} min</span>`});
+  const d=S.donj[S.dsel],e=SC.dd[S.dsel];if(!d||!$('#dg-r'))return;const G=SC.G,bad=r=>r<45||r>90;
+  const gr=$('#dg-r');gr.style.left=e.rate+'%';gr.style.background=bad(e.rate)?'var(--bad)':'var(--ac)';
+  $('#dt-r').innerHTML=`<b class="${bad(e.rate)?'dn':'up'}">${e.rate} %</b> ${e.rate<45?'· trop dur pour des groupes aléatoires':e.rate>90?'· trop facile, aucun défi':'· bon défi'}`;
+  const gt=$('#dg-t'),dt=e.dur<20||e.dur>40;gt.style.left=Math.min(100,e.dur/60*100)+'%';gt.style.background=dt?'var(--bad)':'var(--ac)';
+  $('#dt-t').innerHTML=`<b class="${dt?'dn':'up'}">${Math.round(e.dur)} min</b> ${e.dur>40?'· trop long, les joueurs abandonnent':e.dur<20?'· expédié, le butin tombe trop vite':'· durée idéale'}`;
+  d.b.forEach((b,i)=>{const r=e.br[i],f=fight(b,G,.8),g=$('#dbg-'+i);if(!g)return;const wb=r<45;g.style.left=r+'%';g.style.background=wb?'var(--bad)':'var(--ac)';
+    $('#dbr-'+i).innerHTML=`<b class="${wb?'dn':'up'}">${r} %</b> des groupes · `+({win:`groupe moyen : victoire en ${mmss(f.t)}`,enrage:'mur de dégâts : enrage atteint',heal:`mur de soins : groupe mort à ${mmss(f.t)}`,tank:'le tank meurt en trois coups'})[f.res]})}
+function groupComp(){
+  const o=[],pickR=r=>{const L=MS.filter(x=>x.role==r);return L.length?L.slice().sort((a,b)=>b.share-a.share):[]};
+  const T=pickR('tank'),D=pickR('dps'),H=pickR('heal');
+  if(T[0])o.push({col:T[0].c.col,role:'tank',pos:(w,h)=>[w*.52,h*.74]});
+  D.slice(0,3).forEach((x,i)=>o.push({col:x.c.col,role:'dps',pos:(w,h)=>[w*(.24+i*.08),h*(.66+(i%2)*.12)]}));
+  if(H[0])o.push({col:H[0].c.col,role:'heal',pos:(w,h)=>[w*.1,h*.72]});
+  return o}
+
 let fAnim=0;
 function drawFight(st,p){
   const cv=$('#fcv');if(!cv)return;const[X,w,h]=fit(cv);
   const g=X.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1d1740');g.addColorStop(1,'#3a2a3a');X.fillStyle=g;X.fillRect(0,0,w,h);
   X.fillStyle='#2a2140';X.beginPath();X.ellipse(w/2,h*.82,w*.55,h*.22,0,0,7);X.fill();
-  const b=S.raid.b[+($('#fb')?.value||0)],bx=w*.74,by=h*.72,bs=Math.min(w,h*1.6)/260;
+  const D=S.tab=='donj',b=(D?S.donj[S.dsel]?.b:S.raid.b)?.[+($('#fb')?.value||0)],bx=w*.74,by=h*.72,bs=Math.min(w,h*1.6)/260*(D?.72:1);if(!b)return;
   // boss
   X.save();X.translate(bx,by);X.scale(bs,bs);const sh=st&&st.f.res=='win'&&p>=1;
   if(sh)X.globalAlpha=.35;
@@ -711,14 +769,14 @@ function drawFight(st,p){
   X.fillStyle='#ffef7a';X.beginPath();X.arc(-20,-94,4,0,7);X.arc(-2,-94,4,0,7);X.fill();
   X.restore();X.globalAlpha=1;
   // raid
-  const comp=raidComp();
+  const comp=D?groupComp():raidComp();
   comp.forEach((c,k)=>{const dead=st&&((st.f.res=='tank'&&c.role=='tank'&&p>.9)||(st.f.res!='win'&&p>=1));
-    const[x,y]=c.pos(w,h);X.globalAlpha=dead?.3:1;hero(X,x,y,c.col,c.role,p*40+k,1.3,1);X.globalAlpha=1;
+    const[x,y]=c.pos(w,h);X.globalAlpha=dead?.3:1;hero(X,x,y,c.col,c.role,p*40+k,D?1.7:1.3,1);X.globalAlpha=1;
     if(st&&p<1&&!RM&&Math.random()<.12){X.strokeStyle=c.role=='heal'?'#fff6c0':c.col;X.lineWidth=2;X.beginPath();if(c.role=='heal'){X.arc(x,y-20,10,0,7)}else{const q=Math.random();X.moveTo(x+(bx-x)*q,y-14+(by-60-y)*q);X.lineTo(x+(bx-x)*(q+.06),y-14+(by-60-y)*(q+.06))}X.stroke()}});
   // bars
   const t=st?st.f.t*Math.min(1,p):0,bh=st?cl(1-st.f.d*t/b.hp,0,1):1,rh=st?cl(1-Math.max(0,st.f.def)*t/st.f.pool,0,1)*(st.f.res!='win'&&p>=1?0:1):1;
   const bar=(x,y,ww,v,c,l)=>{X.fillStyle='#0008';X.fillRect(x,y,ww,12);X.fillStyle=c;X.fillRect(x,y,ww*v,12);X.fillStyle='#f3efff';X.font='600 13px Inter,sans-serif';X.fillText(l,x,y-4)};
-  bar(w*.52,22,w*.44,bh,'#ff6b81',b.n);bar(w*.04,22,w*.4,rh,'#5ce1e6','Raid');
+  bar(w*.52,22,w*.44,bh,'#ff6b81',b.n);bar(w*.04,22,w*.4,rh,'#5ce1e6',D?'Groupe':'Raid');
   X.fillStyle='#f3efff';X.font='700 18px Cinzel,serif';X.textAlign='center';X.fillText(mmss(t),w/2,h-14);X.textAlign='start'}
 function raidComp(){
   const X=Object.values(M),o=[];
@@ -729,11 +787,11 @@ function raidComp(){
   fill('heal',4,(i,w,h)=>[w*(.06+(i%2)*.05),h*(.6+Math.floor(i/2)*.17)]);
   return o}
 function runFight(){
-  const i=+$('#fb').value,sk=+$('#fs').value,b=S.raid.b[i],f=fight(b,SC.R,sk),st={f},t0=performance.now();cancelAnimationFrame(fAnim);
+  const D=S.tab=='donj',i=+$('#fb').value,sk=+$('#fs').value,b=D?S.donj[S.dsel].b[i]:S.raid.b[i],f=fight(b,D?SC.G:SC.R,sk),st={f},t0=performance.now();cancelAnimationFrame(fAnim);
   $('#fres').className='note';$('#fres').textContent='Combat en cours…';
   const step=now=>{const p=RM?1:Math.min(1,(now-t0)/5000);drawFight(st,p);if(p<1)fAnim=requestAnimationFrame(step);else{
     $('#fres').className='note '+(f.res=='win'?'ok':'bad');
-    $('#fres').textContent=({win:`Victoire en ${mmss(f.t)} (enrage à ${mmss(b.enr)}). Dégâts du raid : ${fk(f.d)}/s.`,enrage:`Défaite : enrage à ${mmss(b.enr)}. Il manquait ${Math.round((b.hp/b.enr/f.d-1)*100)} % de dégâts.`,heal:`Défaite à ${mmss(f.t)} : les soigneurs rendent ${fk(f.h)}/s contre ${fk(b.dmg)}/s de dégâts.`,tank:`Défaite : la frappe de ${fk(b.hit)} tue le tank en trois coups.`})[f.res]}};
+    $('#fres').textContent=({win:`Victoire en ${mmss(f.t)} (enrage à ${mmss(b.enr)}). Dégâts du ${D?'groupe':'raid'} : ${fk(f.d)}/s.`,enrage:`Défaite : enrage à ${mmss(b.enr)}. Il manquait ${Math.round((b.hp/b.enr/f.d-1)*100)} % de dégâts.`,heal:`Défaite à ${mmss(f.t)} : les soigneurs rendent ${fk(f.h)}/s contre ${fk(b.dmg)}/s de dégâts.`,tank:`Défaite : la frappe de ${fk(b.hit)} tue le tank en trois coups.`})[f.res]}};
   fAnim=requestAnimationFrame(step)}
 
 const avail=()=>{const q=new Set(S.proj.map(p=>p.cid).filter(Boolean));return[...RESERVE(),...(S.drafts||[])].filter(c=>!S.classes.some(x=>x.id==c.id)&&!q.has(c.id))};
@@ -894,7 +952,7 @@ function raceAct(a,t){
 function rForum(){
   $('#main').innerHTML=`<h2>Forums officiels de ${esc(S.mmo||'ton MMORPG')}</h2><p class="mu">Ce que disent les joueurs après le dernier patch, trié par votes.</p>`+S.posts.map(p=>`<div class="post"><div class="av" style="background:${p.col}">${esc(p.u[0])}</div><div><h4>${esc(p.t)}</h4><p>${esc(p.b)}</p><div class="meta">${esc(p.u)}${p.v?` · ${nf.format(p.v)} votes`:''}</div></div></div>`).join('')}
 
-const R_={classes:rClasses,sys:rSys,lvl:rLvl,raid:rRaid,prod:rProd,forge:rForge,races:rRaces,forum:rForum},O_={classes:oClasses,sys:oSys,lvl:oLvl,raid:oRaid,prod:oProd,forge:oForge,races:oRaces};
+const R_={classes:rClasses,sys:rSys,lvl:rLvl,raid:rRaid,donj:rDonj,prod:rProd,forge:rForge,races:rRaces,forum:rForum},O_={classes:oClasses,sys:oSys,lvl:oLvl,raid:oRaid,donj:oDonj,prod:oProd,forge:oForge,races:oRaces};
 function render(){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==S.tab));R_[S.tab]()}
 function refresh(){M=meta();SC=scores(M);top();O_[S.tab]?.()}
 
@@ -919,14 +977,17 @@ function diff(){const P=S.prev,o=[];if(!P)return o;
   S.classes.forEach(c=>{const p=P.classes.find(x=>x.id==c.id);if(!p||!p.rc)return;S.races.forEach(r=>{const a=p.rc.includes(r.id),b=c.rc.includes(r.id);if(a!=b&&P.races?.some(x=>x.id==r.id))o.push({c:r.col,t:`${r.n} ${b?'peut désormais':'ne peut plus'} jouer ${c.n}`})});if(p.ms&&p.ms!=c.ms)o.push({c:c.col,t:`${c.n} — statistique principale : ${STN[p.ms]} → ${STN[c.ms]}`})});
   Object.keys(SYS).forEach(k=>{if(P.sys[k]!=S.sys[k])o.push({c:'#5ce1e6',t:`${SYS[k][0]} : ${fv(P.sys[k])} → ${fv(S.sys[k])}`})});
   if(P.raid.n==S.raid.n)S.raid.b.forEach((b,i)=>{const q=P.raid.b[i];[['hp','PV'],['dmg','dégâts de raid'],['enr','enrage'],['hit','frappe sur le tank']].forEach(([k,l])=>{if(q[k]!=b[k])o.push({c:b.col,t:`${b.n} — ${l} : ${fv(q[k])} → ${fv(b[k])}`})})});
+  (P.donj||[]).forEach(q=>{const d=S.donj.find(x=>x.n==q.n);if(!d)return;if(q.packs!=d.packs)o.push({c:'#ffd166',t:`${d.n} — groupes de monstres : ${q.packs} → ${d.packs}`});
+    d.b.forEach((b,i)=>{const z=q.b[i];if(z)[['hp','PV'],['dmg','dégâts de groupe'],['enr','enrage'],['hit','frappe sur le tank']].forEach(([k,l])=>{if(z[k]!=b[k])o.push({c:b.col,t:`${d.n}, ${b.n} — ${l} : ${fv(z[k])} → ${fv(b[k])}`})})})});
   return o}
-function snap(){S.prev=clone({classes:S.classes,sys:S.sys,raid:S.raid,races:S.races});S.prevOut={};S.prevShare={};Object.values(M).forEach(x=>{S.prevOut[x.c.id]=x.st.out;S.prevShare[x.c.id]=x.share})}
+function snap(){S.prev=clone({classes:S.classes,sys:S.sys,raid:S.raid,races:S.races,donj:S.donj});S.prevOut={};S.prevShare={};Object.values(M).forEach(x=>{S.prevOut[x.c.id]=x.st.out;S.prevShare[x.c.id]=x.share})}
 function newRaid(t){const k=1.3**(t-1),sh=[...BN].sort(()=>Math.random()-.5).slice(0,3);
   return{n:RN[(t-2)%RN.length],tier:t,age:0,b:sh.map(([n,col],i)=>({n,col,shape:i,hp:Math.round((1.2e6+i*1e6)*k*rnd(.7,1.5)/5e4)*5e4,dmg:Math.round((900+i*800)*k*rnd(.7,1.4)/50)*50,enr:Math.round(rnd(30,42))*10,hit:Math.round((2000+i*1600)*k*rnd(.8,1.3)/100)*100}))}}
 function release(p){
   let b=p.qa?Math.round(rnd(1,3)):Math.round(rnd(4,10)),t=p.n;
   S.fresh=cl(S.fresh+p.f,0,100);
   if(p.k=='zone'){const g=gaps()[0];if(g){const a=Math.max(1,g[0]-1),z=Math.min(60,g[1]+1),n=ZN.find(n=>!S.zones.some(x=>x.n==n))||'Terres oubliées';S.zones.push({n,a,b:z});t=`Nouvelle zone : ${n} (niveaux ${a}–${z})`}else t='Nouvelle zone de fin de jeu'}
+  if(p.k=='donj'){const d=newDonj(S.raid.tier);S.donj.push(d);if(S.donj.length>6){const o=S.donj.shift();t=`Nouveau donjon : ${d.n} (${o.n} quitte la rotation)`}else t=`Nouveau donjon : ${d.n} — trois boss à équilibrer`;S.dsel=S.donj.length-1}
   if(p.k=='raid'){S.raid=newRaid(S.raid.tier+1);t=`Nouveau raid : ${S.raid.n} — trois boss à équilibrer`}
   if(p.k=='classe'){const src=[...(S.drafts||[]),...RESERVE()].find(c=>c.id==p.cid)||RESERVE().find(c=>!S.classes.some(x=>x.id==c.id));
     if(src&&!S.classes.some(x=>x.id==src.id)){const r=clone(src);r.hype=2;S.classes.push(r);S.drafts=(S.drafts||[]).filter(d=>d.id!=r.id);t=`Nouvelle classe : ${r.n}`}else{t='Nouvelle classe annulée : la classe n’existe plus';b=0}}
@@ -967,6 +1028,11 @@ function forum(R,X2,nerfed){
   if(S.sys.repair>60)add('Réparations hors de prix','Chaque wipe me ruine.',400);
   if(S.sys.loot<8)add('Aucun butin depuis des semaines','Toujours rien qui tombe pour moi.',600);
   S.raid.b.forEach((b,i)=>{const r=X2.rates[i];if(r>85)add(`${b.n} trop facile`,`Tué en quelques minutes par ${r} % des guildes.`,500);if(r<8)add(`${b.n} impossible`,`Même les meilleures guildes n’y arrivent pas.`,600)});
+  S.donj.forEach((d,i)=>{const e=X2.dd[i],wb=d.b[e.br.indexOf(Math.min(...e.br))];
+    if(e.rate<35)add(`${d.n} : impossible en groupe aléatoire`,`Trois wipes sur ${wb.n}, le groupe a explosé. Plus jamais.`,680);
+    else if(e.rate>96)add(`${d.n} trop facile`,'On le fait en regardant une série, aucun intérêt.',350);
+    if(e.dur>45)add(`${d.n} interminable`,`${Math.round(e.dur)} minutes pour un donjon, la moitié du groupe part avant la fin.`,620);
+    else if(e.dur<15)add(`${d.n} expédié en ${Math.round(e.dur)} minutes`,'On l’enchaîne en boucle, le butin ne vaut plus rien.',350)});
   if(S.bugs>12)add('Le jeu est truffé de bugs',`${Math.round(S.bugs)} bugs connus, ça devient n’importe quoi.`,700);
   if(S.fresh<35)add('Plus rien à faire','J’ai tout fini, je pense arrêter mon abonnement.',650);
   nerfed.forEach(([c,d])=>add(`Pourquoi ce nerf de ${c.n} ?`,`−${Math.round(d*100)} % de dégâts d’un coup, je résilie.`,900,c));
@@ -1024,7 +1090,7 @@ function start(d){
   const oldDraft=c=>{c.tr.forEach(t=>{t.role=t.role||c.role||'dps';t.hp=t.hp||0;t.ar=t.ar||0});if(c.role=='heal')c.sp.forEach(s=>{if(s.k=='d')s.k='h';if(s.k=='o')s.k='r'});if(c.role=='tank'){c.tr.forEach(t=>t.ar=c.armor);c.armor=0}delete c.role};
   if(!S.classes[0].tr||!S.classes[0].tr[0].role){const all=[...classes0(),...RESERVE()];S.classes=S.classes.map(c=>{const n=all.find(x=>x.id==c.id);if(!n){if(c.tr)oldDraft(c);return c}n.hype=c.hype||1;return n}).filter(c=>c.tr);S.prev=null}
   (S.drafts||[]).forEach(d=>{if(!d.tr[0].role)oldDraft(d)});
-  if(!S.races){S.races=races0();S.prev=null}S.classes.forEach(ensureC);(S.drafts||[]).forEach(ensureC);
+  if(!S.races){S.races=races0();S.prev=null}if(!S.donj){S.donj=donj0();S.dsel=0;if(S.prev)S.prev.donj=clone(S.donj)}S.classes.forEach(ensureC);(S.drafts||[]).forEach(ensureC);
   M=meta();SC=scores(M);if(!S.prev)snap();populate();render();refresh();
   if(RM)drawWorld();else requestAnimationFrame(drawWorld);
   window.claude?.hot?.snapshot?.(()=>({S}));
@@ -1046,7 +1112,8 @@ document.addEventListener('change',e=>{if(e.target.dataset.tp&&S&&['forge','clas
 document.addEventListener('change',e=>{const v=e.target.dataset.rc;if(!v||!S)return;const[rid,cid]=v.split('|'),c=[...S.classes,...(S.drafts||[])].find(x=>x.id==cid);if(!c)return;ensureC(c);c.rc=c.rc.filter(x=>x!=rid);if(e.target.checked)c.rc.push(rid);refresh();R_[S.tab]();save()});
 document.addEventListener('change',e=>{const r=e.target.dataset.role;if(!r||!S)return;const[i,ti]=r.split('-').map(Number);setRole(S.classes[i],ti,e.target.value);S.vspec=ti;refresh();rClasses();populate();save()});
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-tab],[data-sel],[data-act],[data-ctab],[data-tal],[data-spec],[data-fsel],[data-ftab],[data-ftal],[data-rsel],[data-ipick],[data-ichoose],[data-sopen]');if(!t)return;
+  const t=e.target.closest('[data-tab],[data-sel],[data-act],[data-ctab],[data-tal],[data-spec],[data-fsel],[data-ftab],[data-ftal],[data-rsel],[data-ipick],[data-ichoose],[data-sopen],[data-dsel]');if(!t)return;
+  if(t.dataset.dsel!=null){S.dsel=+t.dataset.dsel;rDonj();save();return}
   if(t.dataset.sopen!=null&&!t.dataset.ipick){const j=+t.dataset.sopen;S.openS=j<0?null:j;R_[S.tab]();if(j>=0)document.querySelector('.spell.open')?.scrollIntoView?.({block:'nearest'});return}
   if(t.dataset.ipick){iconPicker(t.dataset.ipick);return}
   if(t.dataset.ichoose!=null){get(t.dataset.ipath).ic=t.dataset.ichoose||'';$('#dlg').close();R_[S.tab]();save();return}
@@ -1076,7 +1143,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('wbox')&&S)S.wopen=e.target.open},true);
 $('#deploy').addEventListener('click',deploy);
 $('#dlgok').addEventListener('click',()=>$('#dlg').close());
-const ro=new ResizeObserver(()=>{if(RM)drawWorld();if(S&&S.tab=='prod')oProd();if(S&&S.tab=='raid')drawFight(null,0)});ro.observe(document.body);
+const ro=new ResizeObserver(()=>{if(RM)drawWorld();if(S&&S.tab=='prod')oProd();if(S&&(S.tab=='raid'||S.tab=='donj'))drawFight(null,0)});ro.observe(document.body);
 const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data??{});
 }
 </script>
