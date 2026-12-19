@@ -27,6 +27,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .go{background:var(--ac);color:#0d1a24;border:0;border-radius:10px;padding:0 20px;min-height:48px;font-weight:700}
 .goal{display:flex;flex-direction:column;gap:2px;margin:6px 0 12px;padding:10px 14px;border:1px solid var(--warn);border-radius:10px;background:#d6b36e12}.goal b{color:var(--warn)}
 .crs{display:grid;gap:8px;margin-top:10px}.crs .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 14px;gap:2px}.crs small{color:var(--mu);font-size:15px}
+.svl{display:grid;gap:6px;margin-top:8px;max-height:260px;overflow:auto}.sv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;background:var(--pn2);border-radius:10px;padding:8px 12px}.sv small{display:block}
 .dep{display:flex;flex-direction:column;gap:4px;align-items:stretch}.dep select{min-height:30px;padding:0 8px;font-size:14px}.dep .go{min-height:40px}
 .go:hover{filter:brightness(1.1)}
 #world{display:block;filter:saturate(.75) brightness(.95);width:100%;height:clamp(170px,26vw,260px)}
@@ -149,7 +150,7 @@ dialog ul{padding-left:18px;margin:6px 0;font-size:15px;max-height:220px;overflo
 </head>
 <body>
 <header class="top">
-  <div class="brand"><h1>My Hel Game</h1><small>Bureau du directeur de jeu · <button class="lnk" id="mmoname" data-act="mmorename" type="button" title="Renommer ton MMORPG"></button></small></div>
+  <div class="brand"><h1>My Hel Game</h1><small>Bureau du directeur de jeu · <button class="lnk" id="mmoname" data-act="mmorename" type="button" title="Renommer ton MMORPG"></button> · <button class="lnk" data-act="saves" type="button">Sauvegardes</button> <span id="savest" class="mu" style="font-size:13px"></span></small></div>
   <div class="stats" id="stats"></div>
   <div class="dep"><select id="wks" aria-label="Semaines à passer"><option value="1">Une semaine</option><option value="2">Passer 2 semaines</option><option value="4">Passer 4 semaines</option><option value="8">Passer 8 semaines</option></select><button class="go" id="deploy" type="button">Déployer le patch</button></div>
 </header>
@@ -572,7 +573,7 @@ const SEGW={cas:{bal:.06,tal:.04,kit:.05,var:.06,fac:.08,pvp:.02,pvb:0,lv:.16,ec
 const SW=[['bal','Équilibre des classes'],['tal','Diversité des spés'],['kit','Richesse des sorts'],['var','Nombre de classes'],['fac','Factions & races'],['pvp','JcJ'],['pvb','Équilibre JcJ'],['lv','Leveling'],['eco','Économie'],['raid','Raids'],['dj','Donjons'],['fresh','Contenu & butin'],['stab','Stabilité']];
 // Demande : un MMO naissant (accès anticipé du bac à sable) a peu de joueurs, qui n'attendent pas encore grand-chose.
 // Plus il grandit, plus ils réclament : zones jusqu'au niveau 60, donjons, raid, classes.
-const DEM=()=>S.early?cl((S.players-2e4)/4e5,0,1):1,Dm=()=>.25+.75*DEM();
+const DEM=()=>S.early?cl(Math.log10(Math.max(1,S.players)/1500)/Math.log10(400),0,1):1,Dm=()=>.25+.75*DEM();
 const wOf=k=>SEG.reduce((a,[g])=>a+(S.seg?.[g]||0)*SEGW[g][k],0);
 const segVal=(o,g,k)=>k=='raid'?(g=='cas'?o.raidC:g=='hc'?o.raidH:o.raid):k=='dj'?(g=='cas'?o.djC:g=='hc'?o.djH:o.dj):o[k];
 const segScore=(o,g)=>SW.reduce((a,[k])=>a+SEGW[g][k]*segVal(o,g,k),0);
@@ -1140,7 +1141,7 @@ function showCrisis(){$('#dlgc').innerHTML=`<h2>Il faut décider</h2>${crisisHTM
 
 // Objectifs de l'éditeur : un toutes les 8 semaines. Réussi : +2 développeurs. Raté : −2, et au troisième échec on vous remplace.
 function newGoal(){const w=S.week+8,G=[
-  ()=>({k:'subs',v:S.players<1e5?Math.round(S.players*(1.06+.6*(1-DEM()))/1e3)*1e3:Math.round(S.players*1.06/1e4)*1e4}),()=>({k:'sat',v:Math.min(80,Math.max(65,Math.round(S.sat)+5))}),
+  ()=>({k:'subs',v:S.players<1e5?(q=>Math.round(q/(q<1e4?100:1e3))*(q<1e4?100:1e3))(S.players*(1.06+.6*(1-DEM()))):Math.round(S.players*1.06/1e4)*1e4}),()=>({k:'sat',v:Math.min(80,Math.max(65,Math.round(S.sat)+5))}),
   ()=>({k:'seg',g:pick(['cas','hc','pvp']),v:68}),()=>({k:'bugs',v:6}),()=>({k:'bal',v:85}),...(DEM()>.3?[()=>({k:'raid',v:S.raid.open===false?1:S.raid.tier+1})]:[]),()=>({k:'pvb',v:80})];
   let g,n=0;do g=pick(G)();while(n++<30&&((S.goal&&g.k==S.goal.k)||(SC?.segs&&goalOk(g))));g.dl=w;return g}
 const goalTxt=g=>g.k=='subs'?`Atteindre ${fk(g.v)} abonnés`:g.k=='sat'?`Satisfaction à ${g.v} ou plus`:g.k=='seg'?`Satisfaction des joueurs ${SEG.find(x=>x[0]==g.g)[1].toLowerCase()} à ${g.v} ou plus`:g.k=='bugs'?`${g.v} bugs ou moins`:g.k=='bal'?`Équilibre des classes à ${g.v} ou plus`:g.k=='pvb'?`Équilibre JcJ à ${g.v} ou plus`:'Sortir un nouveau raid';
@@ -1242,7 +1243,7 @@ function deploy(){
   snap();populate();save();
   const gr=checkGoal();if(gr&&MW)(MW.goals=MW.goals||[]).push(gr);
   if(S.crisis==null&&S.week>4&&Math.random()<.14){const L=CRISES.map((c,i)=>i).filter(i=>!CRISES[i].need||CRISES[i].need());S.crisis=pick(L)}
-  const fired=(S.fails||0)>=3,lost=S.early?S.week>6&&S.players<Math.max(1500,(S.peak||0)*.25):S.players<150000,fin=S.week>52||lost||fired;if(fin){S.end=true;S.crisis=null}
+  const fired=(S.fails||0)>=3,lost=S.early?S.week>6&&S.players<Math.max(60,(S.peak||0)*.25):S.players<150000,fin=S.week>52||lost||fired;if(fin){S.end=true;S.crisis=null}
   let NW=1,ntes=notes,rls=rel,evs=ev?[ev]:[],P0=p0,S0=s0,O0=o0;
   if(MW){if(MW.i==0)MW.notes=notes;MW.rel.push(...rel.map(r=>`Semaine ${S.week-1} · ${r}`));if(ev)MW.ev.push(`Semaine ${S.week-1} · ${ev}`);
     if(MW.i<MW.n-1&&!fin)return;NW=MW.i+1;ntes=MW.notes;rls=MW.rel;evs=MW.ev;P0=MW.p0;S0=MW.s0;O0=MW.o0}
@@ -1263,9 +1264,9 @@ function deploy(){
 
 // Écran de choix du mode : le bac à sable est jouable, le mode histoire arrive plus tard.
 function chooseMode(first){
-  $('#dlgc').innerHTML=`<h2>${first?'Bienvenue, directeur':'Nouvelle partie'}</h2><p class="mu">Donnez un nom à votre MMORPG, puis choisissez un mode de jeu.${first?'':' La partie en cours sera effacée.'}</p>
+  $('#dlgc').innerHTML=`<h2>${first?'Bienvenue, directeur':'Nouvelle partie'}</h2><p class="mu">Donnez un nom à votre MMORPG, puis choisissez un mode de jeu.${first?'':' Ta partie en cours reste dans tes sauvegardes.'}</p>
    <label class="fl" style="margin-top:10px"><span>Nom de ton MMORPG</span><div class="row"><input type="text" id="mmo-in" maxlength="40" value="${esc(first&&S.mmo||randName(S&&S.mmo))}" style="flex:1"><button class="btn" data-act="mmodice" type="button" title="Une autre idée">🎲</button></div></label>
-   <div class="modes"><button class="mode" data-act="mode" data-m="sandbox" type="button"><b>Bac à sable</b><span>Vous dirigez le MMORPG librement pendant un an : 8 classes au lancement, des classes toutes faites et l’atelier pour en créer d’autres, races et factions à équilibrer.</span></button>
+   <div class="modes"><button class="mode" data-act="mode" data-m="sandbox" type="button"><b>Bac à sable</b><span>Ton MMORPG ouvre en accès anticipé : quelques centaines de joueurs, deux classes, une zone. Fais-le grandir pendant un an. Classes, races et réglages sont tirés au hasard à chaque partie.</span></button>
    <button class="mode" type="button" disabled><b>Histoire</b><span>Une campagne avec des objectifs et des événements scénarisés. Bientôt disponible.</span></button></div>`;
   $('#dlgok').hidden=!first;$('#dlgok').textContent=first?'Plus tard':'Continuer';if(!first)$('#dlgc').insertAdjacentHTML('beforeend','<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="mclose" type="button">Annuler</button></div>');
   if(!$('#dlg').open)$('#dlg').showModal()}
@@ -1323,13 +1324,42 @@ function earlyStart(){const r=(a,b,st=1)=>Math.round(rnd(a,b)/st)*st;S.early=tru
   const fOf=id=>S.races.find(q=>q.id==id)?.f,P=[];S.classes.forEach((a,i)=>S.classes.forEach((b,j)=>{if(j<=i)return;const ro=new Set([...a.tr,...b.tr].map(t=>t.role)),fa=new Set([...a.rc,...b.rc].map(fOf));if(ro.size==3&&fa.size==2)P.push([a,b])}));
   const pr=pick(P);S.pool=S.classes.filter(c=>!pr.includes(c));S.classes=pr;S.sel=pr[0].id;
   S.zones=[{n:S.zones[0].n,a:1,b:r(12,18),f:2}];S.donj=[];S.dsel=0;S.raid.open=false;
-  S.players=r(4e3,12e3,500);S.peak=S.players;S.sat=r(64,72);S.bugs=r(2,6);S.fresh=r(60,80);S.team=r(6,9);S.hist=[{w:1,p:S.players,s:S.sat}];
-  S.posts[0].b='Ton MMO ouvre en accès anticipé : une zone, deux classes et quelques milliers de joueurs. Tant qu’il est petit, ils patientent ; plus il grandit, plus ils réclameront de contenu (zones, donjons, raid, classes). Les valeurs des classes et des races sont tirées au hasard à chaque partie.'}
-function newRun(m,nm){S=newGame(m);if(S.mode=='sandbox'){shuffleWorld();earlyStart()}S.mmo=nm||randName();M=meta();SC=scores(M);snap();populate();save();render();refresh()}
-function save(){try{localStorage.setItem('mmo-dir-v1',JSON.stringify(S))}catch(e){}}
+  S.players=r(120,450,10);S.peak=S.players;S.sat=r(64,72);S.bugs=r(2,6);S.fresh=r(60,80);S.team=r(6,9);S.hist=[{w:1,p:S.players,s:S.sat}];
+  S.posts[0].b='Ton MMO ouvre en accès anticipé : une zone, deux classes et quelques centaines de joueurs. Tant qu’il est petit, ils patientent ; plus il grandit, plus ils réclameront de contenu (zones, donjons, raid, classes). Les valeurs des classes et des races sont tirées au hasard à chaque partie.'}
+function newRun(m,nm){if(S)save();S=newGame(m);S.slot=newId();if(S.mode=='sandbox'){shuffleWorld();earlyStart()}S.mmo=nm||randName();M=meta();SC=scores(M);snap();populate();save();render();refresh()}
+// Sauvegardes. Chaque MMO a son emplacement, sauvegardé automatiquement à chaque action (mmo-dir-g:<id>).
+// L'index (mmo-dir-index) liste les MMO et retient le dernier joué. Les sauvegardes manuelles d'un MMO sont des
+// copies de la partie à un instant donné (mmo-dir-m:<id>), pour revenir en arrière. L'ancienne sauvegarde unique
+// (mmo-dir-v1) devient un emplacement au premier lancement.
+const LS=localStorage,MAXM=8;let saveErr=false,lastSave=0;
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const rj=k=>{try{return JSON.parse(LS.getItem(k))}catch(e){return null}};
+function idx(){let x=rj('mmo-dir-index');if(!x){x={cur:null,games:[]};const old=rj('mmo-dir-v1');if(old&&old.classes){const id=newId();old.slot=id;LS.setItem('mmo-dir-g:'+id,JSON.stringify(old));x.cur=id;x.games.push({id,mmo:old.mmo||'Royaumes d’Ardent',mode:old.mode||'sandbox',week:old.week,players:old.players,t:Date.now()})}LS.setItem('mmo-dir-index',JSON.stringify(x));LS.removeItem('mmo-dir-v1')}return x}
+function save(){if(!S)return;if(!S.slot)S.slot=newId();try{LS.setItem('mmo-dir-g:'+S.slot,JSON.stringify(S));const x=idx();let g=x.games.find(q=>q.id==S.slot);if(!g)x.games.push(g={id:S.slot});Object.assign(g,{mmo:S.mmo,mode:S.mode,week:S.week,players:S.players,t:Date.now()});x.cur=S.slot;LS.setItem('mmo-dir-index',JSON.stringify(x));saveErr=false;lastSave=Date.now()}catch(e){saveErr=true}showSave()}
+const showSave=()=>{const e=$('#savest');if(e)e.textContent=saveErr?'⚠ sauvegarde impossible (stockage plein)':lastSave?'sauvegardé à '+new Date(lastSave).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';if(e)e.className=saveErr?'dn':''};
+const mList=id=>rj('mmo-dir-m:'+id)||[];
+const when=t=>new Date(t).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});
+function savesUI(msg){const x=idx(),L=mList(S.slot);
+  $('#dlgc').innerHTML=`<h2>Sauvegardes</h2><p class="mu">Ta partie est sauvegardée automatiquement à chaque action. Les sauvegardes manuelles gardent une copie de la partie à un instant donné, pour pouvoir y revenir.</p>${msg?`<div class="note ${msg[0]}">${esc(msg[1])}</div>`:''}
+   <h3>${esc(S.mmo)} — sauvegardes manuelles (${L.length} / ${MAXM})</h3>
+   <div class="row"><input type="text" id="msv-n" maxlength="40" placeholder="Nom (facultatif)" style="flex:1"><button class="btn" data-act="msave" type="button">Sauvegarder maintenant</button></div>
+   <div class="svl">${L.length?L.slice().reverse().map((m,j)=>{const i=L.length-1-j;return`<div class="sv"><div><b>${esc(m.label)}</b><small class="mu">Semaine ${m.week} · ${fk(m.players)} abonnés · ${when(m.t)}</small></div><button class="btn sm" data-act="mload" data-i="${i}" type="button">Charger</button><button class="btn sm" data-act="mdel" data-i="${i}" type="button">Supprimer</button></div>`}).join(''):'<p class="mu">Aucune sauvegarde manuelle pour ce MMO.</p>'}</div>
+   <h3>Tes MMO</h3><div class="svl">${x.games.slice().sort((a,b)=>b.t-a.t).map(g=>`<div class="sv"><div><b>${esc(g.mmo)}</b>${g.id==S.slot?' <span class="tag">en cours</span>':''}<small class="mu">${g.mode=='sandbox'?'Bac à sable':'Histoire'} · semaine ${g.week} · ${fk(g.players||0)} abonnés · ${when(g.t)}</small></div>${g.id==S.slot?'':`<button class="btn sm" data-act="gload" data-id="${g.id}" type="button">Jouer</button>`}<button class="btn sm" data-act="gdel" data-id="${g.id}" type="button">Supprimer</button></div>`).join('')}</div>
+   <div class="row" style="margin-top:10px"><button class="btn" data-act="reset" type="button">Nouveau MMO</button></div>`;
+  $('#dlgok').hidden=false;$('#dlgok').textContent='Fermer';if(!$('#dlg').open)$('#dlg').showModal()}
+function savesAct(a,t){const L=mList(S.slot);
+  if(a=='msave'){const n=($('#msv-n')?.value||'').trim().slice(0,40)||`Semaine ${S.week}`;L.push({t:Date.now(),label:n,week:S.week,players:S.players,s:clone(S)});const drop=L.length>MAXM?L.shift():null;
+    try{LS.setItem('mmo-dir-m:'+S.slot,JSON.stringify(L));savesUI(['ok',`Sauvegarde « ${n} » créée.${drop?` La plus ancienne (« ${drop.label} ») a été remplacée.`:''}`])}catch(e){savesUI(['bad','Stockage plein : supprime des sauvegardes manuelles ou d’anciens MMO.'])}return}
+  if(a=='mload'){const m=L[+t.dataset.i];if(!m)return;if(!t.dataset.ok){t.dataset.ok=1;t.textContent='Confirmer : la progression depuis sera perdue';return}const slot=S.slot;$('#dlg').close();boot(clone(m.s));S.slot=slot;save();return}
+  if(a=='mdel'){if(!t.dataset.ok){t.dataset.ok=1;t.textContent='Confirmer la suppression ?';return}L.splice(+t.dataset.i,1);LS.setItem('mmo-dir-m:'+S.slot,JSON.stringify(L));savesUI();return}
+  if(a=='gload'){const d=rj('mmo-dir-g:'+t.dataset.id);if(!d)return;save();$('#dlg').close();boot(d);S.slot=t.dataset.id;save();return}
+  if(a=='gdel'){if(!t.dataset.ok){t.dataset.ok=1;t.textContent='Confirmer : ce MMO et ses sauvegardes seront effacés';return}const id=t.dataset.id,x=idx();x.games=x.games.filter(g=>g.id!=id);LS.removeItem('mmo-dir-g:'+id);LS.removeItem('mmo-dir-m:'+id);
+    if(x.cur==id)x.cur=null;LS.setItem('mmo-dir-index',JSON.stringify(x));if(id==S.slot){const nx=x.games.sort((a,b)=>b.t-a.t)[0];if(nx){boot(rj('mmo-dir-g:'+nx.id));S.slot=nx.id;save();savesUI()}else{S=null;$('#dlg').close();boot(null)}}else savesUI();return}}
 function start(d){
   let s=d&&d.S;
-  if(!s){try{s=JSON.parse(localStorage.getItem('mmo-dir-v1'))}catch(e){}}
+  if(!s){const x=idx();if(x.cur)s=rj('mmo-dir-g:'+x.cur)}
+  boot(s)}
+function boot(s){
   const fresh=!(s&&s.classes);S=fresh?newGame('sandbox'):s;if(!S.mode)S.mode='sandbox';if(S.tab=='sys')S.tab='eco';if(!S.mmo)S.mmo=fresh?randName():'Royaumes d’Ardent';
   // Anciennes sauvegardes : talents sans arbres, ou rôle porté par la classe au lieu de la spé.
   const oldDraft=c=>{c.tr.forEach(t=>{t.role=t.role||c.role||'dps';t.hp=t.hp||0;t.ar=t.ar||0});if(c.role=='heal')c.sp.forEach(s=>{if(s.k=='d')s.k='h';if(s.k=='o')s.k='r'});if(c.role=='tank'){c.tr.forEach(t=>t.ar=c.armor);c.armor=0}delete c.role};
@@ -1337,9 +1367,9 @@ function start(d){
   (S.drafts||[]).forEach(d=>{if(!d.tr[0].role)oldDraft(d)});
   if(!S.races){S.races=races0();S.prev=null}if(!S.donj){S.donj=donj0();S.dsel=0;if(S.prev)S.prev.donj=clone(S.donj)}S.donj.forEach(d=>{if(d.lv==null)d.lv=60;if(d.lv2==null)d.lv2=d.lv>=60?60:Math.min(59,d.lv+5)});S.zones.forEach(z=>{if(z.f==null)z.f=2});if(!S.seg)S.seg={cas:.6,hc:.25,pvp:.15};if(!S.mast)S.mast={};if(S.fails==null)S.fails=0;S.classes.forEach(ensureC);(S.drafts||[]).forEach(ensureC);
   M=meta();SC=scores(M);if(!S.prev)snap();populate();render();refresh();
-  if(RM)drawWorld();else requestAnimationFrame(drawWorld);
+  if(!boot.on){boot.on=1;if(RM)drawWorld();else requestAnimationFrame(drawWorld)}else if(RM)drawWorld();
   window.claude?.hot?.snapshot?.(()=>({S}));
-  if(fresh)chooseMode(true)}
+  showSave();if(fresh)chooseMode(true)}
 
 let rq=0;
 document.addEventListener('input',e=>{const p=e.target.dataset.p;if(!p||!S)return;const v=+e.target.value;set(p,v);e.target.nextElementSibling.textContent=fv(v);if(!rq)rq=requestAnimationFrame(()=>{rq=0;refresh();save()})});
@@ -1378,6 +1408,8 @@ document.addEventListener('click',e=>{
   if(a=='fight')runFight();
   if(a=='start'){const p=PROJ.find(x=>x.k==t.dataset.k),qa=$('#qa-'+p.k)?.checked,cid=p.k=='classe'?$('#cls-pick')?.value:null,cc=cid&&[...(S.drafts||[]),...RESERVE()].find(c=>c.id==cid);if(p.k=='classe'&&!cc)return;const po=p.k=='zone'||p.k=='donj'?projOpts(p.k):null,pl=po?(p.k=='zone'?'Nouvelle zone':'Nouveau donjon')+(po.n?' : '+po.n:'')+(po.a>=60&&p.k=='donj'?' (niveau 60)':` (niv. ${po.a}–${po.b}${p.k=='zone'&&po.f!=2?', '+FAC[po.f].n:''})`):null;S.proj.push({k:p.k,n:cc?'Nouvelle classe : '+cc.n:pl||p.n,cid,po,f:p.f,c:Math.round(p.c*(qa?1.4:1)),done:0,qa:!!qa});rProd()}
   if(a=='cancel'){S.proj.splice(+t.dataset.i,1);rProd()}
+  if(a=='saves'){savesUI();return}
+  if(['msave','mload','mdel','gload','gdel'].includes(a)){savesAct(a,t);return}
   if(a=='crisis'){if(S.crisis==null)return;const C=CRISES[S.crisis],o=C.o[+t.dataset.o];o[2]();S.crisis=null;S.sat=cl(S.sat,0,100);save();
     $('#dlgc').querySelector('.crs').outerHTML=`<div class="note warn">Décision : ${esc(o[0])}. ${esc(o[1])}</div>`;$('#dlgok').hidden=false;M=meta();SC=scores(M);render();refresh();return}
   if(a=='pause'){const p=S.proj[+t.dataset.i];if(p)p.pause=!p.pause;save();rProd()}

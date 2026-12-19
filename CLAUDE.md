@@ -21,6 +21,6 @@ l'utilisateur avant la publication :
 ## Le jeu
 
 - Tout le jeu est dans `index.html` (HTML, CSS et JS d'un seul tenant) ; `electron/main.cjs`
-  ne fait que l'ouvrir dans une fenêtre. La sauvegarde est en `localStorage` (`mmo-dir-v1`).
+  ne fait que l'ouvrir dans une fenêtre. Les sauvegardes sont en `localStorage` : index des MMO `mmo-dir-index`, une partie par MMO `mmo-dir-g:<id>` (auto), sauvegardes manuelles `mmo-dir-m:<id>`. L'ancienne clé unique `mmo-dir-v1` est migrée au lancement.
 - L'exe distribué doit rester **portable** (jamais un installeur) et son nom doit porter
   la version : `My-Hel-Game-<version>.exe`, motif du catalogue du Grenier.
