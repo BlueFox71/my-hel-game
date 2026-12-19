@@ -25,4 +25,5 @@
 ### Corrections
 
 - L'alerte « trop de contrôle » explique maintenant d'où vient le contrôle : la part de chaque sort, les sorts appris par un talent, la compétence raciale et les talents qui allongent les contrôles. Avant, retirer un sort pouvait sembler sans effet, car le reste venait de sorts de talents invisibles dans l'alerte.
+- Les joueurs ne se plaignent plus d'un « nerf » sur une classe que tu n'as pas touchée. Le jeu comparait les dégâts de la spé la plus jouée, qui peut changer d'une semaine à l'autre. Il compare maintenant chaque spé à elle-même, et seulement quand le patch a modifié la classe ou les races. La plainte nomme aussi la spé concernée.
 - Deux donjons ou deux zones ne peuvent plus porter le même nom quand on en lance plusieurs à la suite.

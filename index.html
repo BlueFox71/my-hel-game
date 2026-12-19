@@ -1033,7 +1033,7 @@ function diff(){const P=S.prev,o=[];if(!P)return o;
   (P.donj||[]).forEach(q=>{const d=S.donj.find(x=>x.n==q.n);if(!d)return;if(q.lv!=null&&(q.lv!=d.lv||q.lv2!=d.lv2))o.push({c:'#ffd166',t:`${d.n} — ${djRange(q).toLowerCase()} → ${djRange(d).toLowerCase()}`});if(q.packs!=d.packs)o.push({c:'#ffd166',t:`${d.n} — groupes de monstres : ${q.packs} → ${d.packs}`});
     d.b.forEach((b,i)=>{const z=q.b[i];if(z)[['hp','PV'],['dmg','dégâts de groupe'],['enr','enrage'],['hit','frappe sur le tank']].forEach(([k,l])=>{if(z[k]!=b[k])o.push({c:b.col,t:`${d.n}, ${b.n} — ${l} : ${fv(z[k])} → ${fv(b[k])}`})})})});
   return o}
-function snap(){S.prev=clone({classes:S.classes,sys:S.sys,raid:S.raid,races:S.races,donj:S.donj});S.prevOut={};S.prevShare={};Object.values(M).forEach(x=>{S.prevOut[x.c.id]=x.st.out;S.prevShare[x.c.id]=x.share})}
+function snap(){S.prev=clone({classes:S.classes,sys:S.sys,raid:S.raid,races:S.races,donj:S.donj});S.prevOut={};S.prevShare={};Object.values(M).forEach(x=>x.specs.forEach(s=>{const k=x.c.id+':'+s.ti;S.prevOut[k]=s.st.out;S.prevShare[k]=s.share}))}
 function newRaid(t){const k=1.3**(t-1),sh=[...BN].sort(()=>Math.random()-.5).slice(0,3);
   return{n:RN[(t-2)%RN.length],tier:t,age:0,b:sh.map(([n,col],i)=>({n,col,shape:i,hp:Math.round((1.2e6+i*1e6)*k*rnd(.7,1.5)/5e4)*5e4,dmg:Math.round((900+i*800)*k*rnd(.7,1.4)/50)*50,enr:Math.round(rnd(30,42))*10,hit:Math.round((2000+i*1600)*k*rnd(.8,1.3)/100)*100}))}}
 function release(p){
@@ -1092,7 +1092,7 @@ function forum(R,X2,nerfed){
   X2.DL.iss.forEach(i=>i[0]=='end'?add('Rien à faire au niveau 60','Aucun donjon de fin de jeu, on tourne en rond en attendant le raid.',620):add(`Aucun donjon entre les niveaux ${i[1]} et ${i[2]}`,'On monte en quêtant tout seul, où sont les donjons ?',450));
   if(S.bugs>12)add('Le jeu est truffé de bugs',`${Math.round(S.bugs)} bugs connus, ça devient n’importe quoi.`,700);
   if(S.fresh<35)add('Plus rien à faire','J’ai tout fini, je pense arrêter mon abonnement.',650);
-  nerfed.forEach(([c,d])=>add(`Pourquoi ce nerf de ${c.n} ?`,`−${Math.round(d*100)} % de dégâts d’un coup, je résilie.`,900,c));
+  nerfed.forEach(([c,d,sp,ro])=>add(`Pourquoi ce nerf de ${c.n} ${sp} ?`,`−${Math.round(d*100)} % de ${ro=='heal'?'soins':'dégâts'} d’un coup, je résilie.`,900,c));
   if(S.sat>72)add('Meilleur patch depuis longtemps','Le jeu n’a jamais été aussi agréable, bravo l’équipe.',500);
   if(!P.length)add('Calme plat','Rien à redire cette semaine.',50);
   return P.sort((a,b)=>b.v-a.v).slice(0,8)}
@@ -1100,7 +1100,11 @@ function forum(R,X2,nerfed){
 function deploy(){
   if(S.end)return;
   const notes=diff(),old=M;let ang=0,joy=0;const nerfed=[];
-  Object.values(old).forEach(x=>{const o=S.prevOut[x.c.id];if(!o)return;const d=x.st.out/o-1,sh=S.prevShare[x.c.id]??x.share;if(d<-.03){ang+=sh*-d*250;if(d<-.1)nerfed.push([x.c,-d])}else if(d>.03&&x.ratio<1.05)joy+=sh*d*60});
+  // Nerf ou buff ressenti : spé par spé (pas la spé la plus jouée, qui peut changer d'une semaine à l'autre),
+  // et seulement pour une classe que le patch a modifiée, directement ou via les races.
+  const sig=c=>JSON.stringify({...c,hype:0}),rch=JSON.stringify(S.prev?.races)!==JSON.stringify(S.races);
+  Object.values(old).forEach(x=>{const pc=S.prev?.classes.find(q=>q.id==x.c.id);if(pc&&!rch&&sig(pc)==sig(x.c))return;
+    x.specs.forEach(s=>{const k=x.c.id+':'+s.ti,o=S.prevOut[k];if(!o)return;const d=s.st.out/o-1,sh=S.prevShare[k]??s.share;if(d<-.03){ang+=sh*-d*250;if(d<-.1)nerfed.push([x.c,-d,x.c.tr[s.ti].n,s.role])}else if(d>.03&&s.ratio<1.05)joy+=sh*d*60})});
   S.anger=cl(S.anger*.5+ang-joy,0,40);
   let pts=S.team;const rel=[];
   while(pts>0&&S.proj.length){const p=S.proj[0],u=Math.min(p.c-p.done,pts);p.done+=u;pts-=u;if(p.done>=p.c){S.proj.shift();rel.push(release(p))}}
