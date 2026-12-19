@@ -339,7 +339,7 @@ const allClasses=()=>[
       [['Épines','cc',10,5],['Nature sauvage','dmg',1,5],['Étoiles filantes','sp',6,5,'Feu stellaire'],['Vigueur','hp',1,3],L(C('Typhon',3,30,'Une rafale qui renverse et désoriente les ennemis.')),['Instinct','crit',2,3],['Ronces','dmg',1,5],['Pas sylvain','mob',10,2],['Rapidité','cdr',3,3],L(C('Cyclone',6,40,'Enferme un ennemi dans une tornade.')),['Force tellurique','crit',1,5],L(D('Pluie d’étoiles',2600,500,25,'Des étoiles tombent sur les ennemis.'))]),
     Tr('Métamorphe','tank',[D('Mutilation de l’ours',440,40,1.5,'Un coup de patte d’ours.'),O('Rossée',900,120,10,'Lacère tous les ennemis proches.')],
       [['Fourrure','hp',1,5],['Instinct primitif','crit',1,5],['Griffes acérées','sp',4,5,'Mutilation de l’ours'],['Course libre','mob',8,3],L(Mv('Bond du félin',20,20,'Bondit à 20 m sous forme de félin.')),['Griffes','dmg',1,3],['Esprit animal','dmg',1,5],['Peau d’ours','def',15,2],['Mue','cdr',3,3],L(P('Forme d’ours',40,10,90,'Se change en ours pour encaisser les coups.')),['Grande mue','armor',2,5],L(P('Régénération frénétique',40,10,120,'Se soigne en encaissant les coups.'))],{hp:70,ar:40})])];
-const RESERVE=()=>[...allClasses().filter(c=>READY.includes(c.id)),...RESERVE0()];
+const RESERVE=()=>[...(typeof S!='undefined'&&S?.pool||[]),...allClasses().filter(c=>READY.includes(c.id)),...RESERVE0()];
 const RESERVE0=()=>[
   mkC('chantelame','Chantelame','#ff8fd1',5000,2600,60,0,[
     D('Note tranchante',400,60,1.5,'Une lame qui vibre en frappant.'),
@@ -433,12 +433,12 @@ function newDonj(t,o={}){const miss=djLevels().iss.find(i=>i[0]=='br'),lv=o.a??(
   return{n:freeName(o.n||DN.find(n=>!used.has(n))||'Donjon oublié',S.donj),lv,lv2,packs:Math.round(rnd(9,24)),b:sh.map(([n,col],i)=>({n,col,shape:i,hp:Math.round((2.2e5+i*.7e5)*k*rnd(.75,1.3)/1e3)*1e3,dmg:Math.max(10,Math.round((330+i*50)*k*rnd(.8,1.2))),enr:Math.round(rnd(22,28))*10,hit:Math.round((1800+i*400)*k*rnd(.8,1.3)/100)*100}))}}
 const ZN=["Landes de Brisecœur","Marais de Gris-Saule","Côte des Naufrageurs","Steppes d'Orvane","Hauts de Cendreciel","Jungle de Tsal'Kor"];
 const PROJ=[
-  {k:'zone',n:'Nouvelle zone',c:40,f:16,d:'Une zone de quêtes : choisis son nom, sa tranche de niveaux et la faction qui y a accès.'},
-  {k:'donj',n:'Nouveau donjon (3 boss)',c:24,f:12,d:'Un donjon à 5 joueurs, ouvert aux deux factions : choisis son nom et sa tranche de niveaux, puis équilibre-le dans l’onglet Donjons. Du contenu rapide pour garder les joueurs actifs.'},
-  {k:'raid',n:'Nouveau raid (3 boss)',c:60,f:26,d:'Nouveau palier : boss plus forts, à équilibrer.'},
-  {k:'event',n:'Événement saisonnier',c:12,f:8,d:'Petit regain d’intérêt, peu coûteux.'},
-  {k:'classe',n:'Nouvelle classe',c:90,f:30,d:'Une classe de la réserve ou créée dans l’Atelier. Gros regain d’intérêt, mais une classe de plus à équilibrer.'},
-  {k:'fix',n:'Campagne de correctifs',c:10,f:0,d:'Supprime une dizaine de bugs.'}];
+  {k:'zone',n:'Nouvelle zone',c:20,f:16,d:'Une zone de quêtes : choisis son nom, sa tranche de niveaux et la faction qui y a accès.'},
+  {k:'donj',n:'Nouveau donjon (3 boss)',c:12,f:12,d:'Un donjon à 5 joueurs, ouvert aux deux factions : choisis son nom et sa tranche de niveaux, puis équilibre-le dans l’onglet Donjons. Du contenu rapide pour garder les joueurs actifs.'},
+  {k:'raid',n:'Nouveau raid (3 boss)',c:30,f:26,d:'Nouveau palier : boss plus forts, à équilibrer.'},
+  {k:'event',n:'Événement saisonnier',c:6,f:8,d:'Petit regain d’intérêt, peu coûteux.'},
+  {k:'classe',n:'Nouvelle classe',c:45,f:30,d:'Une classe de la réserve ou créée dans l’Atelier. Gros regain d’intérêt, mais une classe de plus à équilibrer.'},
+  {k:'fix',n:'Campagne de correctifs',c:6,f:0,d:'Supprime une dizaine de bugs.'}];
 
 function newGame(mode){const s={mode:mode||'sandbox',week:1,players:800000,sat:66,team:10,bugs:6,fresh:65,infl:1,anger:0,seg:{cas:.6,hc:.25,pvp:.15},mast:{},fails:0,drafts:[],races:races0(),
   classes:classes0().map(ensureC),sys:{xpExp:1.75,qxp:120,mxp:8,gold:6,repair:30,tax:5,loot:12,pvp:1},
@@ -566,10 +566,13 @@ function djEval(d,G){const g=djPow(d);let n=0;for(let i=0;i<100;i++){const sk=.5
 // Trois communautés aux attentes opposées. La satisfaction est la moyenne des trois, pondérée par leur taille,
 // et une communauté mécontente fond au profit des autres : impossible de contenter tout le monde à la fois.
 const SEG=[['cas','Occasionnels','Leveling, donjons et raids accessibles, du contenu régulier.'],['hc','Hardcore','Équilibre parfait, raids et donjons durs, spés variées.'],['pvp','JcJ','Combats justes, aucune spé intouchable.']];
-const SEGW={cas:{bal:.06,tal:.04,kit:.05,fac:.08,pvp:.02,pvb:0,lv:.16,eco:.12,raid:.10,dj:.13,fresh:.14,stab:.10},
-  hc:{bal:.22,tal:.12,kit:.08,fac:.04,pvp:.02,pvb:0,lv:.04,eco:.06,raid:.22,dj:.08,fresh:.06,stab:.06},
-  pvp:{bal:.08,tal:.06,kit:.06,fac:.12,pvp:.22,pvb:.20,lv:.04,eco:.06,raid:.02,dj:.02,fresh:.06,stab:.06}};
-const SW=[['bal','Équilibre des classes'],['tal','Diversité des spés'],['kit','Richesse des sorts'],['fac','Factions & races'],['pvp','JcJ'],['pvb','Équilibre JcJ'],['lv','Leveling'],['eco','Économie'],['raid','Raids'],['dj','Donjons'],['fresh','Contenu & butin'],['stab','Stabilité']];
+const SEGW={cas:{bal:.06,tal:.04,kit:.05,var:.06,fac:.08,pvp:.02,pvb:0,lv:.16,eco:.12,raid:.10,dj:.13,fresh:.11,stab:.07},
+  hc:{bal:.19,tal:.09,kit:.08,var:.06,fac:.04,pvp:.02,pvb:0,lv:.04,eco:.06,raid:.22,dj:.08,fresh:.06,stab:.06},
+  pvp:{bal:.08,tal:.06,kit:.06,var:.06,fac:.12,pvp:.19,pvb:.17,lv:.04,eco:.06,raid:.02,dj:.02,fresh:.06,stab:.06}};
+const SW=[['bal','Équilibre des classes'],['tal','Diversité des spés'],['kit','Richesse des sorts'],['var','Nombre de classes'],['fac','Factions & races'],['pvp','JcJ'],['pvb','Équilibre JcJ'],['lv','Leveling'],['eco','Économie'],['raid','Raids'],['dj','Donjons'],['fresh','Contenu & butin'],['stab','Stabilité']];
+// Demande : un MMO naissant (accès anticipé du bac à sable) a peu de joueurs, qui n'attendent pas encore grand-chose.
+// Plus il grandit, plus ils réclament : zones jusqu'au niveau 60, donjons, raid, classes.
+const DEM=()=>S.early?cl((S.players-2e4)/4e5,0,1):1,Dm=()=>.25+.75*DEM();
 const wOf=k=>SEG.reduce((a,[g])=>a+(S.seg?.[g]||0)*SEGW[g][k],0);
 const segVal=(o,g,k)=>k=='raid'?(g=='cas'?o.raidC:g=='hc'?o.raidH:o.raid):k=='dj'?(g=='cas'?o.djC:g=='hc'?o.djH:o.dj):o[k];
 const segScore=(o,g)=>SW.reduce((a,[k])=>a+SEGW[g][k]*segVal(o,g,k),0);
@@ -597,19 +600,20 @@ function scores(R){
   let burst=0,bc=null,bs='';MS.forEach(x=>{const b=x.st.burst*S.sys.pvp;if(b>burst){burst=b;bc=x;bs=x.st.bn}});
   const br=burst/Math.min(...X.map(x=>x.st.hp));
   const pvp=cl(100-(ttk<8?(8-ttk)*8:ttk>16?(ttk-16)*5:0)-(br>.7?(br-.7)*80:0)-(cm.st.cc>.55?(cm.st.cc-.55)*150:0),0,100);
-  const LF=[0,1].map(f=>{const L=lvl(f),H=L.reduce((s,x)=>s+x.h,0),ng=L.filter(x=>x.gap).length;return{H,ng,lv:cl(100-(H<25?(25-H)*3:H>45?(H-45)*2:0)-ng*3,0,100)}});
+  const LF=[0,1].map(f=>{const L=lvl(f),H=L.reduce((s,x)=>s+x.h,0),ng=L.filter(x=>x.gap).length;return{H,ng,lv:cl(100-((H<25?(25-H)*3:H>45?(H-45)*2:0)+ng*3)*Dm(),0,100)}});
   const H=(LF[0].H+LF[1].H)/2,ng=Math.max(LF[0].ng,LF[1].ng),lv=(LF[0].lv+LF[1].lv)/2;
   const s=S.sys,net=(s.gold-(s.repair*.06+s.tax*.35))/s.gold;
   const eco=cl(100-Math.abs(S.infl-1)*150-Math.max(0,s.repair-60)*.8-Math.max(0,s.tax-15)*3-Math.max(0,3-s.gold)*10,0,100);
   const RS=raidStats(R),rates=S.raid.b.map(b=>clear(b,RS));
-  const rp=(lo,hi)=>cl(100-rates.reduce((a,r)=>a+(r<lo?lo-r:r>hi?r-hi:0),0)/rates.length*1.3,0,100),raidC=rp(45,95),raidH=rp(10,50);
-  const G=groupStats(),dd=S.donj.map(d=>djEval(d,G)),DL=djLevels(),djs=k=>dd.length?cl(100-dd.reduce((a,x)=>a+x[k],0)/dd.length*1.3-DL.pen,0,100):30,djC=djs('penC'),djH=djs('penH');
+  const rp=(lo,hi)=>cl(100-rates.reduce((a,r)=>a+(r<lo?lo-r:r>hi?r-hi:0),0)/rates.length*1.3,0,100),ro=S.raid.open!==false,raidC=ro?rp(45,95):100-80*Dm(),raidH=ro?rp(10,50):100-80*Dm();
+  const vr=cl(100-Math.max(0,3+5*DEM()-S.classes.length)*18,0,100);
+  const G=groupStats(),dd=S.donj.map(d=>djEval(d,G)),DL=djLevels(),djs=k=>dd.length?cl(100-dd.reduce((a,x)=>a+x[k],0)/dd.length*1.3-DL.pen*Dm(),0,100):cl(100-70*Dm(),0,100),djC=djs('penC'),djH=djs('penH');
   const pl=MS.filter(s=>!s.norace),pvb=cl(100-250*pl.reduce((a,s)=>a+Math.abs(s.pvr-1),0)/Math.max(1,pl.length),0,100);
   const sc=S.seg.cas/(S.seg.cas+S.seg.hc),raid=sc*raidC+(1-sc)*raidH,dj=sc*djC+(1-sc)*djH;
   const fresh=cl(S.fresh-Math.max(0,8-s.loot)*6,0,100);
   const stab=cl(100-S.bugs*4,0,100);
   const F=facScore();
-  const o={fac:F.fac,fa:F.fa,fiss:F.iss,bal,tal,kit,cm,pvp,pvb,lv,eco,raid,raidC,raidH,djC,djH,fresh,stab,ttk,br,bc,bs,H,ng,net,R:RS,rates,G,dd,dj,DL,LF};
+  const o={fac:F.fac,fa:F.fa,fiss:F.iss,bal,tal,kit,var:vr,cm,pvp,pvb,lv,eco,raid,raidC,raidH,djC,djH,fresh,stab,ttk,br,bc,bs,H,ng,net,R:RS,rates,G,dd,dj,DL,LF};
   o.segs={};SEG.forEach(([g])=>o.segs[g]=segScore(o,g));
   o.tgt=cl(SEG.reduce((a,[g])=>a+S.seg[g]*o.segs[g],0)-S.anger-(S.dec||0),0,100);
   return o}
@@ -771,7 +775,7 @@ function oLvl(){
   $('#zones').innerHTML=S.zones.filter(z=>zOk(z,f)).sort((a,b)=>a.a-b.a).map(z=>`<div class="zone"><span>${esc(z.n)} ${ft(z)} <small class="mu">${z.a}–${z.b}</small></span><span class="zt"><i style="left:${(z.a-1)/60*100}%;width:${(z.b-z.a+1)/60*100}%${z.f==0||z.f==1?';background:'+FAC[z.f].col:''}"></i></span></div>`).join('')+S.donj.filter(d=>d.lv<60).map(d=>`<div class="zone"><span style="color:#d6b36e">Donjon : ${esc(d.n)} <small class="mu">${d.lv}–${d.lv2}</small></span><span class="zt"><i style="left:${(d.lv-1)/60*100}%;width:${(d.lv2-d.lv+1)/60*100}%;background:#d6b36e"></i></span></div>`).join('')+gaps(f).map(([a,b])=>`<div class="zone"><span class="dn">Trou ${a}–${b}</span><span class="zt"><i class="gap" style="left:${(a-1)/60*100}%;width:${(b-a+1)/60*100}%"></i></span></div>`).join('')}
 
 function rRaid(){
-  const r=S.raid;
+  const r=S.raid;if(r.open===false){$('#main').innerHTML=`<div class="card"><h2>Pas encore de raid</h2><p class="mu">Ton MMO n’a pas encore de contenu de fin de jeu. Tant qu’il reste petit, les joueurs patientent ; quand il grandit, ils le réclament. Lance le projet « Nouveau raid » dans Production.</p></div>`;return}
   $('#main').innerHTML=`<div class="g2"><div><h2>${esc(r.n)}</h2><p class="mu">Palier ${r.tier} · ouvert depuis ${r.age} sem. (l’équipement des joueurs progresse chaque semaine). Les joueurs occasionnels veulent que 45 à 95 % des guildes tuent chaque boss, les hardcore seulement 10 à 50 % : à toi de trancher.</p>
   ${r.b.map((b,i)=>`<div class="card" style="margin-bottom:12px"><div class="boss">${bossSVG(b)}<div style="flex:1"><h3 style="margin:0;color:var(--ink)">${esc(b.n)}</h3><div class="gauge"><span class="z"></span><i id="rg-${i}"></i></div><small class="mu" id="rr-${i}"></small></div></div>
   <div class="sls">${sl(`raid.b.${i}.hp`,'Points de vie',2e5,2e7,5e4)}${sl(`raid.b.${i}.dmg`,'Dégâts de raid /s',100,9000,50)}${sl(`raid.b.${i}.enr`,'Enrage (s)',120,900,10)}${sl(`raid.b.${i}.hit`,'Frappe sur le tank',500,20000,100)}</div></div>`).join('')}</div>
@@ -779,7 +783,7 @@ function rRaid(){
   <div class="row"><select id="fb" aria-label="Boss">${r.b.map((b,i)=>`<option value="${i}">${esc(b.n)}</option>`).join('')}</select><select id="fs" aria-label="Niveau de guilde"><option value=".65">Guilde casual</option><option value=".8" selected>Guilde moyenne</option><option value="1">Guilde élite</option></select><button class="btn" data-act="fight">Lancer le combat</button></div>
   <canvas id="fcv" style="margin-top:12px"></canvas><div class="note" id="fres">Composition : 2 tanks, 4 soigneurs, 14 dégâts, selon la popularité des classes.</div></div></div>`;
   oRaid();drawFight(null,0)}
-function oRaid(){S.raid.b.forEach((b,i)=>{const r=SC.rates[i],f=fight(b,SC.R,.8),e=$('#rg-'+i);if(!e)return;e.style.left=r+'%';e.style.background=r<20||r>75?'var(--bad)':'var(--ac)';
+function oRaid(){if(S.raid.open===false)return;S.raid.b.forEach((b,i)=>{const r=SC.rates[i],f=fight(b,SC.R,.8),e=$('#rg-'+i);if(!e)return;e.style.left=r+'%';e.style.background=r<20||r>75?'var(--bad)':'var(--ac)';
   $('#rr-'+i).innerHTML=`<b class="${r<20||r>75?'dn':'up'}">${r} %</b> des guildes · `+({win:`guilde moyenne : victoire en ${mmss(f.t)}`,enrage:'mur de dégâts : enrage atteint',heal:`mur de soins : raid mort à ${mmss(f.t)}`,tank:'le tank meurt en trois coups'})[f.res]})}
 
 function rDonj(){
@@ -871,12 +875,12 @@ function rProd(){if(!S.goal)S.goal=newGoal();
    <div class="row"><button class="btn" data-act="reset" id="reset">Nouvelle partie</button></div></div>
   <div class="card"><h2>Production</h2>${S.goal?`<div class="goal"><b>Objectif de l’éditeur</b><span>${esc(goalTxt(S.goal))} avant la semaine ${S.goal.dl} · aujourd’hui : ${goalShow(S.goal)}</span><small class="mu">Réussi : +2 développeurs. Raté : −2. Au troisième échec, l’éditeur vous remplace (échecs : ${S.fails||0} / 3). Équipe : ${S.team} développeurs.</small></div>`:''}<p class="mu">Tous les projets avancent en même temps, mais plus il y en a, plus chacun ralentit : l’équipe se disperse. Mets-en en pause pour accélérer les autres. La QA allonge un projet de 40 % mais divise les bugs. Pas envie d’attendre ? Un projet peut sortir au prochain patch avant d’être fini, à vos risques.</p>
   <h3>En production${S.proj.length>1?` <small class="mu" style="font-family:Inter,sans-serif;font-weight:400">· ${S.proj.filter(q=>!q.pause).length} projets actifs, chacun à ${Math.round(100/Math.max(1,S.proj.filter(q=>!q.pause).length)*PRODEFF(S.proj.filter(q=>!q.pause).length))} % de la vitesse</small>`:''}</h3>${S.proj.length?S.proj.map((p,i)=>`<div class="q"><div><b>${esc(p.n)}</b>${p.qa?' · avec QA':''}<div class="pick" style="margin-top:4px"><i style="width:${p.done/p.c*100}%"></i></div><small class="mu">${Math.floor(p.done/p.c*100)} % · ${p.pause?'en pause':`encore ~${wLeft(p)} sem.`}</small>${p.rush?rushNote(p,i):''}</div><div class="row" style="gap:6px;justify-content:flex-end"><button class="btn${p.pause?' on':''}" data-act="pause" data-i="${i}" aria-pressed="${!!p.pause}">${p.pause?'Reprendre':'Pause'}</button>${p.k!='fix'&&p.k!='fin'?`<button class="btn${p.rush?' on':''}" data-act="rush" data-i="${i}" aria-pressed="${!!p.rush}">${p.rush?'Ne plus sortir en avance':'Sortir au prochain patch'}</button>`:''}<button class="btn" data-act="cancel" data-i="${i}">Annuler</button></div></div>`).join(''):'<p class="mu">Rien en production. Le contenu perd de sa fraîcheur chaque semaine.</p>'}
-  <h3>Lancer un projet</h3><div class="g3">${PROJ.map(p=>`<div class="tal proj"><b>${p.n}</b><small>${p.d}</small><small>~${Math.ceil(p.c/S.team)} sem. seul${p.f?` · fraîcheur +${p.f}`:''}</small>${p.k=='zone'||p.k=='donj'?projForm(p.k):''}${p.k=='classe'?(av.length?`<select id="cls-pick" aria-label="Classe à sortir">${av.map(c=>`<option value="${c.id}">${esc(c.n)}${c.custom?' (Atelier)':''}</option>`).join('')}</select>`:'<small class="dn">Aucune classe prête : créez-en une dans l’Atelier de classes.</small>'):''}<label><input type="checkbox" id="qa-${p.k}" ${p.k=='fix'?'disabled':''}> Avec QA</label><button class="btn" data-act="start" data-k="${p.k}" ${p.k=='classe'&&!av.length?'disabled':''}>Ajouter</button></div>`).join('')}</div></div></div>`;oProd()}
+  <h3>Lancer un projet</h3><div class="g3">${PROJ.map(p=>`<div class="tal proj"><b>${p.n}</b><small>${p.k=='raid'&&S.raid.open===false?'Le premier raid du jeu : trois boss pour occuper les joueurs au niveau maximum.':p.d}</small><small>~${Math.ceil(p.c/S.team)} sem. seul${p.f?` · fraîcheur +${p.f}`:''}</small>${p.k=='zone'||p.k=='donj'?projForm(p.k):''}${p.k=='classe'?(av.length?`<select id="cls-pick" aria-label="Classe à sortir">${av.map(c=>`<option value="${c.id}">${esc(c.n)}${c.custom?' (Atelier)':''}</option>`).join('')}</select>`:'<small class="dn">Aucune classe prête : créez-en une dans l’Atelier de classes.</small>'):''}<label><input type="checkbox" id="qa-${p.k}" ${p.k=='fix'?'disabled':''}> Avec QA</label><button class="btn" data-act="start" data-k="${p.k}" ${p.k=='classe'&&!av.length?'disabled':''}>Ajouter</button></div>`).join('')}</div></div></div>`;oProd()}
 // Ce que coûtera une sortie anticipée, si le projet sort au prochain patch dans son état actuel.
 // L'équipe travaille encore une semaine avant le patch : on compte les points qui arriveront d'ici là.
 // Production en parallèle : l'équipe se partage entre les projets actifs (pas en pause). Chaque projet de plus
 // ralentit tous les autres, et un peu plus que sa part : passer d'un projet à l'autre fait perdre du temps.
-const PRODEFF=n=>1/(1+.15*Math.max(0,n-1));
+const PRODEFF=n=>1/(1+.08*Math.max(0,n-1));
 const rate=p=>{if(p.pause)return 0;const n=S.proj.filter(q=>!q.pause).length;return S.team/n*PRODEFF(n)};
 const wLeft=p=>{const r=rate(p);return r?Math.ceil((p.c-p.done)/r-1e-9):null};
 const nextDone=i=>{const p=S.proj[i];return Math.min(p.c,p.done+rate(p))};
@@ -996,7 +1000,7 @@ function forgeAct(a,t){
   if(a=='fbal'){for(let it=0;it<3;it++){const an=analyze(c);an.specs.forEach(s=>{const{mo,me}=specRatio(s.st),k=cl(mo/Math.max(1,s.st.out),.5,2);
       c.sp.forEach(sp=>{if((sp.sc==s.ti+1||sp.tl==s.ti+1)&&RK[s.role].includes(sp.k))sp.d=Math.max(50,Math.round(sp.d*k/10)*10)});
       if(s.role=='tank'){const t=c.tr[s.ti];t.hp=cl(Math.round(((100+t.hp)*me/Math.max(1,s.st.ehp))-100),0,150)}})}}
-  if(a=='fprod'){if(S.proj.some(x=>x.cid==c.id))return;S.proj.push({k:'classe',n:'Nouvelle classe : '+c.n,cid:c.id,f:30,c:90,done:0,qa:false})}
+  if(a=='fprod'){if(S.proj.some(x=>x.cid==c.id))return;S.proj.push({k:'classe',n:'Nouvelle classe : '+c.n,cid:c.id,f:30,c:45,done:0,qa:false})}
   if(a=='fdel'){if(!t.dataset.ok){t.dataset.ok=1;t.textContent='Confirmer la suppression ?';return}S.proj=S.proj.filter(x=>x.cid!=c.id);S.drafts=S.drafts.filter(x=>x!==c);S.fsel=S.drafts[0]?.id}
   if(inF)rForge();else{refresh();rClasses()}save()}
 
@@ -1074,7 +1078,7 @@ function diff(){const P=S.prev,o=[];if(!P)return o;
   return o}
 function snap(){S.prev=clone({classes:S.classes,sys:S.sys,raid:S.raid,races:S.races,donj:S.donj});S.prevOut={};S.prevShare={};Object.values(M).forEach(x=>x.specs.forEach(s=>{const k=x.c.id+':'+s.ti;S.prevOut[k]=s.st.out;S.prevShare[k]=s.share}))}
 function newRaid(t){const k=1.3**(t-1),sh=[...BN].sort(()=>Math.random()-.5).slice(0,3);
-  return{n:RN[(t-2)%RN.length],tier:t,age:0,b:sh.map(([n,col],i)=>({n,col,shape:i,hp:Math.round((1.2e6+i*1e6)*k*rnd(.7,1.5)/5e4)*5e4,dmg:Math.round((900+i*800)*k*rnd(.7,1.4)/50)*50,enr:Math.round(rnd(30,42))*10,hit:Math.round((2000+i*1600)*k*rnd(.8,1.3)/100)*100}))}}
+  return{n:RN[(t-2+RN.length)%RN.length],tier:t,age:0,b:sh.map(([n,col],i)=>({n,col,shape:i,hp:Math.round((1.2e6+i*1e6)*k*rnd(.7,1.5)/5e4)*5e4,dmg:Math.round((900+i*800)*k*rnd(.7,1.4)/50)*50,enr:Math.round(rnd(30,42))*10,hit:Math.round((2000+i*1600)*k*rnd(.8,1.3)/100)*100}))}}
 // Sortie anticipée : un projet incomplet sort quand même, mais avec des bugs en plus, du contenu mal réglé
 // (boss et sorts déréglés, zone à moitié vide), moins de fraîcheur et des joueurs déçus. Le reste du travail
 // devient un projet de finitions qui rend la fraîcheur retenue et retire les bugs de la sortie bâclée.
@@ -1087,9 +1091,9 @@ function release(p){
   S.fresh=cl(S.fresh+p.f*(1-m*.6),0,100);
   if(p.k=='zone'){const o=p.po||{},g=gaps(0)[0]||gaps(1)[0],a=o.a??(g?Math.max(1,g[0]-1):50),z=o.b??(g?Math.min(60,g[1]+1):60),n=freeName(o.n||ZN.find(n=>!S.zones.some(x=>x.n==n))||'Terres oubliées',S.zones),f=o.f??2;S.zones.push(m?{n,a,b:z,f,wip:m}:{n,a,b:z,f});lab=n;t=`Nouvelle zone : ${n} (niveaux ${a}–${z}${f!=2?', '+FAC[f].n+' seulement':''})`}
   if(p.k=='donj'){const d=newDonj(S.raid.tier,p.po||{});S.donj.push(d);lab=d.n;if(m)d.b.forEach(x=>jolt(x,['hp','dmg','hit'],m));if(S.donj.length>6){const o=S.donj.shift();t=`Nouveau donjon : ${d.n} (${o.n} quitte la rotation)`}else t=`Nouveau donjon : ${d.n} — trois boss à équilibrer`;S.dsel=S.donj.length-1}
-  if(p.k=='raid'){S.raid=newRaid(S.raid.tier+1);lab=S.raid.n;if(m)S.raid.b.forEach(x=>jolt(x,['hp','dmg','hit'],m));t=`Nouveau raid : ${S.raid.n} — trois boss à équilibrer`}
+  if(p.k=='raid'){S.raid=newRaid(S.raid.open===false?1:S.raid.tier+1);lab=S.raid.n;if(m)S.raid.b.forEach(x=>jolt(x,['hp','dmg','hit'],m));t=`Nouveau raid : ${S.raid.n} — trois boss à équilibrer`}
   if(p.k=='classe'){const src=[...(S.drafts||[]),...RESERVE()].find(c=>c.id==p.cid)||RESERVE().find(c=>!S.classes.some(x=>x.id==c.id));
-    if(src&&!S.classes.some(x=>x.id==src.id)){const r=clone(src);r.hype=2;lab=r.n;if(m)r.sp.forEach(x=>{if(x.d>=10)jolt(x,['d'],m)});S.classes.push(r);S.drafts=(S.drafts||[]).filter(d=>d.id!=r.id);t=`Nouvelle classe : ${r.n}`}else{t='Nouvelle classe annulée : la classe n’existe plus';b=0}}
+    if(src&&!S.classes.some(x=>x.id==src.id)){const r=clone(src);r.hype=2;lab=r.n;if(m)r.sp.forEach(x=>{if(x.d>=10)jolt(x,['d'],m)});S.classes.push(r);S.drafts=(S.drafts||[]).filter(d=>d.id!=r.id);S.pool=(S.pool||[]).filter(d=>d.id!=r.id);t=`Nouvelle classe : ${r.n}`}else{t='Nouvelle classe annulée : la classe n’existe plus';b=0}}
   if(p.k=='fix'){S.bugs=Math.max(0,S.bugs-10);b=0;t='Campagne de correctifs : −10 bugs'}
   if(m){const rc=rushCost(p);b+=rc.b;S.dec=(S.dec||0)+rc.d;(S.rushed=S.rushed||[]).push(lab);
     S.proj.push({k:'fin',n:'Finitions : '+lab,c:p.c-p.done,done:0,f:0,ff:p.f*m*.6,fb:rc.b,zn:p.k=='zone'?lab:null,qa:false});
@@ -1118,7 +1122,7 @@ const CRISES=[
     ['Compenser : 3 jours offerts','−1 de satisfaction, mais l’éditeur retire un développeur pour payer.',()=>{S.sat-=1;S.team=Math.max(6,S.team-1)}],
     ['Correctif en urgence','−2 de satisfaction et +4 bugs : le correctif est bâclé.',()=>{S.sat-=2;S.bugs+=4}],
     ['Excuses publiques','−6 de satisfaction.',()=>{S.sat-=6}]]},
-  {t:'Exploit sur un boss de raid',d:'Une guilde tue le dernier boss du raid en le coinçant dans un mur. La vidéo fait le tour du jeu.',o:[
+  {t:'Exploit sur un boss de raid',need:()=>S.raid.open!==false,d:'Une guilde tue le dernier boss du raid en le coinçant dans un mur. La vidéo fait le tour du jeu.',o:[
     ['Correctif en urgence','+3 bugs : le correctif en casse d’autres.',()=>{S.bugs+=3}],
     ['Bannir la guilde','Les hardcore applaudissent, les autres crient à la censure : −3 de satisfaction.',()=>{S.sat-=3}],
     ['Laisser faire','Les hardcore trouvent ça injuste : leur communauté fond de 20 %.',()=>segMul('hc',.8)]]},
@@ -1136,13 +1140,13 @@ function showCrisis(){$('#dlgc').innerHTML=`<h2>Il faut décider</h2>${crisisHTM
 
 // Objectifs de l'éditeur : un toutes les 8 semaines. Réussi : +2 développeurs. Raté : −2, et au troisième échec on vous remplace.
 function newGoal(){const w=S.week+8,G=[
-  ()=>({k:'subs',v:Math.round(S.players*1.06/1e4)*1e4}),()=>({k:'sat',v:Math.min(80,Math.max(65,Math.round(S.sat)+5))}),
-  ()=>({k:'seg',g:pick(['cas','hc','pvp']),v:68}),()=>({k:'bugs',v:6}),()=>({k:'bal',v:85}),()=>({k:'raid',v:S.raid.tier+1}),()=>({k:'pvb',v:80})];
-  let g;do g=pick(G)();while(S.goal&&g.k==S.goal.k);g.dl=w;return g}
+  ()=>({k:'subs',v:S.players<1e5?Math.round(S.players*(1.06+.6*(1-DEM()))/1e3)*1e3:Math.round(S.players*1.06/1e4)*1e4}),()=>({k:'sat',v:Math.min(80,Math.max(65,Math.round(S.sat)+5))}),
+  ()=>({k:'seg',g:pick(['cas','hc','pvp']),v:68}),()=>({k:'bugs',v:6}),()=>({k:'bal',v:85}),...(DEM()>.3?[()=>({k:'raid',v:S.raid.open===false?1:S.raid.tier+1})]:[]),()=>({k:'pvb',v:80})];
+  let g,n=0;do g=pick(G)();while(n++<30&&((S.goal&&g.k==S.goal.k)||(SC?.segs&&goalOk(g))));g.dl=w;return g}
 const goalTxt=g=>g.k=='subs'?`Atteindre ${fk(g.v)} abonnés`:g.k=='sat'?`Satisfaction à ${g.v} ou plus`:g.k=='seg'?`Satisfaction des joueurs ${SEG.find(x=>x[0]==g.g)[1].toLowerCase()} à ${g.v} ou plus`:g.k=='bugs'?`${g.v} bugs ou moins`:g.k=='bal'?`Équilibre des classes à ${g.v} ou plus`:g.k=='pvb'?`Équilibre JcJ à ${g.v} ou plus`:'Sortir un nouveau raid';
-const goalNow=g=>g.k=='subs'?S.players:g.k=='sat'?S.sat:g.k=='seg'?SC.segs[g.g]:g.k=='bugs'?S.bugs:g.k=='bal'?SC.bal:g.k=='pvb'?SC.pvb:S.raid.tier;
+const goalNow=g=>g.k=='subs'?S.players:g.k=='sat'?S.sat:g.k=='seg'?SC.segs[g.g]:g.k=='bugs'?S.bugs:g.k=='bal'?SC.bal:g.k=='pvb'?SC.pvb:S.raid.open===false?0:S.raid.tier;
 const goalOk=g=>g.k=='bugs'?S.bugs<=g.v:goalNow(g)>=g.v;
-const goalShow=g=>g.k=='subs'?fk(goalNow(g)):g.k=='raid'?(S.raid.tier>=g.v?'sorti':'pas encore'):Math.round(goalNow(g));
+const goalShow=g=>g.k=='subs'?fk(goalNow(g)):g.k=='raid'?(goalNow(g)>=g.v?'sorti':'pas encore'):Math.round(goalNow(g));
 function checkGoal(){if(!S.goal){S.goal=newGoal();return null}const g=S.goal;let r=null;
   if(goalOk(g)){S.team=Math.min(16,S.team+2);r=['ok',`Objectif atteint : ${goalTxt(g)}. L’éditeur vous donne 2 développeurs de plus (${S.team}).`];S.goal=newGoal()}
   else if(S.week>=g.dl){S.team=Math.max(6,S.team-2);S.fails=(S.fails||0)+1;r=['bad',`Objectif raté : ${goalTxt(g)}. L’éditeur vous retire 2 développeurs (${S.team}). Échec ${S.fails} sur 3.`];S.goal=newGoal()}
@@ -1154,8 +1158,11 @@ function forum(R,X2,nerfed){
   const SN=s=>`${s.c.n} ${s.c.tr[s.ti].n}`;
   MS.filter(s=>!s.norace&&s.pvr>1.25).forEach(s=>add(`${SN(s)} intouchable en JcJ`,`On ne gagne pas un duel contre elle, ${Math.round(s.pvr*100)} % de la puissance des autres ${ROLE[s.role].toLowerCase()}.`,600*s.pvr,s.c));
   MS.filter(s=>!s.norace&&s.pvr<.75&&s.share>.01).forEach(s=>add(`${SN(s)} inutile en JcJ`,'Je sers de punching-ball en arène. On peut avoir un peu d’amour ?',450,s.c));
+  {const D=DEM();if(S.raid.open===false&&D>.3)add('Toujours pas de raid ?','Les guildes tournent en rond au niveau max. Il est où, le contenu de fin de jeu ?',300+700*D);
+   if(!S.donj.length&&D>.12)add('Des donjons, vite','On veut jouer en groupe, pas seulement enchaîner des quêtes.',250+600*D);
+   if(S.classes.length<3+5*D-.5)add('Si peu de classes ?',`${S.classes.length} classes seulement : tout le monde joue la même chose.`,250+600*D)}
   (S.disc||[]).forEach(([c,ti,p])=>add(`Nouvelle rotation pour ${c.n} ${c.tr[ti].n}`,`Les theorycrafters ont trouvé mieux : +${p} % de dégâts. Tout le monde va s’y mettre.`,750,c));
-  {const av=X2.rates.reduce((a,r)=>a+r,0)/X2.rates.length;if(X2.raidH<55&&av>55)add('Les hardcore s’ennuient','Raid nettoyé en une soirée. On veut du vrai défi, pas du contenu pour touristes.',560);if(X2.raidC<55&&av<40)add('Raid réservé à l’élite','Ma guilde du dimanche ne passe pas le premier boss. Pensez aux gens qui ont une vie.',560)}
+  if(S.raid.open!==false){const av=X2.rates.reduce((a,r)=>a+r,0)/X2.rates.length;if(X2.raidH<55&&av>55)add('Les hardcore s’ennuient','Raid nettoyé en une soirée. On veut du vrai défi, pas du contenu pour touristes.',560);if(X2.raidC<55&&av<40)add('Raid réservé à l’élite','Ma guilde du dimanche ne passe pas le premier boss. Pensez aux gens qui ont une vie.',560)}
   (S.rushed||[]).forEach(n=>add(`${n} sorti beaucoup trop tôt`,'Rien n’est fini, ça bugge de partout. Vous testez vos contenus avant de les sortir ?',650));
   MS.filter(s=>s.ratio>1.12).forEach(s=>add(`${SN(s)} complètement abusé`,`${Math.round(s.share/RSH[s.role]*100)} % des ${ROLE[s.role].toLowerCase()} en raid jouent ${SN(s)}. Équilibrez svp.`,900*s.ratio,s.c));
   MS.filter(s=>s.ratio<.88).forEach(s=>add(`${SN(s)} injouable`,`Personne ne veut de cette spé en raid, on est ${Math.round((1-s.ratio)*100)} % en dessous des autres ${ROLE[s.role].toLowerCase()}.`,700,s.c));
@@ -1174,8 +1181,8 @@ function forum(R,X2,nerfed){
     if(i[0]=='role')add(`Pas de ${i[2]=='tank'?'tanks':'soigneurs'} chez les joueurs ${FAC[R0].de}`,`Impossible de monter un raid, on attend des heures un ${i[2]=='tank'?'tank':'soigneur'}.`,600,{col:FAC[R0].col,n:FAC[R0].n});
     if(i[0]=='norace')add(`${R0.n} injouable`,`Aucune race ne peut choisir cette classe à la création du personnage !`,800,R0)});
   const G0=gaps(0),G1=gaps(1),same=g=>G0.some(x=>x[0]==g[0]&&x[1]==g[1])&&G1.some(x=>x[0]==g[0]&&x[1]==g[1]);
-  G0.filter(same).forEach(([a,b])=>add(`Trou de quêtes ${a}–${b}`,`Aucune zone pour ces niveaux, on farme des loups pendant des heures.`,600));
-  [G0,G1].forEach((G,f)=>G.filter(g=>!same(g)).forEach(([a,b])=>add(`Rien pour ${FAC[f].le} entre les niveaux ${a} et ${b}`,`L’autre faction a ses quêtes, nous on farme des loups. Le studio nous a oubliés ?`,620,{col:FAC[f].col,n:FAC[f].n})));
+  G0.filter(same).forEach(([a,b])=>add(`Trou de quêtes ${a}–${b}`,`Aucune zone pour ces niveaux, on farme des loups pendant des heures.`,600*Dm()));
+  [G0,G1].forEach((G,f)=>G.filter(g=>!same(g)).forEach(([a,b])=>add(`Rien pour ${FAC[f].le} entre les niveaux ${a} et ${b}`,`L’autre faction a ses quêtes, nous on farme des loups. Le studio nous a oubliés ?`,620*Dm(),{col:FAC[f].col,n:FAC[f].n})));
   if(X2.fiss.some(i=>i[0]=='zones')){const i=X2.fiss.find(i=>i[0]=='zones');add(`${cap(FAC[i[1]].le)} a moins de zones`,`${i[2][i[1]]} niveaux de quêtes pour nous, ${i[2][1-i[1]]} pour l’autre faction. Deux poids, deux mesures.`,560,{col:FAC[i[1]].col,n:FAC[i[1]].n})}
   if(X2.H>50)add('Leveling interminable',`${Math.round(X2.H)} heures pour monter niveau 60, mes amis ont abandonné.`,650);
   if(X2.H<20)add('Niveau max en un week-end',`${Math.round(X2.H)} heures et c’est fini, le monde ne sert à rien.`,400);
@@ -1184,13 +1191,13 @@ function forum(R,X2,nerfed){
   if(S.sys.tax>15)add('Taxe de l’hôtel des ventes abusive','Le studio se sert au passage, merci.',400);
   if(S.sys.repair>60)add('Réparations hors de prix','Chaque wipe me ruine.',400);
   if(S.sys.loot<8)add('Aucun butin depuis des semaines','Toujours rien qui tombe pour moi.',600);
-  S.raid.b.forEach((b,i)=>{const r=X2.rates[i];if(r>85)add(`${b.n} trop facile`,`Tué en quelques minutes par ${r} % des guildes.`,500);if(r<8)add(`${b.n} impossible`,`Même les meilleures guildes n’y arrivent pas.`,600)});
+  if(S.raid.open!==false)S.raid.b.forEach((b,i)=>{const r=X2.rates[i];if(r>85)add(`${b.n} trop facile`,`Tué en quelques minutes par ${r} % des guildes.`,500);if(r<8)add(`${b.n} impossible`,`Même les meilleures guildes n’y arrivent pas.`,600)});
   S.donj.forEach((d,i)=>{const e=X2.dd[i],wb=d.b[e.br.indexOf(Math.min(...e.br))];
     if(e.rate<35)add(`${d.n} : impossible en groupe aléatoire`,`Trois wipes sur ${wb.n}, le groupe a explosé. Plus jamais.`,680);
     else if(e.rate>96)add(`${d.n} trop facile`,'On le fait en regardant une série, aucun intérêt.',350);
     if(e.dur>45)add(`${d.n} interminable`,`${Math.round(e.dur)} minutes pour un donjon, la moitié du groupe part avant la fin.`,620);
     else if(e.dur<15)add(`${d.n} expédié en ${Math.round(e.dur)} minutes`,'On l’enchaîne en boucle, le butin ne vaut plus rien.',350)});
-  X2.DL.iss.forEach(i=>i[0]=='end'?add('Rien à faire au niveau 60','Aucun donjon de fin de jeu, on tourne en rond en attendant le raid.',620):add(`Aucun donjon entre les niveaux ${i[1]} et ${i[2]}`,'On monte en quêtant tout seul, où sont les donjons ?',450));
+  X2.DL.iss.forEach(i=>i[0]=='end'?add('Rien à faire au niveau 60','Aucun donjon de fin de jeu, on tourne en rond en attendant le raid.',620*Dm()):add(`Aucun donjon entre les niveaux ${i[1]} et ${i[2]}`,'On monte en quêtant tout seul, où sont les donjons ?',450*Dm()));
   if(S.bugs>12)add('Le jeu est truffé de bugs',`${Math.round(S.bugs)} bugs connus, ça devient n’importe quoi.`,700);
   if(S.fresh<35)add('Plus rien à faire','J’ai tout fini, je pense arrêter mon abonnement.',650);
   nerfed.forEach(([c,d,sp,ro])=>add(`Pourquoi ce nerf de ${c.n} ${sp} ?`,`−${Math.round(d*100)} % de ${ro=='heal'?'soins':'dégâts'} d’un coup, je résilie.`,900,c));
@@ -1222,11 +1229,11 @@ function deploy(){
   S.disc=[];if(Math.random()<.4&&MS.length){let r=Math.random()*MS.reduce((a,x)=>a+Math.sqrt(x.share),0);const q=MS.find(x=>(r-=Math.sqrt(x.share))<=0)||MS[0],k=q.c.id+':'+q.ti,o=S.mast[k]||1,n=Math.min(1.4,o*rnd(1.06,1.14));
     if(n>o+.01){S.mast[k]=n;S.disc.push([q.c,q.ti,Math.round((n/o-1)*100)])}}
   S.infl=cl(S.infl*(1+((S.sys.gold-(S.sys.repair*.06+S.sys.tax*.35))/S.sys.gold)*.04),.6,3);
-  S.raid.age++;S.bugs+=.4;
+  if(S.raid.open!==false)S.raid.age++;S.bugs+=.4;
   M=meta();SC=scores(M);
   const s0=S.sat,p0=S.players,o0=S.hist[S.hist.length-1].o??online();
   S.sat=cl(S.sat*.55+SC.tgt*.45,0,100);
-  S.players=Math.round(S.players*(1+cl((S.sat-60)/500,-.06,.05)+rnd(-.004,.004)));
+  {const gD=1-DEM();S.players=Math.max(300,Math.round(S.players*(1+cl((S.sat-60)/500*(1+4*gD),-.06,.05+.2*gD)+rnd(-.004,.004))));S.peak=Math.max(S.peak||0,S.players)}
   S.posts=forum(M,SC,nerfed);S.rushed=[];
   // Les communautés mécontentes fondent au profit des autres.
   {const av=SEG.reduce((a,[g])=>a+S.seg[g]*SC.segs[g],0);SEG.forEach(([g])=>S.seg[g]=cl(S.seg[g]*(1+(SC.segs[g]-av)/250),.05,.85));const t=S.seg.cas+S.seg.hc+S.seg.pvp;SEG.forEach(([g])=>S.seg[g]/=t)}
@@ -1235,14 +1242,14 @@ function deploy(){
   snap();populate();save();
   const gr=checkGoal();if(gr&&MW)(MW.goals=MW.goals||[]).push(gr);
   if(S.crisis==null&&S.week>4&&Math.random()<.14){const L=CRISES.map((c,i)=>i).filter(i=>!CRISES[i].need||CRISES[i].need());S.crisis=pick(L)}
-  const fired=(S.fails||0)>=3,fin=S.week>52||S.players<150000||fired;if(fin){S.end=true;S.crisis=null}
+  const fired=(S.fails||0)>=3,lost=S.early?S.week>6&&S.players<Math.max(1500,(S.peak||0)*.25):S.players<150000,fin=S.week>52||lost||fired;if(fin){S.end=true;S.crisis=null}
   let NW=1,ntes=notes,rls=rel,evs=ev?[ev]:[],P0=p0,S0=s0,O0=o0;
   if(MW){if(MW.i==0)MW.notes=notes;MW.rel.push(...rel.map(r=>`Semaine ${S.week-1} · ${r}`));if(ev)MW.ev.push(`Semaine ${S.week-1} · ${ev}`);
     if(MW.i<MW.n-1&&!fin)return;NW=MW.i+1;ntes=MW.notes;rls=MW.rel;evs=MW.ev;P0=MW.p0;S0=MW.s0;O0=MW.o0}
   const dP=S.players-P0,dS=S.sat-S0,dO=on-O0;
-  $('#dlgc').innerHTML=`<h2>${fin?(fired?'L’éditeur vous remplace':S.players<150000?'Le jeu ferme ses portes':'Fin de la première année'):NW>1?`${NW} semaines passées`:'Patch déployé'}</h2><p class="mu">${NW>1?`Semaines ${S.week-NW} à ${S.week-1} terminées.`:`Semaine ${S.week-1} terminée.`}</p>
+  $('#dlgc').innerHTML=`<h2>${fin?(fired?'L’éditeur vous remplace':lost?'Le jeu ferme ses portes':'Fin de la première année'):NW>1?`${NW} semaines passées`:'Patch déployé'}</h2><p class="mu">${NW>1?`Semaines ${S.week-NW} à ${S.week-1} terminées.`:`Semaine ${S.week-1} terminée.`}</p>
    <div class="res"><div class="st"><span>Abonnés</span><b>${fk(S.players)}</b><em class="${dP>=0?'up':'dn'}">${dP>=0?'+':''}${fk(dP)}</em></div><div class="st"><span>Connectés</span><b>${fk(on)}</b><em class="${dO>=0?'up':'dn'}">${dO>=0?'+':''}${fk(dO)}</em></div><div class="st"><span>Satisfaction</span><b>${Math.round(S.sat)}</b><em class="${dS>=0?'up':'dn'}">${dS>=0?'+':''}${Math.round(dS)}</em></div></div>
-   ${fin?`<p>${fired?'Trois objectifs ratés : un nouveau directeur prend votre place.':S.players<150000?'Il reste trop peu d’abonnés : les serveurs ferment.':`Score final : <b>${fk(S.players)}</b> abonnés, ${fk(on)} connectés le soir, satisfaction ${Math.round(S.sat)}. Le jeu ${S.players>800000?'a grandi sous votre direction.':'a perdu des abonnés cette année.'}`}</p><button class="btn" data-act="reset2">Nouvelle partie</button>`:''}
+   ${fin?`<p>${fired?'Trois objectifs ratés : un nouveau directeur prend votre place.':lost?'Il reste trop peu d’abonnés : les serveurs ferment.':`Score final : <b>${fk(S.players)}</b> abonnés, ${fk(on)} connectés le soir, satisfaction ${Math.round(S.sat)}. Le jeu ${S.players>800000?'a grandi sous votre direction.':'a perdu des abonnés cette année.'}`}</p><button class="btn" data-act="reset2">Nouvelle partie</button>`:''}
    <h3>Notes de patch</h3>${ntes.length?`<ul>${ntes.map(n=>`<li><span style="color:${n.c}">●</span> ${esc(n.t)}</li>`).join('')}</ul>`:'<p class="mu">Aucun changement d’équilibrage.</p>'}
    ${rls.length?`<h3>Contenu sorti</h3><ul>${rls.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}
    ${evs.length?`<h3>Événement${evs.length>1?'s':''}</h3>${evs.map(e=>`<div class="note warn">${esc(e)}</div>`).join('')}`:''}
@@ -1310,7 +1317,15 @@ function shuffleWorld(){const r=(a,b,st=1)=>+(Math.round(rnd(a,b)/st)*st).toFixe
   const g={cas:rnd(.45,.7),hc:rnd(.15,.35),pvp:rnd(.08,.25)},t=g.cas+g.hc+g.pvp;SEG.forEach(([k])=>g[k]/=t);S.seg=g;
   S.hist=[{w:1,p:S.players,s:S.sat}];
   S.posts[0].b+=' Ce monde est tiré au hasard : classes, raid, donjons, zones et réglages sont différents à chaque nouvelle partie.'}
-function newRun(m,nm){S=newGame(m);if(S.mode=='sandbox')shuffleWorld();S.mmo=nm||randName();M=meta();SC=scores(M);snap();populate();save();render();refresh()}
+// Accès anticipé : le bac à sable démarre petit. Une zone, deux classes (qui couvrent tank, soins et dégâts),
+// ni donjon ni raid, quelques milliers de joueurs. Les autres classes attendent en réserve.
+function earlyStart(){const r=(a,b,st=1)=>Math.round(rnd(a,b)/st)*st;S.early=true;
+  const fOf=id=>S.races.find(q=>q.id==id)?.f,P=[];S.classes.forEach((a,i)=>S.classes.forEach((b,j)=>{if(j<=i)return;const ro=new Set([...a.tr,...b.tr].map(t=>t.role)),fa=new Set([...a.rc,...b.rc].map(fOf));if(ro.size==3&&fa.size==2)P.push([a,b])}));
+  const pr=pick(P);S.pool=S.classes.filter(c=>!pr.includes(c));S.classes=pr;S.sel=pr[0].id;
+  S.zones=[{n:S.zones[0].n,a:1,b:r(12,18),f:2}];S.donj=[];S.dsel=0;S.raid.open=false;
+  S.players=r(4e3,12e3,500);S.peak=S.players;S.sat=r(64,72);S.bugs=r(2,6);S.fresh=r(60,80);S.team=r(6,9);S.hist=[{w:1,p:S.players,s:S.sat}];
+  S.posts[0].b='Ton MMO ouvre en accès anticipé : une zone, deux classes et quelques milliers de joueurs. Tant qu’il est petit, ils patientent ; plus il grandit, plus ils réclameront de contenu (zones, donjons, raid, classes). Les valeurs des classes et des races sont tirées au hasard à chaque partie.'}
+function newRun(m,nm){S=newGame(m);if(S.mode=='sandbox'){shuffleWorld();earlyStart()}S.mmo=nm||randName();M=meta();SC=scores(M);snap();populate();save();render();refresh()}
 function save(){try{localStorage.setItem('mmo-dir-v1',JSON.stringify(S))}catch(e){}}
 function start(d){
   let s=d&&d.S;
