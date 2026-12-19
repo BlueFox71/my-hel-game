@@ -10,6 +10,7 @@
 - **Deux donjons au lancement** : les Mines de Brisefer (niveaux 18–23), et le Sanctuaire noyé (niveau 60), beaucoup trop long avec un boss final impitoyable. À toi de le corriger, et de combler les niveaux sans donjon.
 - **Le projet « Nouveau donjon »**, dans Production : tu choisis son nom et sa tranche de niveaux, et il arrive avec trois nouveaux boss à équilibrer.
 - **Tu crées tes zones de quêtes** : dans le projet « Nouvelle zone », tu choisis son nom, sa tranche de niveaux, et si elle est ouverte aux deux factions ou à une seule.
+- **Sortie anticipée** : plus besoin d'attendre qu'un projet soit fini. Dans la file de production, « Sortir au prochain patch » le publie dans son état. Plus il est incomplet, plus il coûte cher : bugs en plus, boss ou sorts mal réglés à rééquilibrer, quêtes à moitié vides, moins de fraîcheur, joueurs déçus et plaintes sur les forums. Le travail restant devient un projet de finitions, qui rend la fraîcheur perdue et retire les bugs de la sortie bâclée. Le coût est affiché avant de confirmer.
 - **Le leveling se calcule pour chaque faction.** Une zone réservée à la Couronne ne sert à rien au Pacte. Un trou de quêtes chez une seule faction fait réagir ses joueurs sur les forums, et une faction qui a nettement moins de zones que l'autre fait baisser le score Factions & races.
 
 ### Améliorations

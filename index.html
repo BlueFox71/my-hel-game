@@ -124,6 +124,7 @@ main{padding:20px max(16px,2vw) 48px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .proj input[type=text],.proj input[type=number]{background:var(--bg);border:1px solid var(--ln);border-radius:8px;min-height:38px;padding:0 10px;font:inherit;font-size:16px;color:var(--ink)}.proj input[type=text]{width:100%}
 select,.btn{background:var(--pn2);border:1px solid var(--ln);border-radius:10px;min-height:44px;padding:0 14px;font:inherit;font-size:16px;color:var(--ink)}
+.btn.on{border-color:var(--warn);color:var(--warn)}
 .btn:hover{border-color:var(--ac)}.btn:disabled{opacity:.45;cursor:not-allowed}
 .sc{display:grid;grid-template-columns:170px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:15px;margin:6px 0}
 .sc b{text-align:right}
@@ -524,7 +525,7 @@ function meta(){
 let RD={by:{},fac:[.5,.5],fr:[]};
 // Le leveling se calcule par faction : une zone réservée à une faction ne sert pas à l'autre. Les donjons sont ouverts à tous.
 const zOk=(z,f)=>z.f==null||z.f==2||z.f==f||f==null;
-function lvl(f){const s=S.sys,o=[];for(let l=1;l<60;l++){const cv=S.zones.some(z=>zOk(z,f)&&l>=z.a&&l<=z.b),dc=!cv&&S.donj.some(d=>djCov(d,l));o.push({l,gap:!cv&&!dc,dj:dc,h:40*l**s.xpExp/(l*(s.qxp*4*(cv?1:dc?.7:.3)+s.mxp*40))})}return o}
+function lvl(f){const s=S.sys,o=[];for(let l=1;l<60;l++){const zs=S.zones.filter(z=>zOk(z,f)&&l>=z.a&&l<=z.b),cv=zs.length>0,zq=Math.max(0,...zs.map(z=>1-(z.wip||0)*.5)),dc=!cv&&S.donj.some(d=>djCov(d,l));o.push({l,gap:!cv&&!dc,dj:dc,h:40*l**s.xpExp/(l*(s.qxp*4*(cv?zq:dc?.7:.3)+s.mxp*40))})}return o}
 function gaps(f){const r=[];let a=0;for(let l=1;l<=60;l++){const cv=S.zones.some(z=>zOk(z,f)&&l>=z.a&&l<=z.b)||S.donj.some(d=>djCov(d,l));if(!cv&&!a)a=l;if((cv||l==60)&&a){r.push([a,cv?l-1:l]);a=0}}return r}
 const gear=()=>(1+Math.min(.3,S.raid.age*.03))*1.25**(S.raid.tier-1);
 const roleAv=r=>{const L=MS.filter(x=>x.role==r),s=L.reduce((a,x)=>a+x.share,0)||1;return k=>L.reduce((a,x)=>a+x.share/s*x.st[k],0)};
@@ -583,7 +584,7 @@ function scores(R){
   const stab=cl(100-S.bugs*4,0,100);
   const F=facScore();
   const o={fac:F.fac,fa:F.fa,fiss:F.iss,bal,tal,kit,cm,pvp,lv,eco,raid,fresh,stab,ttk,br,bc,bs,H,ng,net,R:RS,rates,G,dd,dj,DL,LF};
-  o.tgt=cl(SW.reduce((a,[k,,w])=>a+o[k]*w,0)-S.anger,0,100);
+  o.tgt=cl(SW.reduce((a,[k,,w])=>a+o[k]*w,0)-S.anger-(S.dec||0),0,100);
   return o}
 
 /* ---------- drawing helpers ---------- */
@@ -840,9 +841,13 @@ function rProd(){
    <h3>Abonnés et joueurs connectés</h3><svg class="hist" id="hist"></svg><div class="row mu" style="font-size:15px;gap:14px"><span><b style="color:#7bb8ae">●</b> Abonnés</span><span><b style="color:#d6b36e">●</b> Connectés au pic du soir</span></div>
    <p class="mu" style="margin-top:8px">Les abonnés suivent la satisfaction. La part d’abonnés qui se connectent chaque soir dépend aussi de la fraîcheur du contenu : un jeu sans nouveautés garde ses abonnés un temps, mais les serveurs se vident.</p>
    <div class="row"><button class="btn" data-act="reset" id="reset">Nouvelle partie</button></div></div>
-  <div class="card"><h2>Production</h2><p class="mu">L’équipe de ${S.team} développeurs produit ${S.team} points par semaine, dépensés dans l’ordre de la file. La QA coûte 40 % de plus mais divise les bugs.</p>
-  <h3>File de production</h3>${S.proj.length?S.proj.map((p,i)=>`<div class="q"><div><b>${esc(p.n)}</b>${p.qa?' · avec QA':''}<div class="pick" style="margin-top:4px"><i style="width:${p.done/p.c*100}%"></i></div><small class="mu">${p.done} / ${p.c} pts · ~${Math.ceil((p.c-p.done)/S.team)} sem.</small></div><button class="btn" data-act="cancel" data-i="${i}">Annuler</button></div>`).join(''):'<p class="mu">Rien en production. Le contenu perd de sa fraîcheur chaque semaine.</p>'}
+  <div class="card"><h2>Production</h2><p class="mu">L’équipe de ${S.team} développeurs produit ${S.team} points par semaine, dépensés dans l’ordre de la file. La QA coûte 40 % de plus mais divise les bugs. Pas envie d’attendre ? Un projet peut sortir au prochain patch avant d’être fini, à vos risques.</p>
+  <h3>File de production</h3>${S.proj.length?S.proj.map((p,i)=>`<div class="q"><div><b>${esc(p.n)}</b>${p.qa?' · avec QA':''}<div class="pick" style="margin-top:4px"><i style="width:${p.done/p.c*100}%"></i></div><small class="mu">${p.done} / ${p.c} pts · ~${Math.ceil((p.c-p.done)/S.team)} sem.</small>${p.rush?rushNote(p,i):''}</div><div class="row" style="gap:6px;justify-content:flex-end">${p.k!='fix'&&p.k!='fin'?`<button class="btn${p.rush?' on':''}" data-act="rush" data-i="${i}" aria-pressed="${!!p.rush}">${p.rush?'Ne plus sortir en avance':'Sortir au prochain patch'}</button>`:''}<button class="btn" data-act="cancel" data-i="${i}">Annuler</button></div></div>`).join(''):'<p class="mu">Rien en production. Le contenu perd de sa fraîcheur chaque semaine.</p>'}
   <h3>Lancer un projet</h3><div class="g3">${PROJ.map(p=>`<div class="tal proj"><b>${p.n}</b><small>${p.d}</small><small>${p.c} pts${p.f?` · fraîcheur +${p.f}`:''}</small>${p.k=='zone'||p.k=='donj'?projForm(p.k):''}${p.k=='classe'?(av.length?`<select id="cls-pick" aria-label="Classe à sortir">${av.map(c=>`<option value="${c.id}">${esc(c.n)}${c.custom?' (Atelier)':''}</option>`).join('')}</select>`:'<small class="dn">Aucune classe prête : créez-en une dans l’Atelier de classes.</small>'):''}<label><input type="checkbox" id="qa-${p.k}" ${p.k=='fix'?'disabled':''}> Avec QA</label><button class="btn" data-act="start" data-k="${p.k}" ${p.k=='classe'&&!av.length?'disabled':''}>Ajouter</button></div>`).join('')}</div></div></div>`;oProd()}
+// Ce que coûtera une sortie anticipée, si le projet sort au prochain patch dans son état actuel.
+// L'équipe travaille encore une semaine avant le patch : on compte les points qui arriveront d'ici là.
+const nextDone=i=>{let pts=S.team;for(let j=0;j<=i;j++){const q=S.proj[j],u=Math.min(q.c-q.done,pts);pts-=u;if(j==i)return q.done+u}};
+const rushNote=(p,i)=>{const dn=nextDone(i);if(dn>=p.c)return'<div class="note ok" style="margin-top:6px">Il sera fini au prochain patch de toute façon.</div>';const r=rushCost(p,dn);return`<div class="note warn" style="margin-top:6px">Sortie au prochain patch, finie à ${Math.round(dn/p.c*100)} % : +${r.b} bugs, ${p.k=='zone'?'quêtes à moitié vides':p.k=='donj'||p.k=='raid'?'boss mal réglés à rééquilibrer':p.k=='classe'?'sorts mal réglés à rééquilibrer':'contenu maigre'}, fraîcheur réduite et joueurs déçus (−${Math.round(r.d)} de satisfaction). Le reste devient un projet de finitions.</div>`};
 // Un nom déjà pris reçoit un numéro : deux donjons ou deux zones ne portent jamais le même nom.
 const freeName=(n,L)=>{if(!L.some(x=>x.n==n))return n;let i=2;while(L.some(x=>x.n==n+' '+i))i++;return n+' '+i};
 // Formulaire des projets de zone et de donjon : nom, tranche de niveaux, faction pour une zone.
@@ -854,7 +859,7 @@ function projOpts(k){const Z=k=='zone',lo=Z?1:10,v=id=>+($('#'+id+'-'+k)?.value)
     n=($('#pn-'+k)?.value||'').trim().slice(0,40),f=Z?+($('#pf-zone')?.value??2):2;
   return{n,a,b,f}}
 function oProd(){
-  $('#scs').innerHTML=SW.map(([k,l,w])=>`<div class="sc"><span>${l} <small class="mu">×${Math.round(w*100)}</small></span><span class="bar"><i style="width:${SC[k]}%;background:${col(SC[k])}"></i></span><b>${Math.round(SC[k])}</b></div>`).join('')+(S.anger>1?`<div class="note bad">Colère après les nerfs : −${Math.round(S.anger)}</div>`:'');
+  $('#scs').innerHTML=SW.map(([k,l,w])=>`<div class="sc"><span>${l} <small class="mu">×${Math.round(w*100)}</small></span><span class="bar"><i style="width:${SC[k]}%;background:${col(SC[k])}"></i></span><b>${Math.round(SC[k])}</b></div>`).join('')+(S.anger>1?`<div class="note bad">Colère après les nerfs : −${Math.round(S.anger)}</div>`:'')+(S.dec>1?`<div class="note bad">Déception après une sortie anticipée : −${Math.round(S.dec)}</div>`:'');
   const sv=$('#hist'),w=sv.clientWidth||400,h=140,H=S.hist.map(x=>({...x,o:x.o??Math.round(x.p*.3)})),all=H.flatMap(x=>[x.p,x.o]),mx=Math.max(...all)*1.05,mn=Math.min(...all)*.9,n=Math.max(H.length-1,1);
   const line=(k,c)=>{const pts=H.map((x,i)=>[8+i/n*(w-16),h-20-(x[k]-mn)/(mx-mn||1)*(h-40)]);return`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${c}"/>`).join('')}`};
   sv.setAttribute('viewBox',`0 0 ${w} ${h}`);
@@ -1036,15 +1041,25 @@ function diff(){const P=S.prev,o=[];if(!P)return o;
 function snap(){S.prev=clone({classes:S.classes,sys:S.sys,raid:S.raid,races:S.races,donj:S.donj});S.prevOut={};S.prevShare={};Object.values(M).forEach(x=>x.specs.forEach(s=>{const k=x.c.id+':'+s.ti;S.prevOut[k]=s.st.out;S.prevShare[k]=s.share}))}
 function newRaid(t){const k=1.3**(t-1),sh=[...BN].sort(()=>Math.random()-.5).slice(0,3);
   return{n:RN[(t-2)%RN.length],tier:t,age:0,b:sh.map(([n,col],i)=>({n,col,shape:i,hp:Math.round((1.2e6+i*1e6)*k*rnd(.7,1.5)/5e4)*5e4,dmg:Math.round((900+i*800)*k*rnd(.7,1.4)/50)*50,enr:Math.round(rnd(30,42))*10,hit:Math.round((2000+i*1600)*k*rnd(.8,1.3)/100)*100}))}}
+// Sortie anticipée : un projet incomplet sort quand même, mais avec des bugs en plus, du contenu mal réglé
+// (boss et sorts déréglés, zone à moitié vide), moins de fraîcheur et des joueurs déçus. Le reste du travail
+// devient un projet de finitions qui rend la fraîcheur retenue et retire les bugs de la sortie bâclée.
+const jolt=(o,ks,m)=>ks.forEach(k=>{if(o[k])o[k]=Math.max(1,Math.round(o[k]*rnd(1-m*.45,1+m*.45)))});
+const rushCost=(p,dn=p.done)=>{const m=1-dn/p.c;return{m,b:Math.round(p.c*m/4*(p.qa?.5:1)),d:p.f*m*.4}};
 function release(p){
+  if(p.k=='fin'){S.fresh=cl(S.fresh+(p.ff||0),0,100);S.bugs=Math.max(0,S.bugs-(p.fb||0));const z=S.zones.find(z=>z.n==p.zn);if(z)delete z.wip;return`${p.n} terminées${p.fb?` (−${p.fb} bugs)`:''}`}
+  const m=p.rush&&p.done<p.c?1-p.done/p.c:0;let lab=p.po?.n||p.n;
   let b=p.qa?Math.round(rnd(1,3)):Math.round(rnd(4,10)),t=p.n;
-  S.fresh=cl(S.fresh+p.f,0,100);
-  if(p.k=='zone'){const o=p.po||{},g=gaps(0)[0]||gaps(1)[0],a=o.a??(g?Math.max(1,g[0]-1):50),z=o.b??(g?Math.min(60,g[1]+1):60),n=freeName(o.n||ZN.find(n=>!S.zones.some(x=>x.n==n))||'Terres oubliées',S.zones),f=o.f??2;S.zones.push({n,a,b:z,f});t=`Nouvelle zone : ${n} (niveaux ${a}–${z}${f!=2?', '+FAC[f].n+' seulement':''})`}
-  if(p.k=='donj'){const d=newDonj(S.raid.tier,p.po||{});S.donj.push(d);if(S.donj.length>6){const o=S.donj.shift();t=`Nouveau donjon : ${d.n} (${o.n} quitte la rotation)`}else t=`Nouveau donjon : ${d.n} — trois boss à équilibrer`;S.dsel=S.donj.length-1}
-  if(p.k=='raid'){S.raid=newRaid(S.raid.tier+1);t=`Nouveau raid : ${S.raid.n} — trois boss à équilibrer`}
+  S.fresh=cl(S.fresh+p.f*(1-m*.6),0,100);
+  if(p.k=='zone'){const o=p.po||{},g=gaps(0)[0]||gaps(1)[0],a=o.a??(g?Math.max(1,g[0]-1):50),z=o.b??(g?Math.min(60,g[1]+1):60),n=freeName(o.n||ZN.find(n=>!S.zones.some(x=>x.n==n))||'Terres oubliées',S.zones),f=o.f??2;S.zones.push(m?{n,a,b:z,f,wip:m}:{n,a,b:z,f});lab=n;t=`Nouvelle zone : ${n} (niveaux ${a}–${z}${f!=2?', '+FAC[f].n+' seulement':''})`}
+  if(p.k=='donj'){const d=newDonj(S.raid.tier,p.po||{});S.donj.push(d);lab=d.n;if(m)d.b.forEach(x=>jolt(x,['hp','dmg','hit'],m));if(S.donj.length>6){const o=S.donj.shift();t=`Nouveau donjon : ${d.n} (${o.n} quitte la rotation)`}else t=`Nouveau donjon : ${d.n} — trois boss à équilibrer`;S.dsel=S.donj.length-1}
+  if(p.k=='raid'){S.raid=newRaid(S.raid.tier+1);lab=S.raid.n;if(m)S.raid.b.forEach(x=>jolt(x,['hp','dmg','hit'],m));t=`Nouveau raid : ${S.raid.n} — trois boss à équilibrer`}
   if(p.k=='classe'){const src=[...(S.drafts||[]),...RESERVE()].find(c=>c.id==p.cid)||RESERVE().find(c=>!S.classes.some(x=>x.id==c.id));
-    if(src&&!S.classes.some(x=>x.id==src.id)){const r=clone(src);r.hype=2;S.classes.push(r);S.drafts=(S.drafts||[]).filter(d=>d.id!=r.id);t=`Nouvelle classe : ${r.n}`}else{t='Nouvelle classe annulée : la classe n’existe plus';b=0}}
+    if(src&&!S.classes.some(x=>x.id==src.id)){const r=clone(src);r.hype=2;lab=r.n;if(m)r.sp.forEach(x=>{if(x.d>=10)jolt(x,['d'],m)});S.classes.push(r);S.drafts=(S.drafts||[]).filter(d=>d.id!=r.id);t=`Nouvelle classe : ${r.n}`}else{t='Nouvelle classe annulée : la classe n’existe plus';b=0}}
   if(p.k=='fix'){S.bugs=Math.max(0,S.bugs-10);b=0;t='Campagne de correctifs : −10 bugs'}
+  if(m){const rc=rushCost(p);b+=rc.b;S.dec=(S.dec||0)+rc.d;(S.rushed=S.rushed||[]).push(lab);
+    S.proj.push({k:'fin',n:'Finitions : '+lab,c:p.c-p.done,done:0,f:0,ff:p.f*m*.6,fb:rc.b,zn:p.k=='zone'?lab:null,qa:false});
+    t+=` — sortie anticipée, finie à ${Math.round((1-m)*100)} %${p.k=='zone'?' : quêtes à moitié vides':p.k=='donj'||p.k=='raid'?' : boss mal réglés':p.k=='classe'?' : sorts mal réglés':''}`}
   S.bugs+=b;return t+(b?` (+${b} bugs)`:'')}
 const EV=[
   ()=>{const c=pick(S.classes);c.hype=1.8;return`Un streamer star joue ${c.n} : la classe est à la mode.`},
@@ -1056,6 +1071,7 @@ function forum(R,X2,nerfed){
   const X=Object.values(R),P=[],cs=S.classes;
   const add=(t,b,v,c)=>{const pc=c||pick(cs);P.push({u:pick(NAMES),col:pc.col,t,b:b+` — ${pc.n}`,v:Math.round(v*rnd(.7,1.3))})};
   const SN=s=>`${s.c.n} ${s.c.tr[s.ti].n}`;
+  (S.rushed||[]).forEach(n=>add(`${n} sorti beaucoup trop tôt`,'Rien n’est fini, ça bugge de partout. Vous testez vos contenus avant de les sortir ?',650));
   MS.filter(s=>s.ratio>1.12).forEach(s=>add(`${SN(s)} complètement abusé`,`${Math.round(s.share/RSH[s.role]*100)} % des ${ROLE[s.role].toLowerCase()} en raid jouent ${SN(s)}. Équilibrez svp.`,900*s.ratio,s.c));
   MS.filter(s=>s.ratio<.88).forEach(s=>add(`${SN(s)} injouable`,`Personne ne veut de cette spé en raid, on est ${Math.round((1-s.ratio)*100)} % en dessous des autres ${ROLE[s.role].toLowerCase()}.`,700,s.c));
   MS.filter(s=>s.st.mr<.8&&s.share>.005).forEach(s=>add(`${SN(s)} à sec de mana`,`Plus de mana au bout de ${Math.round(s.st.oom)} secondes de combat. C’est voulu ?`,500,s.c));
@@ -1108,6 +1124,7 @@ function deploy(){
   S.anger=cl(S.anger*.5+ang-joy,0,40);
   let pts=S.team;const rel=[];
   while(pts>0&&S.proj.length){const p=S.proj[0],u=Math.min(p.c-p.done,pts);p.done+=u;pts-=u;if(p.done>=p.c){S.proj.shift();rel.push(release(p))}}
+  S.dec=(S.dec||0)*.6;const ru=S.proj.filter(p=>p.rush);S.proj=S.proj.filter(p=>!p.rush);ru.forEach(p=>rel.push(release(p)));
   S.classes.forEach(c=>c.hype=1+(c.hype-1)*.7);
   const ev=Math.random()<.25?pick(EV)():null;
   S.fresh=cl(S.fresh-(2.5+S.sys.loot*.12),0,100);
@@ -1117,7 +1134,7 @@ function deploy(){
   const s0=S.sat,p0=S.players,o0=S.hist[S.hist.length-1].o??online();
   S.sat=cl(S.sat*.55+SC.tgt*.45,0,100);
   S.players=Math.round(S.players*(1+cl((S.sat-60)/500,-.06,.05)+rnd(-.004,.004)));
-  S.posts=forum(M,SC,nerfed);
+  S.posts=forum(M,SC,nerfed);S.rushed=[];
   const on=online();
   S.week++;S.hist.push({w:S.week,p:S.players,s:Math.round(S.sat),o:on});
   snap();populate();save();
@@ -1130,6 +1147,7 @@ function deploy(){
    ${rel.length?`<h3>Contenu sorti</h3><ul>${rel.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}
    ${ev?`<h3>Événement</h3><div class="note warn">${esc(ev)}</div>`:''}
    ${S.anger>2?`<div class="note bad">Les joueurs des classes affaiblies sont en colère (−${Math.round(S.anger)} de satisfaction).</div>`:''}
+   ${S.dec>2?`<div class="note bad">Les joueurs sont déçus par le contenu sorti trop tôt (−${Math.round(S.dec)} de satisfaction).</div>`:''}
    <h3>Sur les forums</h3><p class="mu" style="margin:0">${esc(S.posts[0].t)} · ${nf.format(S.posts[0].v)} votes</p>`;
   $('#dlgok').hidden=false;$('#dlgok').textContent='Continuer';$('#dlg').showModal();render();refresh()}
 
@@ -1194,6 +1212,7 @@ document.addEventListener('click',e=>{
   if(a=='fight')runFight();
   if(a=='start'){const p=PROJ.find(x=>x.k==t.dataset.k),qa=$('#qa-'+p.k)?.checked,cid=p.k=='classe'?$('#cls-pick')?.value:null,cc=cid&&[...(S.drafts||[]),...RESERVE()].find(c=>c.id==cid);if(p.k=='classe'&&!cc)return;const po=p.k=='zone'||p.k=='donj'?projOpts(p.k):null,pl=po?(p.k=='zone'?'Nouvelle zone':'Nouveau donjon')+(po.n?' : '+po.n:'')+(po.a>=60&&p.k=='donj'?' (niveau 60)':` (niv. ${po.a}–${po.b}${p.k=='zone'&&po.f!=2?', '+FAC[po.f].n:''})`):null;S.proj.push({k:p.k,n:cc?'Nouvelle classe : '+cc.n:pl||p.n,cid,po,f:p.f,c:Math.round(p.c*(qa?1.4:1)),done:0,qa:!!qa});rProd()}
   if(a=='cancel'){S.proj.splice(+t.dataset.i,1);rProd()}
+  if(a=='rush'){const p=S.proj[+t.dataset.i];if(p)p.rush=!p.rush;save();rProd()}
   if(a=='reset')chooseMode(false);
   if(a=='reset2')chooseMode(false);
   if(a=='mode'){const nm=($('#mmo-in')?.value||'').trim();$('#dlg').close();newRun(t.dataset.m,nm);return}
