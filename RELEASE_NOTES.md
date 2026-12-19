@@ -19,6 +19,7 @@
 - **Équilibre JcJ** : chaque spé a sa puissance en JcJ, calculée avec les mêmes sorts qu'en raid. Renforcer une spé en raid la renforce aussi en arène.
 - **Objectifs de l'éditeur** : toutes les 8 semaines, un objectif (abonnés, satisfaction d'une communauté, bugs, équilibre…). Réussi : deux développeurs de plus. Raté : deux de moins. Au troisième échec, tu es remplacé.
 - **Crises** : duplication d'or, invasion de bots, MMO concurrent, panne, exploit de boss… Chaque crise propose plusieurs réponses, toutes avec un prix.
+- **Un monde différent à chaque partie en bac à sable** : classes plus ou moins déséquilibrées, raid de départ, nombre de donjons et leurs niveaux, zones de quêtes et leurs trous, réglages de l'économie et du leveling, nombre d'abonnés et taille des communautés sont tirés au hasard.
 
 ### Améliorations
 

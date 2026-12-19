@@ -1262,7 +1262,23 @@ function chooseMode(first){
    <button class="mode" type="button" disabled><b>Histoire</b><span>Une campagne avec des objectifs et des événements scénarisés. Bientôt disponible.</span></button></div>`;
   $('#dlgok').hidden=!first;$('#dlgok').textContent=first?'Plus tard':'Continuer';if(!first)$('#dlgc').insertAdjacentHTML('beforeend','<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="mclose" type="button">Annuler</button></div>');
   if(!$('#dlg').open)$('#dlg').showModal()}
-function newRun(m,nm){S=newGame(m);S.mmo=nm||randName();M=meta();SC=scores(M);snap();populate();save();render();refresh()}
+// Bac à sable : chaque nouvelle partie part d'un jeu différent. Classes plus ou moins déséquilibrées, raid, nombre
+// de donjons et de zones (avec leurs trous), réglages des systèmes et situation de départ tirés au hasard.
+function shuffleWorld(){const r=(a,b,st=1)=>+(Math.round(rnd(a,b)/st)*st).toFixed(2);
+  S.classes.forEach(c=>{const f=rnd(.82,1.22);c.hp=r(c.hp*.9,c.hp*1.1);c.mana=r(c.mana*.9,c.mana*1.1);
+    c.sp.forEach(x=>{if(x.d>=10)x.d=Math.max(1,Math.round(x.d*f*rnd(.88,1.14)));if(x.k=='c')x.cd=Math.max(5,Math.round(x.cd*rnd(.75,1.3)))})});
+  const bn=[...BN].sort(()=>Math.random()-.5);S.raid.n=pick(RN);S.raid.b.forEach((x,i)=>{x.n=bn[i][0];x.col=bn[i][1];jolt(x,['hp','dmg','hit'],.7);x.enr=r(30,40)*10});
+  const pool=[...S.zones.map(z=>z.n),...ZN].sort(()=>Math.random()-.5),Z=[];let a=1;
+  while(a<58&&Z.length<8){const b=Math.min(60,a+r(7,14));Z.push({n:pool[Z.length]||'Terres oubliées '+(Z.length+1),a,b,f:Math.random()<.78?2:Math.random()<.5?0:1});a=b+r(-3,5);if(a<1)a=1}
+  Z[0].f=2;S.zones=Z;
+  S.donj=[];const nd=r(1,4);for(let i=0;i<nd;i++){const hi=Math.random()<.35,lv=hi?60:r(12,52),d=newDonj(1,{a:lv,b:hi?60:lv+r(3,8),n:pick(DN.filter(n=>!S.donj.some(x=>x.n==n)))});d.b.forEach(x=>jolt(x,['hp','dmg','hit'],.6));S.donj.push(d)}
+  S.dsel=0;
+  S.sys={xpExp:r(1.6,1.9,.05),qxp:r(100,150,5),mxp:r(6,11),gold:r(4,9),repair:r(12,55),tax:r(2,14),loot:r(7,17),pvp:r(.8,1.3,.05)};
+  S.players=r(6.5e5,9.5e5,1e4);S.sat=r(56,72);S.bugs=r(3,12);S.fresh=r(45,80);S.team=r(8,12);
+  const g={cas:rnd(.45,.7),hc:rnd(.15,.35),pvp:rnd(.08,.25)},t=g.cas+g.hc+g.pvp;SEG.forEach(([k])=>g[k]/=t);S.seg=g;
+  S.hist=[{w:1,p:S.players,s:S.sat}];
+  S.posts[0].b+=' Ce monde est tiré au hasard : classes, raid, donjons, zones et réglages sont différents à chaque nouvelle partie.'}
+function newRun(m,nm){S=newGame(m);if(S.mode=='sandbox')shuffleWorld();S.mmo=nm||randName();M=meta();SC=scores(M);snap();populate();save();render();refresh()}
 function save(){try{localStorage.setItem('mmo-dir-v1',JSON.stringify(S))}catch(e){}}
 function start(d){
   let s=d&&d.S;
