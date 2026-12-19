@@ -1265,8 +1265,18 @@ function chooseMode(first){
 // Bac à sable : chaque nouvelle partie part d'un jeu différent. Classes plus ou moins déséquilibrées, raid, nombre
 // de donjons et de zones (avec leurs trous), réglages des systèmes et situation de départ tirés au hasard.
 function shuffleWorld(){const r=(a,b,st=1)=>+(Math.round(rnd(a,b)/st)*st).toFixed(2);
-  S.classes.forEach(c=>{const f=rnd(.82,1.22);c.hp=r(c.hp*.9,c.hp*1.1);c.mana=r(c.mana*.9,c.mana*1.1);
-    c.sp.forEach(x=>{if(x.d>=10)x.d=Math.max(1,Math.round(x.d*f*rnd(.88,1.14)));if(x.k=='c')x.cd=Math.max(5,Math.round(x.cd*rnd(.75,1.3)))})});
+  // Races : stats, passifs et compétence raciale rebattus, pour que la race à la mode change d'une partie à l'autre.
+  S.races.forEach(q=>{const m=rnd(.35,1.9),v=Object.values(q.st).sort(()=>Math.random()-.5);Object.keys(q.st).forEach((k,i)=>q.st[k]=Math.round((v[i]>0?v[i]*m:v[i])+rnd(-1,1)));
+    q.pa.forEach(p=>{if(p.v)p.v=Math.max(1,Math.round(p.v*m*rnd(.85,1.15)))});if(q.ac.d)q.ac.d=Math.max(1,Math.round(q.ac.d*m*rnd(.85,1.15)));q.ac.cd=Math.max(30,Math.round(q.ac.cd*rnd(.7,1.4)/10)*10);q.hype=+rnd(.6,1.7).toFixed(2)});
+  // Accès aux classes : chaque classe gagne ou perd une ou deux races, en gardant au moins une race par faction.
+  S.classes.forEach(c=>{const ids=S.races.map(q=>q.id);for(let i=r(1,3);i>0;i--){const id=pick(ids);if(c.rc.includes(id)){const L=c.rc.filter(x=>x!=id);if([0,1].every(f=>L.some(x=>S.races.find(q=>q.id==x).f==f)))c.rc=L}else c.rc.push(id)}});
+  // Classes : chaque spé reçoit une puissance cible au hasard (de 72 à 132 % de la moyenne de son rôle) et ses sorts
+  // sont recalés pour s'en approcher. L'ordre de la méta change donc vraiment d'une partie à l'autre.
+  S.classes.forEach(c=>{c.hp=r(c.hp*.9,c.hp*1.1);c.mana=r(c.mana*.9,c.mana*1.1);c.sp.forEach(x=>{if(x.k=='c')x.cd=Math.max(5,Math.round(x.cd*rnd(.75,1.3)))})});
+  const T={};S.classes.forEach(c=>T[c.id]=c.tr.map(()=>rnd(.72,1.32)));
+  for(let it=0;it<4;it++){meta();S.classes.forEach(c=>{const sp=MS.filter(q=>q.c.id==c.id);
+    c.sp.forEach(x=>{if(x.d<10||!ROT.includes(x.k))return;const us=sp.filter(q=>knows(x,q.ti)&&RK[q.role].includes(x.k));if(!us.length)return;
+      const f=Math.exp(us.reduce((a,q)=>a+Math.log(T[c.id][q.ti]/q.ratio)*(q.role=='tank'?1.6:1),0)/us.length);x.d=Math.max(1,Math.round(x.d*cl(f,.6,1.6)))})})}
   const bn=[...BN].sort(()=>Math.random()-.5);S.raid.n=pick(RN);S.raid.b.forEach((x,i)=>{x.n=bn[i][0];x.col=bn[i][1];jolt(x,['hp','dmg','hit'],.7);x.enr=r(30,40)*10});
   const pool=[...S.zones.map(z=>z.n),...ZN].sort(()=>Math.random()-.5),Z=[];let a=1;
   while(a<58&&Z.length<8){const b=Math.min(60,a+r(7,14));Z.push({n:pool[Z.length]||'Terres oubliées '+(Z.length+1),a,b,f:Math.random()<.78?2:Math.random()<.5?0:1});a=b+r(-3,5);if(a<1)a=1}
