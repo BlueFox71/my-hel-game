@@ -5,15 +5,17 @@
   - Chaque donjon a trois boss à régler : points de vie, dégâts sur le groupe, enrage et frappe sur le tank.
   - Le nombre de groupes de monstres règle la durée du donjon.
   - L'objectif : que 45 à 90 % des groupes aléatoires aillent au bout, en 20 à 40 minutes.
-- **Chaque donjon a un niveau.** Un donjon de leveling (niveaux 10 à 59) couvre 6 niveaux : il comble les trous de quêtes et raccourcit le leveling. Un donjon de niveau 60 occupe les joueurs en fin de jeu. Les joueurs attendent au moins un donjon entre les niveaux 10–24, 25–39 et 40–59, et un au niveau 60 : chaque tranche vide fait baisser la satisfaction. Quand tu changes le niveau d'un donjon, ses boss s'adaptent à la puissance des joueurs de ce niveau.
+- **Chaque donjon a sa tranche de niveaux**, que tu choisis (par exemple 30–35). Un donjon de leveling comble les trous de quêtes et raccourcit le leveling. Une tranche de plus de 10 niveaux mécontente : le donjon ennuie les plus hauts et écrase les plus bas. Un donjon de niveau 60 occupe les joueurs en fin de jeu. Les joueurs attendent au moins un donjon entre les niveaux 10–24, 25–39 et 40–59, et un au niveau 60 : chaque tranche vide fait baisser la satisfaction. Quand tu changes le niveau d'un donjon, ses boss s'adaptent à la puissance des joueurs de ce niveau.
 - **Serveur de test pour les donjons** : envoie un groupe de 5 (maladroit, moyen ou rodé) sur un boss et regarde le combat.
 - **Deux donjons au lancement** : les Mines de Brisefer (niveaux 18–23), et le Sanctuaire noyé (niveau 60), beaucoup trop long avec un boss final impitoyable. À toi de le corriger, et de combler les niveaux sans donjon.
-- **Le projet « Nouveau donjon »**, dans Production, ouvre un donjon inédit avec trois nouveaux boss à équilibrer, placé dans la première tranche de niveaux qui en manque.
+- **Le projet « Nouveau donjon »**, dans Production : tu choisis son nom et sa tranche de niveaux, et il arrive avec trois nouveaux boss à équilibrer.
+- **Tu crées tes zones de quêtes** : dans le projet « Nouvelle zone », tu choisis son nom, sa tranche de niveaux, et si elle est ouverte aux deux factions ou à une seule.
+- **Le leveling se calcule pour chaque faction.** Une zone réservée à la Couronne ne sert à rien au Pacte. Un trou de quêtes chez une seule faction fait réagir ses joueurs sur les forums, et une faction qui a nettement moins de zones que l'autre fait baisser le score Factions & races.
 
 ### Améliorations
 
 - Les donjons comptent dans la satisfaction des joueurs. Un donjon trop dur, trop facile ou interminable fait réagir les forums.
 - Tes réglages de donjons apparaissent dans les notes de patch.
-- L'onglet Leveling & quêtes montre les donjons de leveling, et les niveaux qu'ils sont seuls à couvrir (en doré).
+- L'onglet Leveling & quêtes affiche la courbe de chaque faction, les zones avec leur tranche et leur faction, les donjons de leveling, et les niveaux qu'ils sont seuls à couvrir (en doré).
 - La foule d'aventuriers en haut de l'écran est plus calme : au lieu de défiler sans arrêt, chacun reste sur place et fait de temps en temps quelques pas. Fini le tournis.
 - Ta partie en cours est conservée : elle reçoit les deux donjons de départ.
