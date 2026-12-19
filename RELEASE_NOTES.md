@@ -14,6 +14,8 @@
 
 ### Améliorations
 
+- **Économie, Butin et JcJ ont chacun leur onglet**, à la place de l'onglet Systèmes, pour accueillir plus de réglages à l'avenir. L'Économie détaille l'or créé et détruit par monstre. Le Butin indique combien de semaines il reste avant que les joueurs n'aient plus rien à faire. Le JcJ liste toutes les spés avec leur temps de contrôle et leur coup le plus fort.
+
 - Les donjons comptent dans la satisfaction des joueurs. Un donjon trop dur, trop facile ou interminable fait réagir les forums.
 - Tes réglages de donjons apparaissent dans les notes de patch.
 - L'onglet Leveling & quêtes affiche la courbe de chaque faction, les zones avec leur tranche et leur faction, les donjons de leveling, et les niveaux qu'ils sont seuls à couvrir (en doré).

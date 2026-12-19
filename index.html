@@ -152,7 +152,9 @@ dialog ul{padding-left:18px;margin:6px 0;font-size:14px;max-height:220px;overflo
 <canvas id="world" aria-label="Le monde du jeu, peuplé d'aventuriers"></canvas>
 <nav role="tablist">
   <button data-tab="classes" role="tab">Classes</button>
-  <button data-tab="sys" role="tab">Systèmes</button>
+  <button data-tab="eco" role="tab">Économie</button>
+  <button data-tab="loot" role="tab">Butin</button>
+  <button data-tab="pvp" role="tab">JcJ</button>
   <button data-tab="raid" role="tab">Raids</button>
   <button data-tab="donj" role="tab">Donjons</button>
   <button data-tab="lvl" role="tab">Leveling & quêtes</button>
@@ -703,19 +705,31 @@ function oClasses(){
   if(S.selT&&$('#tdesc')){const[ti,k]=S.selT,o=c.tr[ti].t[k],role=c.tr[ti].role;
     $('#tdesc').textContent=(o.r>1&&o.e!='spell'?'Par rang : ':'')+tDesc(c,o,o.v,role)+(o.r>1&&o.e!='spell'?` (au rang ${o.r} : ${tDesc(c,o,o.v*o.r,role)})`:'');
     const p=x.taken[ti][k];$('#tpop').innerHTML=`Pris par <b class="${p<.03?'dn':''}">${Math.round(p*100)} %</b> des joueurs de la classe${p<.03?' : talent mort, personne ne le prend':''}.`}}
-function rSys(){
-  const s=k=>sl('sys.'+k,SYS[k][0],SYS[k][1],SYS[k][2],SYS[k][3]);
-  $('#main').innerHTML=`<div class="g3">
-  <div class="card"><h2>Économie</h2><p class="mu">L’or qui entre doit ressortir via les réparations et la taxe, sinon les prix s’envolent.</p>${s('gold')}${s('repair')}${s('tax')}<div id="eco-o"></div></div>
-  <div class="card"><h2>Butin</h2><p class="mu">Plus de butin = joueurs contents, mais le contenu est « consommé » plus vite.</p>${s('loot')}<div id="loot-o"></div></div>
-  <div class="card"><h2>Joueur contre joueur</h2><p class="mu">Multiplicateur appliqué à tous les dégâts en JcJ. Cible : 8 à 16 s pour tuer quelqu’un.</p>${s('pvp')}<div id="pvp-o"></div></div></div>`;oSys()}
-function oSys(){
-  const s=S.sys,sk=s.repair*.06+s.tax*.35,tr=SC.net*4;
-  $('#eco-o').innerHTML=`<div class="row" style="margin-top:10px"><div><div class="big">${S.infl.toFixed(2).replace('.',',')}</div><small class="mu">indice des prix (1 = stable)</small></div><div><div class="big ${tr>0.3?'dn':tr<-0.3?'up':''}">${tr>0?'+':''}${tr.toFixed(1).replace('.',',')} %</div><small class="mu">par semaine</small></div></div>
-  <div class="note ${Math.abs(SC.net)<.12?'ok':Math.abs(SC.net)<.3?'warn':'bad'}">Or créé ${fv(s.gold)} · or détruit ${fv(sk)} par monstre.</div>${s.repair>60?'<div class="note bad">Réparations jugées abusives par les joueurs.</div>':''}${s.tax>15?'<div class="note bad">Taxe de l’hôtel des ventes trop élevée.</div>':''}`;
-  const dec=2.5+s.loot*.12;
-  $('#loot-o').innerHTML=`<div style="margin-top:10px"><div class="big">−${dec.toFixed(1).replace('.',',')}</div><small class="mu">fraîcheur du contenu perdue chaque semaine (actuelle : ${Math.round(S.fresh)})</small></div>${s.loot<8?'<div class="note bad">Trop peu de butin : frustration.</div>':s.loot>25?'<div class="note warn">Le contenu va s’épuiser très vite.</div>':'<div class="note ok">Taux de butin raisonnable.</div>'}`;
-  $('#pvp-o').innerHTML=`<div style="margin-top:10px"><div class="big">${SC.ttk.toFixed(1).replace('.',',')} s</div><small class="mu">temps moyen pour tuer un joueur</small></div>${SC.br>.7?`<div class="note bad">${esc(SC.bs)} (${esc(SC.bc.c.n)}) retire ${Math.round(SC.br*100)}% de la vie de la classe la plus fragile en un coup.</div>`:'<div class="note ok">Pas de one-shot.</div>'}${SC.cm.st.cc>.55?`<div class="note bad">${esc(SC.cm.c.n)} peut contrôler ses adversaires ${Math.round(SC.cm.st.cc*100)} % du temps (étourdissements, peurs, pièges…). Au-delà de 55 %, le JcJ devient frustrant.</div>`:`<div class="note ok">Contrôle maximal : ${esc(SC.cm.c.n)}, ${Math.round(SC.cm.st.cc*100)} % du temps.</div>`}`}
+// Économie, Butin et JcJ : un onglet chacun (anciennement regroupés dans « Systèmes »).
+const sysSl=k=>sl('sys.'+k,SYS[k][0],SYS[k][1],SYS[k][2],SYS[k][3]);
+function rEco(){
+  $('#main').innerHTML=`<div class="g2"><div class="card"><h2>Économie</h2><p class="mu">L’or qui entre doit ressortir via les réparations et la taxe, sinon les prix s’envolent. Cible : indice des prix proche de 1.</p>${sysSl('gold')}${sysSl('repair')}${sysSl('tax')}</div>
+  <div class="card"><h2>Santé de l’économie</h2><div id="eco-o"></div></div></div>`;oEco()}
+function oEco(){
+  const s=S.sys,rp=s.repair*.06,tx=s.tax*.35,sk=rp+tx,tr=SC.net*4,mx=Math.max(s.gold,sk)||1,bar=(l,v,c)=>`<div class="sc" style="grid-template-columns:220px minmax(0,1fr) 44px"><span>${l}</span><span class="bar"><i style="width:${v/mx*100}%;background:${c}"></i></span><b>${fv(Math.round(v*100)/100)}</b></div>`;
+  $('#eco-o').innerHTML=`<div class="row"><div><div class="big">${S.infl.toFixed(2).replace('.',',')}</div><small class="mu">indice des prix (1 = stable)</small></div><div><div class="big ${tr>0.3?'dn':tr<-0.3?'up':''}">${tr>0?'+':''}${tr.toFixed(1).replace('.',',')} %</div><small class="mu">d’inflation par semaine</small></div><div><div class="big">${Math.round(SC.eco)}</div><small class="mu">score Économie</small></div></div>
+  <h3>Or par monstre tué</h3>${bar('Or créé',s.gold,'#ffd166')}${bar('Détruit par les réparations',rp,'#5ce1e6')}${bar('Détruit par la taxe',tx,'#a98bff')}
+  <div class="note ${Math.abs(SC.net)<.12?'ok':Math.abs(SC.net)<.3?'warn':'bad'}">${SC.net>.12?'Il entre plus d’or qu’il n’en sort : les prix vont monter.':SC.net<-.12?'Il sort plus d’or qu’il n’en entre : les joueurs vont s’appauvrir.':'Entrées et sorties d’or équilibrées.'}</div>${s.repair>60?'<div class="note bad">Réparations jugées abusives par les joueurs.</div>':''}${s.tax>15?'<div class="note bad">Taxe de l’hôtel des ventes trop élevée.</div>':''}${s.gold<3?'<div class="note bad">Trop peu d’or : les joueurs ne peuvent plus rien s’acheter.</div>':''}`}
+function rLoot(){
+  $('#main').innerHTML=`<div class="g2"><div class="card"><h2>Butin</h2><p class="mu">Plus de butin = joueurs contents, mais le contenu est « consommé » plus vite. En dessous de 8 %, les joueurs sont frustrés ; au-dessus de 25 %, le contenu s’épuise.</p>${sysSl('loot')}</div>
+  <div class="card"><h2>Fraîcheur du contenu</h2><div id="loot-o"></div></div></div>`;oLoot()}
+function oLoot(){
+  const s=S.sys,dec=2.5+s.loot*.12,wk=S.fresh>35?Math.floor((S.fresh-35)/dec):0;
+  $('#loot-o').innerHTML=`<div class="row"><div><div class="big">${Math.round(S.fresh)}</div><small class="mu">fraîcheur actuelle</small></div><div><div class="big dn">−${dec.toFixed(1).replace('.',',')}</div><small class="mu">perdue chaque semaine</small></div><div><div class="big ${wk<3?'dn':''}">${wk} sem.</div><small class="mu">avant « plus rien à faire »</small></div></div>
+  <div class="sc" style="margin-top:12px"><span>Fraîcheur</span><span class="bar"><i style="width:${cl(S.fresh,0,100)}%;background:${col(S.fresh)}"></i></span><b>${Math.round(S.fresh)}</b></div>
+  ${s.loot<8?'<div class="note bad">Trop peu de butin : frustration.</div>':s.loot>25?'<div class="note warn">Le contenu va s’épuiser très vite.</div>':'<div class="note ok">Taux de butin raisonnable.</div>'}<p class="mu">Les nouvelles zones, donjons, raids, événements et classes (onglet Production) redonnent de la fraîcheur.</p>`}
+function rPvp(){
+  $('#main').innerHTML=`<div class="g2"><div class="card"><h2>Joueur contre joueur</h2><p class="mu">Multiplicateur appliqué à tous les dégâts en JcJ. Cible : 8 à 16 s pour tuer quelqu’un, pas de « one-shot », et aucune spé qui contrôle plus de 55 % du combat.</p>${sysSl('pvp')}<div id="pvp-o"></div></div>
+  <div class="card"><h2>Spés en JcJ</h2><p class="mu">Coup le plus fort (en % de la vie de la classe la plus fragile) et temps de contrôle sur l’adversaire.</p><div id="pvp-t"></div></div></div>`;oPvp()}
+function oPvp(){
+  $('#pvp-o').innerHTML=`<div style="margin-top:10px"><div class="big">${SC.ttk.toFixed(1).replace('.',',')} s</div><small class="mu">temps moyen pour tuer un joueur</small></div>${SC.ttk<8?'<div class="note bad">Trop rapide : on meurt avant de réagir.</div>':SC.ttk>16?'<div class="note warn">Combats interminables.</div>':'<div class="note ok">Durée des combats idéale.</div>'}${SC.br>.7?`<div class="note bad">${esc(SC.bs)} (${esc(SC.bc.c.n)}) retire ${Math.round(SC.br*100)} % de la vie de la classe la plus fragile en un coup.</div>`:'<div class="note ok">Pas de one-shot.</div>'}${SC.cm.st.cc>.55?`<div class="note bad">${esc(SC.cm.c.n)} peut contrôler ses adversaires ${Math.round(SC.cm.st.cc*100)} % du temps. Au-delà de 55 %, le JcJ devient frustrant.</div>`:`<div class="note ok">Contrôle maximal : ${esc(SC.cm.c.n)}, ${Math.round(SC.cm.st.cc*100)} % du temps.</div>`}`;
+  const mh=Math.min(...Object.values(M).map(x=>x.st.hp)),L=MS.slice().sort((a,b)=>b.st.cc-a.st.cc);
+  $('#pvp-t').innerHTML=L.map(s=>{const br=s.st.burst*S.sys.pvp/mh,cc=s.st.cc;return`<div class="sc" style="grid-template-columns:210px minmax(0,1fr) 44px 90px" title="${esc(cc>.55?ccWhy(s.c,s.st):'')}"><span><b style="color:${s.c.col}">${esc(s.c.n)}</b> <small class="mu">${esc(s.c.tr[s.ti].n)}</small></span><span class="bar"><i style="width:${Math.min(100,cc*100)}%;background:${cc>.55?'var(--bad)':'var(--ac)'}"></i></span><b class="${cc>.55?'dn':''}">${Math.round(cc*100)} %</b><small class="${br>.7?'dn':'mu'}" style="min-width:86px;text-align:right;font-size:13px">coup ${Math.round(br*100)} %</small></div>`}).join('')}
 
 function rLvl(){if(S.lvf==null)S.lvf=0;
   $('#main').innerHTML=`<div class="g2"><div class="card"><h2>Rythme de progression</h2><p class="mu">Cible : 25 à 45 heures du niveau 1 au niveau 60, pour chaque faction : une zone réservée à une faction ne sert pas à l’autre.</p>${sl('sys.xpExp',SYS.xpExp[0],1.2,2.4,.05)}${sl('sys.qxp',SYS.qxp[0],20,400,5)}${sl('sys.mxp',SYS.mxp[0],1,30,1)}<div id="lv-o"></div></div>
@@ -991,7 +1005,7 @@ function raceAct(a,t){
 function rForum(){
   $('#main').innerHTML=`<h2>Forums officiels de ${esc(S.mmo||'ton MMORPG')}</h2><p class="mu">Ce que disent les joueurs après le dernier patch, trié par votes.</p>`+S.posts.map(p=>`<div class="post"><div class="av" style="background:${p.col}">${esc(p.u[0])}</div><div><h4>${esc(p.t)}</h4><p>${esc(p.b)}</p><div class="meta">${esc(p.u)}${p.v?` · ${nf.format(p.v)} votes`:''}</div></div></div>`).join('')}
 
-const R_={classes:rClasses,sys:rSys,lvl:rLvl,raid:rRaid,donj:rDonj,prod:rProd,forge:rForge,races:rRaces,forum:rForum},O_={classes:oClasses,sys:oSys,lvl:oLvl,raid:oRaid,donj:oDonj,prod:oProd,forge:oForge,races:oRaces};
+const R_={classes:rClasses,eco:rEco,loot:rLoot,pvp:rPvp,lvl:rLvl,raid:rRaid,donj:rDonj,prod:rProd,forge:rForge,races:rRaces,forum:rForum},O_={classes:oClasses,eco:oEco,loot:oLoot,pvp:oPvp,lvl:oLvl,raid:oRaid,donj:oDonj,prod:oProd,forge:oForge,races:oRaces};
 function render(){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==S.tab));R_[S.tab]()}
 function refresh(){M=meta();SC=scores(M);top();O_[S.tab]?.()}
 
@@ -1128,7 +1142,7 @@ function save(){try{localStorage.setItem('mmo-dir-v1',JSON.stringify(S))}catch(e
 function start(d){
   let s=d&&d.S;
   if(!s){try{s=JSON.parse(localStorage.getItem('mmo-dir-v1'))}catch(e){}}
-  const fresh=!(s&&s.classes);S=fresh?newGame('sandbox'):s;if(!S.mode)S.mode='sandbox';if(!S.mmo)S.mmo=fresh?randName():'Royaumes d’Ardent';
+  const fresh=!(s&&s.classes);S=fresh?newGame('sandbox'):s;if(!S.mode)S.mode='sandbox';if(S.tab=='sys')S.tab='eco';if(!S.mmo)S.mmo=fresh?randName():'Royaumes d’Ardent';
   // Anciennes sauvegardes : talents sans arbres, ou rôle porté par la classe au lieu de la spé.
   const oldDraft=c=>{c.tr.forEach(t=>{t.role=t.role||c.role||'dps';t.hp=t.hp||0;t.ar=t.ar||0});if(c.role=='heal')c.sp.forEach(s=>{if(s.k=='d')s.k='h';if(s.k=='o')s.k='r'});if(c.role=='tank'){c.tr.forEach(t=>t.ar=c.armor);c.armor=0}delete c.role};
   if(!S.classes[0].tr||!S.classes[0].tr[0].role){const all=[...classes0(),...RESERVE()];S.classes=S.classes.map(c=>{const n=all.find(x=>x.id==c.id);if(!n){if(c.tr)oldDraft(c);return c}n.hype=c.hype||1;return n}).filter(c=>c.tr);S.prev=null}
