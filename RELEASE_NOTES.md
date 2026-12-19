@@ -4,10 +4,9 @@
 - **Les donjons arrivent !** Un nouvel onglet **Donjons** permet de gérer les donjons à 5 joueurs de ton MMORPG, en plus des raids.
   - Chaque donjon a trois boss à régler : points de vie, dégâts sur le groupe, enrage et frappe sur le tank.
   - Le nombre de groupes de monstres règle la durée du donjon.
-  - L'objectif : que 45 à 90 % des groupes aléatoires aillent au bout, en 20 à 40 minutes.
+  - Les occasionnels veulent que la plupart des groupes aléatoires aillent au bout, les hardcore qu'ils échouent souvent ; tous veulent 20 à 40 minutes.
 - **Chaque donjon a sa tranche de niveaux**, que tu choisis (par exemple 30–35). Un donjon de leveling comble les trous de quêtes et raccourcit le leveling. Une tranche de plus de 10 niveaux mécontente : le donjon ennuie les plus hauts et écrase les plus bas. Un donjon de niveau 60 occupe les joueurs en fin de jeu. Les joueurs attendent au moins un donjon entre les niveaux 10–24, 25–39 et 40–59, et un au niveau 60 : chaque tranche vide fait baisser la satisfaction. Quand tu changes le niveau d'un donjon, ses boss s'adaptent à la puissance des joueurs de ce niveau.
 - **Serveur de test pour les donjons** : envoie un groupe de 5 (maladroit, moyen ou rodé) sur un boss et regarde le combat.
-- **Deux donjons au lancement** : les Mines de Brisefer (niveaux 18–23), et le Sanctuaire noyé (niveau 60), beaucoup trop long avec un boss final impitoyable. À toi de le corriger, et de combler les niveaux sans donjon.
 - **Le projet « Nouveau donjon »**, dans Production : tu choisis son nom et sa tranche de niveaux, et il arrive avec trois nouveaux boss à équilibrer.
 - **Tu crées tes zones de quêtes** : dans le projet « Nouvelle zone », tu choisis son nom, sa tranche de niveaux, et si elle est ouverte aux deux factions ou à une seule.
 - **Production en parallèle et plus rapide** : plus de points de développement ni de file d'attente, et les projets prennent deux fois moins de temps qu'avant. Tous tes projets avancent en même temps, mais chaque projet de plus ralentit un peu les autres, car l'équipe se disperse. Mets un projet en pause pour accélérer les autres, et reprends-le quand tu veux. Chaque projet affiche son avancement et le nombre de semaines restantes.
@@ -22,7 +21,11 @@
 - **Plusieurs MMO et sauvegardes** : chaque MMO a sa propre sauvegarde, faite automatiquement à chaque action. Le lien « Sauvegardes » en haut de l'écran permet de passer d'un MMO à l'autre, d'en supprimer, et de créer jusqu'à 8 sauvegardes manuelles par MMO pour revenir en arrière. Lancer une nouvelle partie n'efface plus l'ancienne. Ta partie actuelle est conservée.
 - **Deux façons de commencer en bac à sable** : « Depuis le début » ou « Monde complet » (un MMO déjà lancé, avec toutes les classes et les races, des centaines de milliers d'abonnés, un raid, et des donjons et des zones en nombre aléatoire).
 - **« Depuis le début », ton MMO ouvre en accès anticipé** : quelques centaines d'abonnés, une seule zone de quêtes, deux classes tirées au hasard (avec au moins un tank, un soigneur et des dégâts), une seule race par faction, ni donjon ni raid. Les autres classes et races attendent en réserve : le nouveau projet « Nouvelle race » les fait arriver une à une. Tant que le jeu est petit, les joueurs patientent ; plus il grandit, plus ils réclament des zones jusqu'au niveau 60, des donjons, un raid, de nouvelles classes et de nouvelles races. Un petit MMO bien reçu grandit vite grâce au bouche-à-oreille.
-- **Un monde différent à chaque partie en bac à sable** : la puissance de chaque spé est tirée au hasard (la méta change d'ordre d'une partie à l'autre), ainsi que les valeurs des sorts et des talents (durées de contrôle, recharges, coûts en mana, défensifs) : trop de contrôle ou mana à sec ne tombent plus toujours sur les mêmes classes ; les races aussi (stats, valeurs des passifs, puissance, durée et recharge de la compétence raciale, popularité, classes accessibles) : la race la plus jouée change d'une partie à l'autre, raid de départ, nombre de donjons et leurs niveaux, zones de quêtes et leurs trous, réglages de l'économie et du leveling, nombre d'abonnés et taille des communautés sont tirés au hasard.
+- **Un monde différent à chaque partie en bac à sable** :
+  - la puissance de chaque spé est tirée au hasard : la méta change d'ordre d'une partie à l'autre ;
+  - les valeurs des sorts et des talents aussi (durées de contrôle, recharges, coûts en mana, défensifs) : le trop de contrôle ou la mana à sec ne tombent plus toujours sur les mêmes classes ;
+  - les races aussi (stats, passifs, compétence raciale, popularité, classes accessibles) : la race la plus jouée change d'une partie à l'autre ;
+  - en « Monde complet », le raid, le nombre de donjons et de zones, les réglages de l'économie et du leveling, les abonnés et la taille des communautés sont tirés au hasard.
 
 ### Améliorations
 
@@ -30,12 +33,11 @@
 - **Le contenu s'use moins vite** : la fraîcheur baisse plus lentement, pour laisser plus de place à l'équilibrage.
 - **Confirmation avant de supprimer** : supprimer un sort, un talent, un passif de race ou annuler un projet demande maintenant un second clic, comme pour les classes, les races et les sauvegardes.
 - **Économie, Butin et JcJ ont chacun leur onglet**, à la place de l'onglet Systèmes, pour accueillir plus de réglages à l'avenir. L'Économie détaille l'or créé et détruit par monstre. Le Butin indique combien de semaines il reste avant que les joueurs n'aient plus rien à faire. Le JcJ liste toutes les spés avec leur temps de contrôle et leur coup le plus fort.
-
 - Les donjons comptent dans la satisfaction des joueurs. Un donjon trop dur, trop facile ou interminable fait réagir les forums.
 - Tes réglages de donjons apparaissent dans les notes de patch.
 - L'onglet Leveling & quêtes affiche la courbe de chaque faction, les zones avec leur tranche et leur faction, les donjons de leveling, et les niveaux qu'ils sont seuls à couvrir (en doré).
 - La foule d'aventuriers en haut de l'écran est plus calme : au lieu de défiler sans arrêt, chacun reste sur place et fait de temps en temps quelques pas. Fini le tournis.
-- Ta partie en cours est conservée : elle reçoit les deux donjons de départ.
+- Ta partie en cours est conservée : elle reçoit deux donjons, les Mines de Brisefer (niveaux 18–23) et le Sanctuaire noyé (niveau 60), beaucoup trop long avec un boss final impitoyable.
 
 ### Corrections
 
