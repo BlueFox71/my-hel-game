@@ -1394,6 +1394,9 @@ document.addEventListener('change',e=>{const v=e.target.dataset.rc;if(!v||!S)ret
 document.addEventListener('change',e=>{const r=e.target.dataset.role;if(!r||!S)return;const[i,ti]=r.split('-').map(Number);setRole(S.classes[i],ti,e.target.value);S.vspec=ti;refresh();rClasses();populate();save()});
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab],[data-sel],[data-act],[data-ctab],[data-tal],[data-spec],[data-fsel],[data-ftab],[data-ftal],[data-rsel],[data-ipick],[data-ichoose],[data-sopen],[data-dsel],[data-lvf]');if(!t)return;
+  // Suppressions : un premier clic demande confirmation, le second supprime. Sans second clic, le bouton revient au bout de 4 s.
+  const CF={sdel:'Confirmer la suppression du sort ?',tdel:'Confirmer la suppression du talent ?',rpdel:'Confirmer ?',cancel:'Annuler ce projet ? Le travail sera perdu'};
+  if(CF[t.dataset.act]&&!t.dataset.ok){t.dataset.ok=1;const l=t.textContent;t.textContent=CF[t.dataset.act];t.classList.add('on');setTimeout(()=>{if(t.isConnected&&t.dataset.ok){delete t.dataset.ok;t.textContent=l;t.classList.remove('on')}},4000);return}
   if(t.dataset.lvf!=null){S.lvf=+t.dataset.lvf;rLvl();save();return}
   if(t.dataset.dsel!=null){S.dsel=+t.dataset.dsel;rDonj();save();return}
   if(t.dataset.sopen!=null&&!t.dataset.ipick){const j=+t.dataset.sopen;S.openS=j<0?null:j;R_[S.tab]();if(j>=0)document.querySelector('.spell.open')?.scrollIntoView?.({block:'nearest'});return}
