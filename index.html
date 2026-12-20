@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#16181c;--pn:#1e2126;--pn2:#272b31;--ln:#373c44;--ink:#e6e3dc;--mu:#aeaaa1;--ac:#7bb8ae;--bad:#d9827a;--warn:#d6b36e}
+:root{color-scheme:dark;--bg:#11131f;--pn:#1a1e2e;--pn2:#242a3d;--ln:#363a52;--ink:#ece6d6;--mu:#aaa7b9;--gold:#c9a45c;--ac:#7bb8ae;--bad:#d9827a;--warn:#d6b36e}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.05;margin:0}
@@ -171,6 +171,20 @@ dialog ul{padding-left:18px;margin:6px 0;font-size:15px;max-height:220px;overflo
 .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0}
 .hist{width:100%;height:140px;display:block}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Habillage MMORPG : bleu nuit, liserés dorés discrets. */
+body{background:radial-gradient(ellipse at 50% -10%,#1c2140 0,transparent 60%),var(--bg)}
+.top,nav{background:linear-gradient(180deg,#181c2f,#10131f)!important;border-bottom:1px solid color-mix(in srgb,var(--gold) 35%,transparent)!important}
+.brand h1{color:#ecd59c;text-shadow:0 1px 0 #000,0 0 18px #c9a45c33}
+.card,.st,.tabprobs details{border-color:color-mix(in srgb,var(--gold) 20%,var(--ln));box-shadow:inset 0 1px 0 #ffffff0a,0 4px 14px #0005}
+.btn{background:linear-gradient(180deg,#283048,#1f253a);border-color:color-mix(in srgb,var(--gold) 22%,var(--ln))}.btn:hover{border-color:color-mix(in srgb,var(--gold) 60%,var(--ln));filter:brightness(1.08)}
+.btn.on{border-color:var(--gold)}
+#deploy{background:linear-gradient(180deg,#e3c178,#b48a42);color:#1d1407;border:1px solid #f0d89a;box-shadow:0 0 0 1px #00000080,0 4px 14px #c9a45c33;text-shadow:0 1px 0 #f3dfae}
+#deploy .pbadge{background:#1d1407;color:#ecd59c}
+.spd{border-color:color-mix(in srgb,var(--gold) 30%,var(--ln));background:#0e111c}.spd button.on{background:linear-gradient(180deg,#e3c178,#b48a42);color:#1d1407}
+input[type=text],input[type=number],.fl select,select{background:#0f1220!important;border-color:color-mix(in srgb,var(--gold) 18%,var(--ln))!important}
+#toasts .toast,#tipbox{background:#202640}
+input[type=range]{accent-color:var(--gold)}
 </style>
 </head>
 <body>
