@@ -26,7 +26,7 @@
 - Les zones de quêtes restent modifiables après leur création, et le graphique du leveling montre les deux factions ensemble.
 - Une nouvelle race passe maintenant par la Production, et le jeu signale quand rien n'est en production.
 - Dans l'onglet Sorts, les sorts de la spé choisie sont regroupés en premier. Dans les arbres de talents, cliquer un talent ne change plus de spé.
-- Plus de couleur : chaque onglet a sa teinte.
+- Plus de couleur : une interface aux tons cuivrés, une teinte par onglet, et un paysage au soleil couchant avec arbres, village et moulin.
 
 ### Corrections
 
