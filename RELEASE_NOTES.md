@@ -1,46 +1,37 @@
-<!-- version: 0.2.0 -->
+<!-- version: 0.3.0 -->
 ### Nouveautés
 
-- **Les donjons arrivent !** Un nouvel onglet **Donjons** permet de gérer les donjons à 5 joueurs de ton MMORPG, en plus des raids.
-  - Chaque donjon a trois boss à régler : points de vie, dégâts sur le groupe, enrage et frappe sur le tank.
-  - Le nombre de groupes de monstres règle la durée du donjon.
-  - Les occasionnels veulent que la plupart des groupes aléatoires aillent au bout, les hardcore qu'ils échouent souvent ; tous veulent 20 à 40 minutes.
-- **Chaque donjon a sa tranche de niveaux**, que tu choisis (par exemple 30–35). Un donjon de leveling comble les trous de quêtes et raccourcit le leveling. Une tranche de plus de 10 niveaux mécontente : le donjon ennuie les plus hauts et écrase les plus bas. Un donjon de niveau 60 occupe les joueurs en fin de jeu. Les joueurs attendent au moins un donjon entre les niveaux 10–24, 25–39 et 40–59, et un au niveau 60 : chaque tranche vide fait baisser la satisfaction. Quand tu changes le niveau d'un donjon, ses boss s'adaptent à la puissance des joueurs de ce niveau.
-- **Serveur de test pour les donjons** : envoie un groupe de 5 (maladroit, moyen ou rodé) sur un boss et regarde le combat.
-- **Le projet « Nouveau donjon »**, dans Production : tu choisis son nom et sa tranche de niveaux, et il arrive avec trois nouveaux boss à équilibrer.
-- **Tu crées tes zones de quêtes** : dans le projet « Nouvelle zone », tu choisis son nom, sa tranche de niveaux, et si elle est ouverte aux deux factions ou à une seule.
-- **Production en parallèle et plus rapide** : plus de points de développement ni de file d'attente, et les projets prennent deux fois moins de temps qu'avant. Tous tes projets avancent en même temps, mais chaque projet de plus ralentit un peu les autres, car l'équipe se disperse. Mets un projet en pause pour accélérer les autres, et reprends-le quand tu veux. Chaque projet affiche son avancement et le nombre de semaines restantes.
-- **Sortie anticipée** : plus besoin d'attendre qu'un projet soit fini. Dans la production, « Sortir au prochain patch » le publie dans son état. Plus il est incomplet, plus il coûte cher : bugs en plus, boss ou sorts mal réglés à rééquilibrer, quêtes à moitié vides, moins de fraîcheur, joueurs déçus et plaintes sur les forums. Le travail restant devient un projet de finitions, qui rend la fraîcheur perdue et retire les bugs de la sortie bâclée. Le coût est affiché avant de confirmer.
-- **Passer plusieurs semaines d'un coup** : sous le bouton de déploiement, choisis 2, 4 ou 8 semaines. Ton patch sort la première semaine, puis le jeu tourne tout seul. Un seul bilan à la fin résume la période : abonnés, satisfaction, contenu sorti et événements, semaine par semaine.
-- **Le leveling se calcule pour chaque faction.** Une zone réservée à la Couronne ne sert à rien au Pacte. Un trou de quêtes chez une seule faction fait réagir ses joueurs sur les forums, et une faction qui a nettement moins de zones que l'autre fait baisser le score Factions & races.
-- **L'équilibre n'est jamais acquis** : la méta bouge toute seule. Les joueurs découvrent de meilleures rotations au fil des semaines, et chaque spé profite plus ou moins de l'équipement : une classe parfaitement réglée aujourd'hui peut devenir trop forte dans quelques semaines. L'onglet Classes explique d'où vient l'écart.
-- **Trois communautés aux attentes opposées** : les occasionnels veulent des raids et des donjons accessibles, les hardcore du défi et un équilibre parfait, les joueurs JcJ des combats justes. La satisfaction mélange les trois, et une communauté mécontente fond au profit des autres.
-- **Équilibre JcJ** : chaque spé a sa puissance en JcJ, calculée avec les mêmes sorts qu'en raid. Renforcer une spé en raid la renforce aussi en arène.
-- **Objectifs de l'éditeur** : toutes les 8 semaines, un objectif (abonnés, satisfaction d'une communauté, bugs, équilibre…). Réussi : deux développeurs de plus. Raté : deux de moins. Au troisième échec, tu es remplacé.
-- **Crises** : duplication d'or, invasion de bots, MMO concurrent, panne, exploit de boss… Chaque crise propose plusieurs réponses, toutes avec un prix.
-- **Plusieurs MMO et sauvegardes** : chaque MMO a sa propre sauvegarde, faite automatiquement à chaque action. Le lien « Sauvegardes » en haut de l'écran permet de passer d'un MMO à l'autre, d'en supprimer, et de créer jusqu'à 8 sauvegardes manuelles par MMO pour revenir en arrière. Lancer une nouvelle partie n'efface plus l'ancienne. Ta partie actuelle est conservée.
-- **Deux façons de commencer en bac à sable** : « Depuis le début » ou « Monde complet » (un MMO déjà lancé, avec toutes les classes et les races, des centaines de milliers d'abonnés, un raid, et des donjons et des zones en nombre aléatoire).
-- **« Depuis le début », ton MMO ouvre en accès anticipé** : quelques centaines d'abonnés, une seule zone de quêtes, deux classes tirées au hasard (avec au moins un tank, un soigneur et des dégâts), une seule race par faction, ni donjon ni raid. Les autres classes et races attendent en réserve : le nouveau projet « Nouvelle race » les fait arriver une à une. Tant que le jeu est petit, les joueurs patientent ; plus il grandit, plus ils réclament des zones jusqu'au niveau 60, des donjons, un raid, de nouvelles classes et de nouvelles races. Un petit MMO bien reçu grandit vite grâce au bouche-à-oreille.
-- **Un monde différent à chaque partie en bac à sable** :
-  - la puissance de chaque spé est tirée au hasard : la méta change d'ordre d'une partie à l'autre ;
-  - les valeurs des sorts et des talents aussi (durées de contrôle, recharges, coûts en mana, défensifs) : le trop de contrôle ou la mana à sec ne tombent plus toujours sur les mêmes classes ;
-  - les races aussi (stats, passifs, compétence raciale, popularité, classes accessibles) : la race la plus jouée change d'une partie à l'autre ;
-  - en « Monde complet », le raid, le nombre de donjons et de zones, les réglages de l'économie et du leveling, les abonnés et la taille des communautés sont tirés au hasard.
+- **Le jeu passe en temps réel.** Les jours défilent tout seuls, avec une pause et trois vitesses (×1, ×2, ×3). La barre d'espace met en pause. Le rythme est tranquille : environ une minute par semaine en ×1. Le temps s'arrête quand une fenêtre est ouverte.
+- **Les patchs se préparent à l'avance.** Tes changements d'équilibrage et le contenu terminé attendent le prochain patch. Les joueurs continuent de jouer la version en ligne jusqu'à ce que tu cliques sur « Déployer le patch ». Une pastille sur le bouton compte ce qui attend.
+- **La production avance chaque jour.** Un projet terminé passe dans « Prêt pour le prochain patch ».
+- **Les joueurs montent de niveau.** Dans un nouveau MMO, tout le monde commence niveau 1. Les joueurs progressent à leur rythme, et les nouveaux abonnés arrivent au niveau 1. Un trou de quêtes au niveau 40 ne gêne personne tant que personne n'y est arrivé, et le contenu de niveau 60 ne compte qu'une fois des joueurs à ce niveau. Le nouveau bloc « Où en sont les joueurs », dans Leveling & quêtes, montre le niveau moyen et la répartition des joueurs par niveau.
+- **Une vraie économie.** Les joueurs gardent leur or d'une semaine à l'autre, et l'indice des prix suit l'or en circulation. Il y a des riches et des pauvres. Un nouvel hôtel des ventes affiche le prix des potions, des essences d'artisanat et des montures rares, qui suivent l'offre et la demande. Tu peux régler l'or des quêtes, la revente aux marchands, les réparations et la taxe, et ajouter des puits d'or (montures de prestige, teintures, réactifs, voyages payants) ou des événements (enchères, foire).
+- **Des boss trop durs coûtent cher.** Plus les joueurs meurent, plus ils paient de réparations, de potions et d'essences, et plus les prix montent. Le bloc « Coût pour jouer » donne les heures de farm nécessaires chaque semaine pour payer ces frais.
+- **Le butin compte partout.** L'équipement des joueurs monte avec le butin et rend les raids et les donjons plus faciles. Il accélère aussi le leveling, creuse l'écart en JcJ et nourrit l'économie. Tu choisis la qualité du butin de donjon, les récompenses de quête, les objets échangeables et un équipement JcJ séparé.
+- **Le nombre de boss au choix** pour un nouveau donjon (1 à 6) ou un nouveau raid (2 à 8). Plus de boss, c'est plus long à produire, mais plus de fraîcheur, et les joueurs mettent plus longtemps à finir le contenu.
+- **Plus d'imprévus.** De petits événements arrivent au fil des semaines : article élogieux, vidéo virale, développeur malade, guide célèbre… Il y a aussi des occasions à saisir : un salon du jeu vidéo, un streamer, une guilde célèbre, un partenariat, une convention de fans, un développeur qui postule, des serveurs pleins.
+- **Ton studio grandit avec ton succès.** À chaque palier d'abonnés (1 000, 2 500, 5 000…), l'éditeur t'accorde un développeur de plus.
+- **Sortir du contenu crée de l'engouement**, même si personne ne l'a demandé. Une nouvelle classe, un raid ou une race attirent de nouveaux joueurs.
+- **Courbe de satisfaction** dans Production, semaine après semaine.
+- **Talents JcE et JcJ.** Chaque spé a un build pour les raids et un build pour le JcJ. Les talents obligatoires et les talents que personne ne prend sont signalés.
 
 ### Améliorations
 
-- **Une interface plus reposante pour les yeux** : fond gris sombre au lieu du bleu violet, couleurs adoucies partout (décor, barres, alertes) et textes plus grands.
-- **Le contenu s'use moins vite** : la fraîcheur baisse plus lentement, pour laisser plus de place à l'équilibrage.
-- **Confirmation avant de supprimer** : supprimer un sort, un talent, un passif de race ou annuler un projet demande maintenant un second clic, comme pour les classes, les races et les sauvegardes.
-- **Économie, Butin et JcJ ont chacun leur onglet**, à la place de l'onglet Systèmes, pour accueillir plus de réglages à l'avenir. L'Économie détaille l'or créé et détruit par monstre. Le Butin indique combien de semaines il reste avant que les joueurs n'aient plus rien à faire. Le JcJ liste toutes les spés avec leur temps de contrôle et leur coup le plus fort.
-- Les donjons comptent dans la satisfaction des joueurs. Un donjon trop dur, trop facile ou interminable fait réagir les forums.
-- Tes réglages de donjons apparaissent dans les notes de patch.
-- L'onglet Leveling & quêtes affiche la courbe de chaque faction, les zones avec leur tranche et leur faction, les donjons de leveling, et les niveaux qu'ils sont seuls à couvrir (en doré).
-- La foule d'aventuriers en haut de l'écran est plus calme : au lieu de défiler sans arrêt, chacun reste sur place et fait de temps en temps quelques pas. Fini le tournis.
-- Ta partie en cours est conservée : elle reçoit deux donjons, les Mines de Brisefer (niveaux 18–23) et le Sanctuaire noyé (niveau 60), beaucoup trop long avec un boss final impitoyable.
+- **Un début de partie plus doux.** En accès anticipé, les trois premières semaines sont calmes. Ensuite, les joueurs s'intéressent aux sujets au fil de la croissance du jeu : factions et donjons, puis JcJ, puis économie, butin et rotations, et enfin talents. Chaque faction a sa propre zone de départ.
+- **Forum plus clair.** Les problèmes sont classés par gravité et filtrables par onglet. Un nouveau problème arrive avec peu de votes, qui montent au fil des jours. Un bouton mène à l'onglet où le corriger, et chaque onglet liste en haut les problèmes qui le concernent.
+- **Cliquer sur un souci de classe t'emmène au problème** : le bon sort ouvert, ou le bon talent dans le bon arbre.
+- **Moins de texte.** Les explications sont rangées derrière des « ? » cliquables, et les soucis disent seulement ce qui ne va pas.
+- **Nerfs mieux compris.** Les notes de patch disent si un nerf est réussi, insuffisant ou trop brutal. Un nerf mérité fâche beaucoup moins les joueurs.
+- **Production plus rapide**, et plusieurs projets en parallèle produisent plus au total.
+- Les zones de quêtes restent modifiables après leur création, et le graphique du leveling montre les deux factions ensemble.
+- Une nouvelle race passe maintenant par la Production, et le jeu signale quand rien n'est en production.
+- Dans l'onglet Sorts, les sorts de la spé choisie sont regroupés en premier. Dans les arbres de talents, cliquer un talent ne change plus de spé.
+- Plus de couleur : chaque onglet a sa teinte.
 
 ### Corrections
 
-- L'alerte « trop de contrôle » explique maintenant d'où vient le contrôle : la part de chaque sort, les sorts appris par un talent, la compétence raciale et les talents qui allongent les contrôles. Avant, retirer un sort pouvait sembler sans effet, car le reste venait de sorts de talents invisibles dans l'alerte.
-- Les joueurs ne se plaignent plus d'un « nerf » sur une classe que tu n'as pas touchée. Le jeu comparait les dégâts de la spé la plus jouée, qui peut changer d'une semaine à l'autre. Il compare maintenant chaque spé à elle-même, et seulement quand le patch a modifié la classe ou les races. La plainte nomme aussi la spé concernée.
-- Deux donjons ou deux zones ne peuvent plus porter le même nom quand on en lance plusieurs à la suite.
+- Une nouvelle classe envoyée en production disparaissait sans jamais sortir.
+- Le bouton « Déployer le patch » ne faisait plus rien sur certaines sauvegardes.
+- Le souci de puissance d'une spé ne disparaissait pas après l'avoir nerfée.
+- Les problèmes JcJ s'affichaient dans l'onglet JcJ mais pas dans Classes.
+- Fin de partie : l'objectif de l'éditeur et le renvoi disparaissent. La partie se termine seulement si les serveurs se vident.

@@ -1,7 +1,7 @@
 {
   "name": "my-hel-game",
   "productName": "My Hel Game",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Dirige le game design d'un MMORPG fantasy : classes, races, raids, leveling, patchs.",
   "main": "electron/main.cjs",
   "private": true,
