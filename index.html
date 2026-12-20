@@ -40,7 +40,7 @@ body{--tc:var(--ac)}main .card,.tabprobs details{border-top:3px solid color-mix(
 main h2{color:color-mix(in srgb,var(--tc) 45%,var(--ink))}main h3{color:color-mix(in srgb,var(--tc) 55%,var(--mu))}
 main .pick i,main .lvh i{background:var(--tc)}
 .stats .st{border-top:3px solid var(--sc,var(--ln))}.stats .st:nth-child(1){--sc:#9aa3b5}.stats .st:nth-child(2){--sc:#5fc6bd}.stats .st:nth-child(3){--sc:#e3b75a}.stats .st:nth-child(4){--sc:#8fcf7a}.stats .st:nth-child(5){--sc:#e06c6c}.stats .st:nth-child(6){--sc:#7fa8e8}.stats .st:nth-child(7){--sc:#b48cff}
-#world{filter:saturate(.95) brightness(1)}
+
 main{padding:20px max(16px,2vw) 48px}
 .g2{display:grid;grid-template-columns:minmax(340px,1fr) minmax(0,2.2fr);gap:20px}
 .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
@@ -783,18 +783,25 @@ function populate(){
 function ridge(X,w,h,base,amp,a,b,col){X.fillStyle=col;X.beginPath();X.moveTo(0,h);for(let x=0;x<=w;x+=8)X.lineTo(x,base-(Math.sin(x*a)*.6+Math.sin(x*b+1.3)*.4)*amp-amp);X.lineTo(w,h);X.fill()}
 function drawWorld(){
   const[X,w,h]=fit(wcv);
-  const g=X.createLinearGradient(0,0,0,h);g.addColorStop(0,'#15171d');g.addColorStop(1,'#3b4550');X.fillStyle=g;X.fillRect(0,0,w,h);
-  X.fillStyle='#fff';stars.forEach(([x,y,r])=>{X.globalAlpha=.4+.6*r/1.7;X.fillRect(x*w,y*h,r,r)});X.globalAlpha=1;
-  X.fillStyle='#f4efdc';X.beginPath();X.arc(w*.83,h*.24,Math.min(26,h*.12),0,7);X.fill();X.fillStyle='#3b4550';X.beginPath();X.arc(w*.83+9,h*.24-4,Math.min(22,h*.1),0,7);X.globalAlpha=.25;X.fill();X.globalAlpha=1;
-  X.fillStyle='#c9c4b8';X.beginPath();X.arc(w*.7,h*.14,6,0,7);X.fill();
-  ridge(X,w,h,h*.62,h*.14,.006,.013,'#2b323d');
-  // castle
-  const cx=w*.6,cb=h*.6;X.fillStyle='#21262e';
+  // Crépuscule épique : ciel violet, rose puis or, soleil couchant derrière les montagnes, château éclairé.
+  const g=X.createLinearGradient(0,0,0,h*.75);g.addColorStop(0,'#2a1d48');g.addColorStop(.35,'#6e3463');g.addColorStop(.62,'#d9714a');g.addColorStop(.85,'#f6c066');X.fillStyle=g;X.fillRect(0,0,w,h);
+  X.fillStyle='#fff';stars.forEach(([x,y,r])=>{if(y>.3)return;X.globalAlpha=(.25+.6*r/1.7)*(1-y/.3);X.fillRect(x*w,y*h,r,r)});X.globalAlpha=1;
+  const sx=w*.78,sy=h*.56,sr=Math.min(48,h*.2);
+  {const sg=X.createRadialGradient(sx,sy,sr*.3,sx,sy,sr*5);sg.addColorStop(0,'#fff3c4');sg.addColorStop(.25,'#ffd27a99');sg.addColorStop(1,'#ffb36b00');X.fillStyle=sg;X.fillRect(0,0,w,h)}
+  X.save();X.globalAlpha=.12;X.fillStyle='#fff1c8';for(let i=0;i<7;i++){const an=-Math.PI+.25+i*.42;X.beginPath();X.moveTo(sx,sy);X.lineTo(sx+Math.cos(an)*w,sy+Math.sin(an)*w);X.lineTo(sx+Math.cos(an+.12)*w,sy+Math.sin(an+.12)*w);X.fill()}X.restore();
+  X.fillStyle='#fff6d6';X.beginPath();X.arc(sx,sy,sr,0,7);X.fill();
+  // nuages
+  X.fillStyle='#f3a6a0';X.globalAlpha=.35;[[.12,.2,90],[.32,.12,60],[.5,.26,110],[.9,.16,70]].forEach(([x,y,r])=>{X.beginPath();X.ellipse(x*w,y*h,r,r*.18,0,0,7);X.ellipse(x*w+r*.4,y*h-6,r*.6,r*.16,0,0,7);X.fill()});X.globalAlpha=1;
+  ridge(X,w,h,h*.58,h*.16,.004,.009,'#8a4f74');
+  ridge(X,w,h,h*.64,h*.12,.006,.013,'#5b3a63');
+  // château
+  const cx=w*.6,cb=h*.64;X.fillStyle='#3b2546';
   [[-46,40,10],[-30,62,14],[-12,50,26],[16,74,16],[36,44,12]].forEach(([dx,ht,wd])=>{X.fillRect(cx+dx,cb-ht,wd,ht);X.beginPath();X.moveTo(cx+dx-3,cb-ht);X.lineTo(cx+dx+wd/2,cb-ht-wd*1.1);X.lineTo(cx+dx+wd+3,cb-ht);X.fill()});
-  X.fillStyle='#d6b36e';[[-26,40],[-22,50],[22,56],[24,40],[-6,36],[40,30]].forEach(([dx,dy])=>X.fillRect(cx+dx,cb-dy,3,4));
-  ridge(X,w,h,h*.74,h*.07,.011,.02,'#252b33');
-  const gg=X.createLinearGradient(0,h*.72,0,h);gg.addColorStop(0,'#1d2127');gg.addColorStop(1,'#141619');X.fillStyle=gg;X.fillRect(0,h*.74,w,h*.26);
-  X.fillStyle='#2a2f37';X.fillRect(0,h*.8,w,h*.1);
+  X.fillStyle='#c7423f';[[-30,62,14],[16,74,16]].forEach(([dx,ht,wd])=>{const tx=cx+dx+wd/2,ty=cb-ht-wd*1.1;X.fillRect(tx,ty-14,1.5,14);X.beginPath();X.moveTo(tx+1.5,ty-14);X.lineTo(tx+12,ty-10);X.lineTo(tx+1.5,ty-6);X.fill()});
+  X.fillStyle='#ffd27a';X.shadowColor='#ffb347';X.shadowBlur=8;[[-26,40],[-22,50],[22,56],[24,40],[-6,36],[40,30]].forEach(([dx,dy])=>X.fillRect(cx+dx,cb-dy,3,4));X.shadowBlur=0;
+  ridge(X,w,h,h*.76,h*.07,.011,.02,'#3f5a46');
+  const gg=X.createLinearGradient(0,h*.72,0,h);gg.addColorStop(0,'#3a5040');gg.addColorStop(1,'#223026');X.fillStyle=gg;X.fillRect(0,h*.74,w,h*.26);
+  X.fillStyle='#5b5a3e';X.fillRect(0,h*.8,w,h*.1);X.fillStyle='#ffffff10';X.fillRect(0,h*.8,w,2);
   // Foule calme : chacun reste sur place et, de temps en temps, fait quelques pas lents puis s'arrête.
   walkers.forEach(p=>{if(!RM){if(p.t==null){if(--p.w<=0){p.t=cl(p.x+rnd(-.03,.03),.02,.98);p.s=rnd(.0001,.0002)}}
       else{const dx=p.t-p.x;if(Math.abs(dx)<=p.s){p.x=p.t;p.t=null;p.w=rnd(700,2200);p.f=0}else{p.dir=dx>0?1:-1;p.x+=p.s*p.dir;p.f+=.1}}}
