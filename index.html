@@ -773,6 +773,9 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- world ---------- */
 const wcv=$('#world');let walkers=[],stars=[];
+// Décor : arbres (sapins et feuillus) et maisons d'un village, placés une fois pour toutes. [type, x (0–1), taille, profondeur]
+const deco=[];{let r=7;const R=()=>(r=(r*16807)%2147483647)/2147483647;for(let i=0;i<46;i++){const x=R();if(x>.36&&x<.5)continue;deco.push([R()<.55?'pine':'oak',x,.7+R()*.6,R()])}
+  [[.38,1,'house'],[.42,1.15,'inn'],[.455,.9,'house'],[.49,1,'mill'],[.12,.9,'house'],[.88,1,'tower']].forEach(([x,sz,t])=>deco.push([t,x,sz,.5]));deco.sort((a,b)=>a[3]-b[3])}
 for(let i=0;i<70;i++)stars.push([Math.random(),Math.random()*.55,Math.random()*1.4+.3]);
 const online=()=>Math.round(S.players*cl(.1+.0015*S.fresh+.0015*S.sat,.05,.4));
 function populate(){
@@ -801,6 +804,16 @@ function drawWorld(){
   X.fillStyle='#ffd27a';X.shadowColor='#ffb347';X.shadowBlur=8;[[-26,40],[-22,50],[22,56],[24,40],[-6,36],[40,30]].forEach(([dx,dy])=>X.fillRect(cx+dx,cb-dy,3,4));X.shadowBlur=0;
   ridge(X,w,h,h*.76,h*.07,.011,.02,'#3f5a46');
   const gg=X.createLinearGradient(0,h*.72,0,h);gg.addColorStop(0,'#3a5040');gg.addColorStop(1,'#223026');X.fillStyle=gg;X.fillRect(0,h*.74,w,h*.26);
+  // arbres et village, posés sur la colline proche, derrière les aventuriers
+  {const t0=performance.now()/1000;deco.forEach(([t,x,z,d])=>{const bx=x*w,by=h*(.75+d*.04),k=Math.min(1.2,h/240)*z;
+    if(t=='pine'){X.fillStyle='#4a3424';X.fillRect(bx-1.5*k,by-6*k,3*k,6*k);X.fillStyle=d<.5?'#2d4a37':'#335640';for(let i=0;i<3;i++){X.beginPath();X.moveTo(bx-(11-i*3)*k,by-(5+i*8)*k);X.lineTo(bx,by-(20+i*8)*k);X.lineTo(bx+(11-i*3)*k,by-(5+i*8)*k);X.fill()}}
+    else if(t=='oak'){X.fillStyle='#4a3424';X.fillRect(bx-2*k,by-10*k,4*k,10*k);X.fillStyle=d<.5?'#3f5d38':'#4b6b3d';[[0,-20,10],[-7,-15,7],[7,-15,7]].forEach(([dx,dy,r])=>{X.beginPath();X.arc(bx+dx*k,by+dy*k,r*k,0,7);X.fill()});X.fillStyle='#ffffff14';X.beginPath();X.arc(bx-3*k,by-23*k,4*k,0,7);X.fill()}
+    else{const W=(t=='inn'?30:t=='tower'?14:22)*k,H=(t=='inn'?20:t=='tower'?38:16)*k;X.fillStyle=t=='tower'?'#7d7468':'#a88b67';X.fillRect(bx-W/2,by-H,W,H);X.fillStyle='#00000026';X.fillRect(bx,by-H,W/2,H);
+      X.fillStyle=t=='tower'?'#5a4a6b':'#9c4535';X.beginPath();X.moveTo(bx-W/2-3*k,by-H);X.lineTo(bx,by-H-(t=='tower'?16:11)*k);X.lineTo(bx+W/2+3*k,by-H);X.fill();
+      X.fillStyle='#ffd27a';X.shadowColor='#ffb347';X.shadowBlur=6;X.fillRect(bx-W/4-1.5*k,by-H*.6,3*k,3.5*k);if(t!='tower')X.fillRect(bx+W/4-1.5*k,by-H*.6,3*k,3.5*k);else X.fillRect(bx-1.5*k,by-H*.8,3*k,4*k);X.shadowBlur=0;
+      X.fillStyle='#4a3424';X.fillRect(bx-2.5*k,by-6*k,5*k,6*k);
+      if(t=='inn'){X.fillStyle='#d6b36e';X.fillRect(bx+W/2,by-H*.75,6*k,4*k)}
+      if(t=='mill'){X.save();X.translate(bx,by-H-6*k);X.rotate(RM?0:t0*.6);X.fillStyle='#e8dcc4';for(let i=0;i<4;i++){X.rotate(Math.PI/2);X.fillRect(-1.5*k,0,3*k,18*k)}X.restore()}}})}
   X.fillStyle='#5b5a3e';X.fillRect(0,h*.8,w,h*.1);X.fillStyle='#ffffff10';X.fillRect(0,h*.8,w,2);
   // Foule calme : chacun reste sur place et, de temps en temps, fait quelques pas lents puis s'arrête.
   walkers.forEach(p=>{if(!RM){if(p.t==null){if(--p.w<=0){p.t=cl(p.x+rnd(-.03,.03),.02,.98);p.s=rnd(.0001,.0002)}}
